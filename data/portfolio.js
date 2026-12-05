@@ -17,7 +17,7 @@ export const profile = {
     "Saya lulusan D4 Teknologi Rekayasa Perangkat Lunak Politeknik Negeri Padang (2022–2026, IPK 3.40) yang berfokus pada pengembangan web dan analisis sistem. Selama magang di PT Inovindo Digital Media, saya memimpin tim 3 orang membangun LMS berbasis Laravel, Filament, Next.js, dan MySQL dengan integrasi pembayaran Midtrans, merancang ERD di Lucidchart, serta melakukan pengujian API di Postman dan regression testing. Untuk Tugas Akhir, saya merancang dan membangun sistem Business Intelligence multi-platform untuk analisis ulasan destinasi wisata dengan 48 skenario uji black box.",
   about_en:
     "I am a Software Engineering Technology (S.Tr.Kom) graduate from Politeknik Negeri Padang (2022–2026, GPA 3.40) focused on web development and system analysis. During my internship at PT Inovindo Digital Media, I led a 3-person team building an LMS with Laravel, Filament, Next.js, and MySQL with Midtrans payment integration, designed the ERD in Lucidchart, and ran API testing in Postman plus regression testing. For my Final Project, I designed and built a multi-platform Business Intelligence system for tourism destination reviews verified with 48 black box test scenarios.",
-  photo: "/foto-profil.jpg",
+  photo: "/images/foto-profil.webp",
   cvPath: "/cv-imam-mahmuda.pdf",
   cvRoles: [
     {
@@ -391,7 +391,7 @@ export const projects = [
       "Aplikasi pengajuan KPR dengan kalkulator simulasi angsuran, approval berkas, panel admin Laravel Filament, dan pembayaran otomatis Midtrans Snap & Webhook.",
     description_en:
       "Housing mortgage (KPR) application featuring an installment simulation calculator, document approval workflow, Laravel Filament admin panel, and Midtrans Snap & Webhook payments.",
-    images: ["/proyek-3.png"],
+    images: ["/images/proyek-3.webp"],
     websiteUrl: "",
     figmaUrl: "",
     githubUrl: "https://github.com/Imammahmuda1804/kpr_rumah_Imam",
@@ -431,7 +431,7 @@ export const projects = [
       "Platform akademik multi-role untuk pengumpulan laporan PKL, pengajuan judul TA, bimbingan berkala, hingga pendaftaran sidang berbasis Laravel.",
     description_en:
       "Multi-role academic platform for internship reports, thesis topic proposals, periodic advising logbooks, and defense registration built with Laravel.",
-    images: ["/proyek-2.png"],
+    images: ["/images/proyek-2.webp"],
     websiteUrl: "",
     figmaUrl: "",
     githubUrl: "",
@@ -471,7 +471,7 @@ export const projects = [
       "Portofolio Next.js App Router dengan 3D ID Card interaktif (Three.js / R3F), integrasi CMS Supabase PostgreSQL, dan dukungan dwibahasa ID/EN.",
     description_en:
       "Next.js App Router portfolio featuring an interactive 3D ID Card (Three.js / R3F), Supabase PostgreSQL CMS integration, and bilingual ID/EN support.",
-    images: ["/proyek-1.png"],
+    images: ["/images/proyek-1.webp"],
     websiteUrl: "",
     figmaUrl: "",
     githubUrl: "https://github.com/Imammahmuda1804",
@@ -511,7 +511,7 @@ export const projects = [
       "Perancangan antarmuka aplikasi kasir (Point of Sale) dan manajemen stok toko sembako di Figma dengan fokus kemudahan navigasi pengguna.",
     description_en:
       "Point of Sale and inventory management UI/UX design for a grocery store in Figma, focused on clear navigation and fast checkout.",
-    images: ["/proyek-5.png"],
+    images: ["/images/proyek-5.webp"],
     websiteUrl: "",
     figmaUrl: "https://www.figma.com/design/XGR4zWtMazGfbY5SqWDVdD/Aplikasi-Toko-Sembako?node-id=88-2&t=LtmNKh7fVY84ohCb-1",
     githubUrl: "",

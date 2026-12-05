@@ -1,15 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   webpack: (config) => {
-    // Kita HANYA memerlukan konfigurasi untuk file 3D (.glb)
     config.module.rules.push({
       test: /\.(glb|gltf)$/,
       use: {
-        loader: 'file-loader',
+        loader: "file-loader",
         options: {
-          publicPath: '/_next/static/media/',
-          outputPath: 'static/media/',
-          name: '[name].[hash].[ext]',
+          publicPath: "/_next/static/media/",
+          outputPath: "static/media/",
+          name: "[name].[hash].[ext]",
         },
       },
     });

@@ -23,7 +23,7 @@ export default function AboutSection() {
           <div className="lg:col-span-7 flex flex-col sm:flex-row gap-6 md:gap-8 items-start">
             <div className="relative w-44 sm:w-48 aspect-[3/4] shrink-0 rounded-2xl overflow-hidden border border-border bg-gradient-to-b from-slate-200 to-slate-300 shadow-lg">
               <Image
-                src={profile.photo || "/foto-profil.jpg"}
+                src={profile.photo || "/images/foto-profil.webp"}
                 alt={profile.name}
                 fill
                 sizes="192px"

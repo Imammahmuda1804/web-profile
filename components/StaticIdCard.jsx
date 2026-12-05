@@ -21,7 +21,7 @@ export default function StaticIdCard({ profile, badgeText, onEnable3D, show3DTog
         <div className="p-5 flex flex-col items-center text-center">
           <div className="relative w-28 h-36 rounded-xl overflow-hidden border border-border bg-gradient-to-b from-slate-200 to-slate-300 mb-4 shadow-inner">
             <Image
-              src={profile.photo || "/foto-profil.jpg"}
+              src={profile.photo || "/images/foto-profil.webp"}
               alt={profile.name}
               fill
               sizes="112px"
