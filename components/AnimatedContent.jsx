@@ -1,47 +1,32 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-// ponytail: replaced brittle GSAP ScrollTrigger (which killed all triggers on unmount) with Framer Motion whileInView
-const AnimatedContent = ({
+export default function AnimatedContent({
   children,
-  distance = 60,
+  distance = 24,
   direction = "vertical",
-  reverse = false,
-  duration = 0.6,
-  initialOpacity = 0,
-  animateOpacity = true,
-  scale = 1,
-  threshold = 0.1,
+  duration = 0.35,
   delay = 0,
   className = "",
-}) => {
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
   const axis = direction === "horizontal" ? "x" : "y";
-  const offset = reverse ? -distance : distance;
 
   return (
     <motion.div
-      initial={{
-        [axis]: offset,
-        scale,
-        opacity: animateOpacity ? initialOpacity : 1,
-      }}
-      whileInView={{
-        [axis]: 0,
-        scale: 1,
-        opacity: 1,
-      }}
-      viewport={{ once: true, amount: threshold }}
-      transition={{
-        duration,
-        ease: [0.25, 0.1, 0.25, 1],
-        delay,
-      }}
+      initial={{ [axis]: distance, opacity: 0 }}
+      whileInView={{ [axis]: 0, opacity: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration, ease: [0.25, 0.1, 0.25, 1], delay: Math.min(delay, 0.15) }}
       className={className}
     >
       {children}
     </motion.div>
   );
-};
-
-export default AnimatedContent;
+}

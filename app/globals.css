@@ -2,20 +2,22 @@
 
 :root {
   --background: #09090b;
-  --foreground: #ededed;
-  --card: #18181b;
+  --foreground: #f8fafc;
+  --card: #121216;
   --border: #27272a;
   --accent: #22d3ee;
-  --muted: #a1a1aa;
+  --accent-fg: #020617;
+  --muted: #cbd5e1;
 }
 
 .light {
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
-  --border: #e2e8f0;
-  --accent: #0891b2;
-  --muted: #64748b;
+  --border: #cbd5e1;
+  --accent: #0e7490;
+  --accent-fg: #ffffff;
+  --muted: #334155;
 }
 
 @theme inline {
@@ -24,17 +26,43 @@
   --color-card: var(--card);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
   --color-muted: var(--muted);
-  --font-sans: inherit;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans, inherit);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
   scrollbar-color: var(--border) var(--background);
   scrollbar-width: thin;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 /* Utilities */
@@ -67,5 +95,5 @@ body {
 
 ::selection {
   background-color: var(--accent);
-  color: var(--background);
+  color: var(--accent-fg);
 }

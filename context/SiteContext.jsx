@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useMemo } from "react";
-import { translations } from "@/data/translations";
+import { translations, getLocalizedData } from "@/data/translations";
+import { defaultPortfolioData } from "@/data/portfolio";
+import { getPortfolioData } from "@/lib/portfolioStore";
 
 const SiteContext = createContext(null);
 
@@ -9,13 +11,12 @@ export function SiteProvider({ children }) {
   const [theme, setTheme] = useState("dark");
   const [lang, setLang] = useState("id");
   const [mounted, setMounted] = useState(false);
+  const [rawData, setRawData] = useState(defaultPortfolioData);
 
   useEffect(() => {
-    // Sync theme from DOM (which anti-FOUC script in head already initialized)
     const isLight = document.documentElement.classList.contains("light");
     setTheme(isLight ? "light" : "dark");
 
-    // Sync language from localStorage
     try {
       const savedLang = localStorage.getItem("lang");
       if (savedLang === "en" || savedLang === "id") {
@@ -27,6 +28,7 @@ export function SiteProvider({ children }) {
     }
 
     setMounted(true);
+    getPortfolioData().then(setRawData);
   }, []);
 
   const toggleTheme = () => {
@@ -56,6 +58,7 @@ export function SiteProvider({ children }) {
   };
 
   const t = useMemo(() => translations[lang] || translations.id, [lang]);
+  const portfolioData = useMemo(() => getLocalizedData(rawData, lang), [rawData, lang]);
 
   return (
     <SiteContext.Provider
@@ -67,6 +70,9 @@ export function SiteProvider({ children }) {
         toggleLang,
         t,
         mounted,
+        portfolioData,
+        rawData,
+        setRawData,
       }}
     >
       {children}

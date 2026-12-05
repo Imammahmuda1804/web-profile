@@ -1,11 +1,11 @@
 "use client";
+
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, extend, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF, useTexture, Environment, Lightformer } from "@react-three/drei";
 import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from "@react-three/rapier";
 import { MeshLine, MeshLineMaterial } from "meshline";
 import * as THREE from "three";
-
 
 const cardPath = "/card.glb";
 const lanyardPath = "/lanyard.png";
@@ -37,18 +37,14 @@ function GridBackground() {
   const mousePosition = useRef({ x: 0.5, y: 0.5 });
   const mouseInfluence = useRef(0);
   const { size, viewport } = useThree();
-  const aspect = size.width / viewport.width;
 
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.iTime.value = state.clock.getElapsedTime();
-      
       const targetInfluence = state.pointer.x === 0 && state.pointer.y === 0 ? 0 : 1;
       mouseInfluence.current += (targetInfluence - mouseInfluence.current) * 0.05;
-
       mousePosition.current.x += (state.pointer.x * 0.5 + 0.5 - mousePosition.current.x) * 0.1;
       mousePosition.current.y += (state.pointer.y * 0.5 + 0.5 - mousePosition.current.y) * 0.1;
-
       materialRef.current.uniforms.mouseInfluence.value = mouseInfluence.current;
       materialRef.current.uniforms.mousePosition.value = [mousePosition.current.x, mousePosition.current.y];
     }
@@ -64,15 +60,15 @@ function GridBackground() {
         transparent={true}
         uniforms={{
           iTime: { value: 0 },
-          iResolution: { value: [size.width * (window.devicePixelRatio || 1), size.height * (window.devicePixelRatio || 1)] },
-          gridColor: { value: new THREE.Color("#00ffff") },
-          rippleIntensity: { value: 0.08 },
-          gridSize: { value: 20.0 },
+          iResolution: { value: [size.width * Math.min(window.devicePixelRatio || 1, 1.5), size.height * Math.min(window.devicePixelRatio || 1, 1.5)] },
+          gridColor: { value: new THREE.Color("#22d3ee") },
+          rippleIntensity: { value: 0.06 },
+          gridSize: { value: 18.0 },
           gridThickness: { value: 15.0 },
           fadeDistance: { value: 1.5 },
           vignetteStrength: { value: 2.0 },
-          glowIntensity: { value: 0.1 },
-          opacity: { value: 0.4 },
+          glowIntensity: { value: 0.08 },
+          opacity: { value: 0.28 },
           mouseInteraction: { value: true },
           mousePosition: { value: [0.5, 0.5] },
           mouseInfluence: { value: 0 },
@@ -83,30 +79,31 @@ function GridBackground() {
   );
 }
 
-
 export default function Lanyard({
-  position = [0, 0, 30],
+  position = [0, 0, 26],
   gravity = [0, -40, 0],
-  fov = 20,
+  fov = 22,
   transparent = true,
+  paused = false,
 }) {
   return (
-    <div className="relative z-0 w-full h-screen flex justify-center items-center transform scale-100 origin-center">
+    <div className="relative z-0 w-full h-full flex justify-center items-center">
       <Canvas
-        camera={{ position: position, fov: fov }}
-        gl={{ alpha: transparent }}
-        onCreated={({ gl }) =>
-          gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)
-        }
+        dpr={[1, 1.5]}
+        frameloop={paused ? "never" : "always"}
+        camera={{ position, fov }}
+        gl={{ alpha: transparent, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
       >
         <GridBackground />
         <ambientLight intensity={Math.PI} />
         <Suspense fallback={null}>
-          <Physics gravity={gravity} timeStep={1 / 60}>
+          <Physics gravity={gravity} timeStep={1 / 60} paused={paused}>
             <Band />
           </Physics>
         </Suspense>
-        <Environment preset="city" blur={0.75}>
+        {/* Pure Lightformer environment — zero external HDRI CDN requests */}
+        <Environment resolution={128} frames={1}>
           <Lightformer intensity={2} color="white" position={[0, -1, 5]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
           <Lightformer intensity={3} color="white" position={[-1, -1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
           <Lightformer intensity={3} color="white" position={[1, 1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
@@ -118,16 +115,16 @@ export default function Lanyard({
 }
 
 function Band({ maxSpeed = 50, minSpeed = 0 }) {
-  const band = useRef(),
-    fixed = useRef(),
-    j1 = useRef(),
-    j2 = useRef(),
-    j3 = useRef(),
-    card = useRef();
-  const vec = new THREE.Vector3(),
-    ang = new THREE.Vector3(),
-    rot = new THREE.Vector3(),
-    dir = new THREE.Vector3();
+  const band = useRef();
+  const fixed = useRef();
+  const j1 = useRef();
+  const j2 = useRef();
+  const j3 = useRef();
+  const card = useRef();
+  const vec = new THREE.Vector3();
+  const ang = new THREE.Vector3();
+  const rot = new THREE.Vector3();
+  const dir = new THREE.Vector3();
   const segmentProps = {
     type: "dynamic",
     canSleep: true,
@@ -138,13 +135,11 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
   const { nodes, materials } = useGLTF(cardPath);
   const texture = useTexture(lanyardPath);
   const [curve] = useState(
-    () => new THREE.CatmullRomCurve3([ new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3() ])
+    () => new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
   );
   const [dragged, drag] = useState(false);
   const [hovered, hover] = useState(false);
-  const [isSmall, setIsSmall] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 1024
-  );
+  const [isSmall, setIsSmall] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
 
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
@@ -172,18 +167,16 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
       [card, j1, j2, j3, fixed].forEach((ref) => ref.current?.wakeUp());
       card.current?.setNextKinematicTranslation({ x: vec.x - dragged.x, y: vec.y - dragged.y, z: vec.z - dragged.z });
     }
-    if (fixed.current) {
+    if (fixed.current && card.current && j1.current && j2.current && j3.current && band.current) {
       [j1, j2].forEach((ref) => {
-        if (!ref.current.lerped)
-          ref.current.lerped = new THREE.Vector3().copy(ref.current.translation());
+        if (!ref.current.lerped) ref.current.lerped = new THREE.Vector3().copy(ref.current.translation());
         const clampedDistance = Math.max(0.1, Math.min(1, ref.current.lerped.distanceTo(ref.current.translation())));
-        ref.current.lerped.lerp( ref.current.translation(), delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed)) );
+        ref.current.lerped.lerp(ref.current.translation(), delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed)));
       });
       curve.points[0].copy(j3.current.translation());
       curve.points[1].copy(j2.current.lerped);
       curve.points[2].copy(j1.current.lerped);
       curve.points[3].copy(fixed.current.translation());
-      
       band.current.setPoints(curve.getPoints(32));
 
       ang.copy(card.current.angvel());
@@ -197,7 +190,7 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
 
   return (
     <>
-      <group position={[-6, 4, 5]}>
+      <group position={[0, 4, 0]}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
         <RigidBody position={[0.5, 0, 0]} ref={j1} {...segmentProps}>
           <BallCollider args={[0.1]} />
@@ -215,28 +208,29 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
             position={[0, -1.2, -0.05]}
             onPointerOver={() => hover(true)}
             onPointerOut={() => hover(false)}
-            onPointerUp={(e) => ( e.target.releasePointerCapture(e.pointerId), drag(false) )}
-            onPointerDown={(e) => ( e.target.setPointerCapture(e.pointerId), drag( new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation())) ) )}>
+            onPointerUp={(e) => (e.target.releasePointerCapture(e.pointerId), drag(false))}
+            onPointerDown={(e) => (e.target.setPointerCapture(e.pointerId), drag(new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation()))))}
+          >
             <mesh geometry={nodes.card.geometry}>
-              <meshPhysicalMaterial map={materials.base.map} map-anisotropy={16} clearcoat={1} clearcoatRoughness={0.15} roughness={0.9} metalness={0.8} />
+              <meshPhysicalMaterial map={materials.base.map} map-anisotropy={8} clearcoat={1} clearcoatRoughness={0.15} roughness={0.9} metalness={0.8} />
             </mesh>
             <mesh geometry={nodes.clip.geometry} material={materials.metal} material-roughness={0.3} />
             <mesh geometry={nodes.clamp.geometry} material={materials.metal} />
           </group>
         </RigidBody>
       </group>
-      
+
       <mesh>
-          <meshLine ref={band} attach="geometry" />
-          <meshLineMaterial
-            color="#00ffff"
-            depthTest={false}
-            resolution={isSmall ? [1000, 2000] : [1000, 1000]}
-            useMap
-            map={texture}
-            repeat={[-4, 1]}
-            lineWidth={0.5}
-          />
+        <meshLine ref={band} attach="geometry" />
+        <meshLineMaterial
+          color="#00ffff"
+          depthTest={false}
+          resolution={isSmall ? [1000, 2000] : [1000, 1000]}
+          useMap
+          map={texture}
+          repeat={[-4, 1]}
+          lineWidth={0.5}
+        />
       </mesh>
     </>
   );
