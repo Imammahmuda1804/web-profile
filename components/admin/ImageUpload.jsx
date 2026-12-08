@@ -1,71 +1,54 @@
-"use client";
+﻿"use client";
 
-import { useState, useRef } from "react";
-import { uploadImage, deleteImage } from "@/lib/portfolioStore";
+import { useRef, useState } from "react";
+import { Field } from "./EditorFields";
+import { uploadAdminImage } from "@/lib/adminApi";
+import { isPortfolioImage, MAX_IMAGE_BYTES } from "@/lib/portfolioImages.mjs";
 
-// ponytail: upload to Supabase Storage, or paste URL directly
-export default function ImageUpload({ value, onChangeValue, onRemove, placeholder = "/path-to-image.png" }) {
+export default function ImageUpload({ label = "Gambar", value, onChange, onRemove, onBusy }) {
+  const input = useRef(null);
+  const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
-  const fileRef = useRef(null);
 
-  const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0];
+  async function upload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Hanya file gambar yang diperbolehkan.");
+    setError("");
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError("Ukuran gambar maksimal 4 MB.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Ukuran file maksimal 5MB.");
-      return;
-    }
-
     setUploading(true);
+    onBusy(true);
     try {
-      const url = await uploadImage(file);
-      onChangeValue(url);
-    } catch (err) {
-      alert("Gagal upload gambar: " + err.message);
+      const { url } = await uploadAdminImage(file);
+      onChange(url);
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      onBusy(false);
+      setUploading(false);
     }
-    setUploading(false);
-  };
-
-  const handleRemove = async () => {
-    if (value) {
-      await deleteImage(value);
-    }
-    onRemove();
-  };
-
-  const inputClass = "w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:border-cyan-400 focus:outline-none";
+  }
 
   return (
-    <div className="flex gap-2 mb-2 items-center">
-      <div className="flex-grow flex gap-2">
-        <input
-          className={inputClass}
-          value={value || ""}
-          onChange={(e) => onChangeValue(e.target.value)}
-          placeholder={placeholder}
-        />
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleFileUpload}
-        />
-        <button
-          onClick={() => fileRef.current?.click()}
-          disabled={uploading}
-          className="text-sm bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-        >
-          {uploading ? "..." : "Upload"}
+    <div className="space-y-2">
+      <Field label={label} value={value} onChange={onChange}
+        hint="Gunakan path gambar lokal atau unggah JPG, PNG, WebP, GIF, atau AVIF." />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        hidden onChange={upload} aria-label={`Pilih file untuk ${label}`} />
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="admin-button" disabled={uploading} onClick={() => input.current?.click()}>
+          {uploading ? "Mengunggah…" : "Unggah gambar"}
         </button>
+        {onRemove && <button type="button" className="admin-button" onClick={onRemove}>Lepas gambar</button>}
+        {isPortfolioImage(value) && (
+          // eslint-disable-next-line @next/next/no-img-element -- Small preview supports uncommitted URL values.
+          <img src={value} alt="" width={48} height={48} className="size-12 rounded object-cover" />
+        )}
       </div>
-      {value && <img src={value} alt="" className="w-10 h-10 object-cover rounded" />}
-      <button onClick={handleRemove} className="text-red-400 hover:text-red-300 text-sm px-2">x</button>
+      {error && <p role="alert" className="cms-danger text-sm">{error}</p>}
     </div>
   );
 }

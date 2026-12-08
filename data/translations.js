@@ -1,219 +1,273 @@
 // data/translations.js
-// ponytail: single translation dictionary + fallback for dynamic portfolio items
+// Complete ID/EN translation dictionary + localization merger for CMS data.
 
 export const translations = {
   id: {
+    skipToContent: "Langsung ke konten utama",
     nav: {
-      home: "beranda",
-      about: "tentang",
-      experience: "pengalaman",
-      portfolio: "portofolio",
+      home: "Beranda",
+      about: "Tentang",
+      experience: "Pengalaman",
+      portfolio: "Proyek",
+      skills: "Keahlian",
+      contact: "Kontak",
     },
     hero: {
-      greeting: "Halo, Saya",
+      viewProjects: "Lihat Proyek",
+      downloadCv: "Unduh CV",
+      contactMe: "Hubungi Saya",
+      staticCardBadge: "Siap Bekerja · Lulusan 2026",
+      show3dCard: "Tampilkan Kartu 3D",
+      hide3dCard: "Gunakan Kartu Statis",
+      dragHint: "Geser atau tarik kartu ID 3D",
     },
     about: {
       title: "Tentang Saya",
-      cvButton: "Download CV",
+      atAGlance: "Ringkasan Singkat",
+      educationLabel: "Pendidikan",
+      gpaLabel: "IPK",
+      locationLabel: "Domisili",
+      targetRolesLabel: "Target Peran",
+      targetRolesValue: "Web Developer · System Analyst · QA",
+      focusLabel: "Fokus Utama",
+      courseworkLabel: "Mata Kuliah Relevan",
+      cvButton: "Unduh CV",
       contactButton: "Hubungi Saya",
-      majorPrefix: "Program Studi",
-      deptPrefix: "Jurusan",
-      gpaPrefix: "IPK",
+    },
+    achievements: {
+      title: "Pendidikan & Pencapaian",
+      certTitle: "Sertifikasi",
+      issuedLabel: "Diterbitkan",
+      hardwareNote: "Catatan: Pemahaman perangkat keras bersifat teoretis; pengalaman jaringan mencakup pembuatan kabel LAN & konfigurasi switch pada perkuliahan.",
     },
     experience: {
-      title: "Pengalaman Saya",
+      title: "Pengalaman & Proyek Utama",
     },
     projects: {
-      title: "Proyek Saya",
+      title: "Proyek & Studi Kasus",
+      subtitle: "Klik proyek untuk melihat konteks, peran, proses analisis sistem, solusi, dan hasil yang terverifikasi.",
+      filters: {
+        all: "Semua",
+        "system-analysis": "Analisis Sistem",
+        "web-development": "Pengembangan Web",
+        "ui-ux": "UI/UX",
+      },
+      viewCaseStudy: "Lihat Studi Kasus",
       visitWeb: "Kunjungi Web",
-      photoBadge: "foto",
+      viewFigma: "Lihat di Figma",
+      viewGithub: "GitHub",
+      caseStudyLabels: {
+        context: "Konteks",
+        role: "Peran Saya",
+        process: "Proses & Analisis",
+        solution: "Solusi",
+        result: "Hasil Terverifikasi",
+        diagrams: "Artefak & Diagram Sistem",
+        tech: "Teknologi & Alat",
+      },
     },
-    tech: {
-      title: "Saya Berpengalaman Dengan Techstack",
+    skills: {
+      title: "Keahlian & Teknologi",
+      subtitle: "Dikelompokkan berdasarkan analisis sistem, basis data, pengembangan, pengujian, dan alat kerja.",
     },
     connect: {
-      title: "Let's Connect",
-      subtitle: "Temukan saya di platform berikut.",
+      title: "Mari Terhubung",
+      subtitle: "Terbuka untuk peluang pengembangan web, analisis sistem, dan QA.",
+      emailLabel: "Email",
+      linkedinLabel: "LinkedIn",
+      githubLabel: "GitHub",
       ariaLabel: "Hubungi via",
+    },
+    footer: {
+      rights: "Hak cipta dilindungi.",
+      role: "Web Developer & System Analyst",
+      adminLink: "Admin CMS",
     },
     modal: {
       dialogTitle: "Preview foto proyek",
       close: "Tutup preview foto",
       prev: "Foto sebelumnya",
       next: "Foto selanjutnya",
-      dotsAria: "Pilih foto",
-      previewNumber: "Preview foto ke-",
     },
     themeToggle: {
       toLight: "Beralih ke mode terang",
       toDark: "Beralih ke mode gelap",
     },
-    langToggle: {
-      aria: "Ganti bahasa (ID / EN)",
-    },
   },
   en: {
+    skipToContent: "Skip to main content",
     nav: {
-      home: "home",
-      about: "about",
-      experience: "experience",
-      portfolio: "portfolio",
+      home: "Home",
+      about: "About",
+      experience: "Experience",
+      portfolio: "Projects",
+      skills: "Skills",
+      contact: "Contact",
     },
     hero: {
-      greeting: "Hello, I am",
+      viewProjects: "View Projects",
+      downloadCv: "Download CV",
+      contactMe: "Contact Me",
+      staticCardBadge: "Open to Work · 2026 Graduate",
+      show3dCard: "Show 3D Card",
+      hide3dCard: "Use Static Card",
+      dragHint: "Drag or swing the 3D ID card",
     },
     about: {
       title: "About Me",
+      atAGlance: "At a Glance",
+      educationLabel: "Education",
+      gpaLabel: "GPA",
+      locationLabel: "Location",
+      targetRolesLabel: "Target Roles",
+      targetRolesValue: "Web Developer · System Analyst · QA",
+      focusLabel: "Focus Areas",
+      courseworkLabel: "Relevant Coursework",
       cvButton: "Download CV",
       contactButton: "Contact Me",
-      majorPrefix: "Study Program",
-      deptPrefix: "Department of",
-      gpaPrefix: "GPA",
+    },
+    achievements: {
+      title: "Education & Achievements",
+      certTitle: "Certifications",
+      issuedLabel: "Issued",
+      hardwareNote: "Note: Hardware knowledge is theoretical; networking coursework includes LAN cable crimping and switch configuration.",
     },
     experience: {
-      title: "My Experience",
+      title: "Experience & Key Work",
     },
     projects: {
-      title: "My Projects",
+      title: "Projects & Case Studies",
+      subtitle: "Open any project to inspect context, my role, system analysis process, solution, and verified outcomes.",
+      filters: {
+        all: "All",
+        "system-analysis": "System Analysis",
+        "web-development": "Web Development",
+        "ui-ux": "UI/UX",
+      },
+      viewCaseStudy: "View Case Study",
       visitWeb: "Visit Website",
-      photoBadge: "photos",
+      viewFigma: "View in Figma",
+      viewGithub: "GitHub",
+      caseStudyLabels: {
+        context: "Context",
+        role: "My Role",
+        process: "Process & Analysis",
+        solution: "Solution",
+        result: "Verified Result",
+        diagrams: "System Diagrams & Artifacts",
+        tech: "Technologies & Tools",
+      },
     },
-    tech: {
-      title: "Technologies I Work With",
+    skills: {
+      title: "Skills & Tech Stack",
+      subtitle: "Grouped across system analysis, databases, development, testing, and workflow tools.",
     },
     connect: {
       title: "Let's Connect",
-      subtitle: "Find me on the following platforms.",
+      subtitle: "Open to opportunities in web development, system analysis, and QA.",
+      emailLabel: "Email",
+      linkedinLabel: "LinkedIn",
+      githubLabel: "GitHub",
       ariaLabel: "Connect via",
+    },
+    footer: {
+      rights: "All rights reserved.",
+      role: "Web Developer & System Analyst",
+      adminLink: "Admin CMS",
     },
     modal: {
       dialogTitle: "Project photo preview",
       close: "Close photo preview",
       prev: "Previous photo",
       next: "Next photo",
-      dotsAria: "Select photo",
-      previewNumber: "Photo preview #",
     },
     themeToggle: {
       toLight: "Switch to light mode",
       toDark: "Switch to dark mode",
     },
-    langToggle: {
-      aria: "Switch language (ID / EN)",
-    },
-    portfolioFallback: {
-      profile: {
-        about:
-          "Software Engineer focused on building modern, robust, and scalable web applications. Experienced in developing end-to-end systems with the Laravel (PHP), Next.js, and React ecosystems, integrating RESTful APIs, relational database architectures, and payment gateways. Committed to clean code, system reliability, and optimal user experience.",
-        roles: [
-          "Fullstack Web Developer",
-          "Software Engineer",
-          "Laravel & Next.js Specialist",
-          "Backend & API Engineer",
-        ],
-      },
-      education: {
-        1: {
-          period: "2022 - Present",
-          major: "Software Engineering Technology",
-          faculty: "Information Technology Department",
-        },
-        2: {
-          period: "2019 - 2022",
-          major: "Natural Sciences (MIPA)",
-          faculty: "",
-        },
-      },
-      experiences: {
-        1: {
-          date: "August 2025 - Present",
-          title: "Web Developer Intern",
-          description:
-            "Developing client web application modules using Laravel & Tailwind CSS, integrating RESTful APIs for real-time data processing, and collaborating in a developer team via Git version control.",
-        },
-        2: {
-          date: "February - July 2024",
-          title: "Indonesian Student Mobility Awardee (PMM 4)",
-          description:
-            "Selected for a competitive national student mobility program; expanded software engineering skills, team leadership, and cross-institutional adaptability.",
-        },
-      },
-      projects: {
-        1: {
-          title: "Housing Mortgage (KPR) Application & Payment Platform",
-          description:
-            "End-to-end housing mortgage management application. Features installment simulation calculator, document approval workflow, back-office panel with Laravel Filament, and automated payments via Midtrans Snap & Webhook.",
-        },
-        2: {
-          title: "Academic Thesis Advising & Defense Management System",
-          description:
-            "Integrated academic platform for student thesis workflows: internship report submissions, research proposal topics, periodic advising logbooks, and multi-role defense scheduling.",
-        },
-        3: {
-          title: "Interactive 3D Portfolio Website",
-          description:
-            "High-performance modern portfolio featuring an interactive 3D physics ID Card simulation built with Three.js/React Three Fiber. Built using Next.js 14 App Router, Supabase PostgreSQL, and custom CMS.",
-        },
-        4: {
-          title: "Grocery Store Cashier & Inventory UI/UX System",
-          description:
-            "Research and UI design for a Point of Sale and inventory system. Emphasizes fast transaction speed, high visual contrast, and ease of use for non-technical users.",
-        },
-        5: {
-          title: "Mtix Cinema App UI Redesign Case Study",
-          description:
-            "Exploration of redesigning the Mtix cinema booking interface. Focused on design token standardization, interactive seat selection layout, and mobile-first checkout flow optimization.",
-        },
-        6: {
-          title: "Book Editorial Typography & Layout Design",
-          description:
-            "Book cover design using precision grid layout, modern typography hierarchy, and tailored color palette for academic publication.",
-        },
-      },
-    },
   },
 };
 
-/**
- * Maps portfolio data to the active language with graceful fallback to Indonesian.
- */
 export function getLocalizedData(data, lang) {
-  if (!data || lang !== "en") return data;
-  const en = translations.en.portfolioFallback;
+  if (!data) return data;
+  const isEn = lang === "en";
+
+  const pick = (obj, field) => {
+    if (!obj) return undefined;
+    if (isEn) return obj[`${field}_en`] || obj[field];
+    return obj[field];
+  };
 
   return {
     ...data,
     profile: {
       ...data.profile,
-      about: data.profile?.about_en || en.profile?.about || data.profile?.about,
-      roles: data.profile?.roles_en || en.profile?.roles || data.profile?.roles,
+      location: pick(data.profile, "location"),
+      headline: pick(data.profile, "headline"),
+      valueProposition: pick(data.profile, "valueProposition"),
+      about: pick(data.profile, "about"),
+      proofChips: pick(data.profile, "proofChips"),
+      focusAreas: pick(data.profile, "focusAreas"),
+      cvRoles: (data.profile?.cvRoles || []).map((r) => ({
+        ...r,
+        label: pick(r, "label"),
+      })),
     },
-    education: (data.education || []).map((edu) => {
-      const fb = en.education?.[edu.id] || {};
-      return {
-        ...edu,
-        period: edu.period_en || fb.period || edu.period,
-        major: edu.major_en || fb.major || edu.major,
-        faculty: edu.faculty_en || fb.faculty || edu.faculty,
-      };
-    }),
-    experiences: (data.experiences || []).map((exp) => {
-      const fb = en.experiences?.[exp.id] || {};
-      return {
-        ...exp,
-        date: exp.date_en || fb.date || exp.date,
-        title: exp.title_en || fb.title || exp.title,
-        subtitle: exp.subtitle_en || fb.subtitle || exp.subtitle,
-        description: exp.description_en || fb.description || exp.description,
-      };
-    }),
-    projects: (data.projects || []).map((p) => {
-      const fb = en.projects?.[p.id] || {};
-      return {
-        ...p,
-        title: p.title_en || fb.title || p.title,
-        description: p.description_en || fb.description || p.description,
-      };
-    }),
+    education: (data.education || []).map((edu) => ({
+      ...edu,
+      period: pick(edu, "period"),
+      major: pick(edu, "major"),
+      faculty: pick(edu, "faculty"),
+      coursework: pick(edu, "coursework"),
+    })),
+    achievements: (data.achievements || []).map((ach) => ({
+      ...ach,
+      title: pick(ach, "title"),
+      period: pick(ach, "period"),
+      description: pick(ach, "description"),
+    })),
+    certifications: (data.certifications || []).map((cert) => ({
+      ...cert,
+      name: pick(cert, "name"),
+      issuedDate: pick(cert, "issuedDate"),
+      validity: pick(cert, "validity"),
+      field: pick(cert, "field"),
+    })),
+    experiences: (data.experiences || []).map((exp) => ({
+      ...exp,
+      date: pick(exp, "date"),
+      title: pick(exp, "title"),
+      subtitle: pick(exp, "subtitle"),
+      description: pick(exp, "description"),
+      bullets: pick(exp, "bullets"),
+    })),
+    skillCategories: (data.skillCategories || []).map((cat) => ({
+      ...cat,
+      title: pick(cat, "title"),
+      items: (cat.items || []).map((item) => ({
+        ...item,
+        note: pick(item, "note"),
+      })),
+    })),
+    projects: (data.projects || []).map((p) => ({
+      ...p,
+      title: pick(p, "title"),
+      description: pick(p, "description"),
+      summary: pick(p, "summary"),
+      featuredTitle: pick(p, "featuredTitle"),
+      caseStudy: p.caseStudy
+        ? {
+            context: pick(p.caseStudy, "context"),
+            role: pick(p.caseStudy, "role"),
+            process: pick(p.caseStudy, "process"),
+            solution: pick(p.caseStudy, "solution"),
+            result: pick(p.caseStudy, "result"),
+            diagrams: (p.caseStudy.diagrams || []).map((d) => ({
+              ...d,
+              label: pick(d, "label"),
+            })),
+          }
+        : null,
+    })),
   };
 }
