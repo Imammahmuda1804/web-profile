@@ -1,20 +1,15 @@
+﻿import { IMAGE_BUCKET_PATH, storageOrigin } from "./lib/portfolioImages.mjs";
+
+const origin = storageOrigin();
+const imageHost = origin ? new URL(origin) : null;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  webpack: (config) => {
-    // Kita HANYA memerlukan konfigurasi untuk file 3D (.glb)
-    config.module.rules.push({
-      test: /\.(glb|gltf)$/,
-      use: {
-        loader: 'file-loader',
-        options: {
-          publicPath: '/_next/static/media/',
-          outputPath: 'static/media/',
-          name: '[name].[hash].[ext]',
-        },
-      },
-    });
-
-    return config;
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: imageHost?.protocol === "https:"
+      ? [{ protocol: "https", hostname: imageHost.hostname, pathname: `${IMAGE_BUCKET_PATH}uploads/**` }]
+      : [],
   },
 };
 

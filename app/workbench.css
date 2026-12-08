@@ -1,0 +1,83 @@
+.practice {
+  background: #20352f;
+  color: #faf2e4;
+  --foreground: #faf2e4;
+  --muted: #cfddd0;
+  --border: #789182;
+  --accent: #ffc6a2;
+  --accent-fg: #28231d;
+}
+
+.workbench-header { margin-bottom: clamp(2rem, 5vw, 4.5rem); }
+.workbench-header .editorial-lede { max-width: 57ch; margin-top: .8rem; }
+.practice-track { display: grid; grid-template-columns: minmax(0, .73fr) minmax(0, 1.25fr); gap: clamp(2rem, 5.9vw, 6rem); align-items: start; }
+.practice-writing { min-width: 0; }
+.practice-step {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: .75rem;
+  min-width: 0;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.practice-step:last-child { border-bottom: 1px solid var(--border); }
+.practice-step h3 { color: var(--foreground); font: 780 clamp(1.45rem, 2.55vw, 2.6rem)/1.13 var(--font-display); letter-spacing: -.028em; text-wrap: balance; }
+.practice-step .practice-description { color: var(--muted); max-width: 43ch; text-wrap: pretty; }
+.practice-step[data-active="true"] .practice-number { color: var(--accent); }
+.practice-number { font: 680 .78rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+.workbench {
+  position: relative;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid #789182;
+  border-radius: .85rem;
+  background: #142821;
+}
+.workbench-top, .workbench-bottom { padding: .7rem clamp(.65rem, 1.65vw, 1.25rem); }
+.workbench-top { display: flex; align-items: center; gap: .7rem; justify-content: space-between; min-height: 3.85rem; border-bottom: 1px solid #789182; font-weight: 720; }
+.workbench-counter { margin-inline-start: auto; color: #c2d0c3; font-variant-numeric: tabular-nums; font-size: .78rem; }
+.workbench-pause, .workbench-stages button { padding-inline: .64rem; min-height: 2.75rem; display: inline-flex; gap: .4rem; align-items: center; justify-content: center; cursor: pointer; border: 1px solid transparent; font-size: .8rem; font-weight: 690; }
+.workbench-pause { color: #e2eadd; }
+.workbench-pause:hover, .workbench-stages button:hover { border-color: var(--border); }
+.workbench-pause:focus-visible, .workbench-stages button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.workbench-visual {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  aspect-ratio: 1.38;
+  background: radial-gradient(ellipse at 55% 37%, #446257 0%, #2c463d 45%, #1a2f28 78%);
+}
+.workbench-light { position: absolute; inset: 57% 0 0; background: radial-gradient(ellipse, #071a11a3, transparent 58%); z-index: -1; }
+.workbench-canvas { position: absolute; inset: 0; }
+.workbench-bottom { border-top: 1px solid #789182; }
+.workbench-stages { display: flex; flex-wrap: wrap; gap: .26rem; }
+.workbench-stages button { color: #dbe6d7; text-align: start; border-radius: .28rem; }
+.workbench-stages button span { font-variant-numeric: tabular-nums; font-size: .72rem; }
+.workbench-stages button[aria-pressed="true"] { background: #ffc6a2; color: #2e241d; }
+.workbench-still { object-fit: contain; }
+.workbench[data-renderer="webgl"] .workbench-still { visibility: hidden; }
+
+@media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .practice-track .workbench { --workbench-offset: min(15vh, 7rem); position: sticky; top: var(--workbench-offset); }
+  .workbench-visual { max-height: calc(100svh - var(--workbench-offset) - 12.5rem); }
+  .practice-step { min-height: clamp(14rem, 43svh, 25.5rem); }
+}
+@media (max-width: 899px), (max-height: 599px), (prefers-reduced-motion: reduce) {
+  .practice-track { grid-template-columns: minmax(0,1fr); }
+  .practice-track .workbench { order: -1; }
+  .workbench-visual { max-height: 68svh; }
+}
+@media (max-width: 570px) {
+  .workbench-visual { aspect-ratio: 1.13; }
+  .workbench-top { font-size: .88rem; }
+  .workbench-stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .workbench-stages button { padding: .26rem .23rem; gap: .2rem; justify-content: start; font-size: .74rem; }
+  .workbench-stages button span { font-size: .63rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workbench-pause, .workbench-stages button { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 150ms var(--ease-out); }
+  .workbench-pause:active, .workbench-stages button:active { transform: scale(.97); }
+}
