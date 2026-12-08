@@ -5,8 +5,8 @@ import CertificateSection from "@/components/portfolio/credentials/CertificateSe
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import ProjectsSection from "@/components/portfolio/projects/ProjectsSection";
 import WorkSpotlight from "@/components/portfolio/projects/WorkSpotlight";
-import { ProjectMetricsStrip } from "@/components/portfolio/projects/ProjectEvidence";
 import PracticeSection from "@/components/portfolio/projects/PracticeSection";
+import TechnicalFigure from "@/components/portfolio/art/TechnicalFigure";
 import TechStackSection from "@/components/TechStackSection";
 import ConnectSection from "@/components/ConnectSection";
 import Footer from "@/components/Footer";
@@ -15,6 +15,7 @@ import { getLocalizedData, translations } from "@/data/translations";
 import { getPublicPortfolio } from "@/lib/server/portfolioRepository";
 import { metadataFor, siteUrl } from "@/lib/portfolioRoutes.mjs";
 import { featuredProjects } from "@/lib/featuredProjects.mjs";
+import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 
 export async function homeMetadata(lang) {
   const { profile } = getLocalizedData(await getPublicPortfolio(), lang);
@@ -24,7 +25,8 @@ export async function homeMetadata(lang) {
 
 export default async function Home({ lang }) {
   const portfolioData = getLocalizedData(await getPublicPortfolio(), lang);
-  const { profile, projects, socialLinks } = portfolioData;
+  const { profile, socialLinks } = portfolioData;
+  const projects = withRanahPresentation(portfolioData.projects);
   const projectSlugs = projects.map(({ slug }) => slug);
   const featured = featuredProjects(projects, portfolioData.featuredProjectSlugs);
   const t = translations[lang];
@@ -40,9 +42,9 @@ export default async function Home({ lang }) {
       <Navbar lang={lang} name={profile.name} path="/" t={t} />
       <main id="main-content" className="min-h-screen">
         <HeroSection profile={profile} lang={lang} t={t.hero} />
-        <ProjectMetricsStrip projects={projects} lang={lang} />
         {featured.length > 0 && <WorkSpotlight projects={featured} lang={lang} />}
-        <PracticeSection lang={lang} projectSlugs={projectSlugs} />
+        <PracticeSection lang={lang} projectSlugs={projectSlugs} ranahSlug={projects.find(({ isRanah }) => isRanah)?.slug}
+          figure={<TechnicalFigure kind="bench" />} />
         <ProjectsSection projects={projects} lang={lang} t={t.projects} modal={t.modal} spotlight={featured.length > 0} />
         <CertificateSection certificates={portfolioData.certifications} lang={lang} />
         <AboutSection portfolioData={portfolioData} t={t} lang={lang} />

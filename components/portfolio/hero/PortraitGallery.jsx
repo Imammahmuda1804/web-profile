@@ -21,12 +21,12 @@ export default function PortraitGallery({ photo, name, lang }) {
     : [primary, ...coverPortraits.filter((portrait) => portrait !== primary)].filter(Boolean);
   const [selection, setSelection] = useState(0);
   const [animate, setAnimate] = useState(false);
-  const [lightPaused, setLightPaused] = useState(false);
+  const [ambientPaused, setAmbientPaused] = useState(false);
   const display = useRef(null);
   const inView = useInView(display, { amount: .25 });
   const label = lang === "en" ? "Portrait styles" : "Pilihan tampilan potret";
-  const pauseLabel = lang === "en" ? "Pause portrait light" : "Jeda cahaya potret";
-  const resumeLabel = lang === "en" ? "Resume portrait light" : "Lanjutkan cahaya potret";
+  const pauseLabel = lang === "en" ? "Pause ambient animation" : "Jeda animasi hiasan";
+  const resumeLabel = lang === "en" ? "Resume ambient animation" : "Lanjutkan animasi hiasan";
   const selected = gallery[selection];
 
   function choose(index, event) {
@@ -35,7 +35,7 @@ export default function PortraitGallery({ photo, name, lang }) {
   }
 
   return (
-    <div className="portrait-gallery">
+    <div className="portrait-gallery" data-ambient-paused={ambientPaused}>
       <div ref={display} className="portrait-display" data-tone={selected?.tone} data-display={selected ? "photo" : "lanyard"}>
         <AnimatePresence initial={false} custom={animate}>
           <motion.div key={selected?.src || "lanyard"} className="portrait-layer"
@@ -47,7 +47,7 @@ export default function PortraitGallery({ photo, name, lang }) {
               : <LanyardCanvas name={name} lang={lang} />}
           </motion.div>
         </AnimatePresence>
-        {selected && <svg aria-hidden="true" className="portrait-ambient" data-playing={inView && !lightPaused}>
+        {selected && <svg aria-hidden="true" className="portrait-ambient" data-playing={inView && !ambientPaused}>
           <rect width="100%" height="100%" rx="9" pathLength="100" className="portrait-ambient-beam" />
         </svg>}
       </div>
@@ -60,11 +60,11 @@ export default function PortraitGallery({ photo, name, lang }) {
         ))}
         <button type="button" className="portrait-option portrait-lanyard-option" aria-pressed={!selected}
           onClick={(event) => choose(gallery.length, event)}><FiCreditCard aria-hidden="true" />Lanyard</button>
-        {selected && <button type="button" className="portrait-option portrait-ambient-toggle"
-          aria-label={lightPaused ? resumeLabel : pauseLabel} title={lightPaused ? resumeLabel : pauseLabel}
-          onClick={() => setLightPaused((value) => !value)}>
-          {lightPaused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
-        </button>}
+        <button type="button" className="portrait-option portrait-ambient-toggle"
+          aria-label={ambientPaused ? resumeLabel : pauseLabel} title={ambientPaused ? resumeLabel : pauseLabel}
+          onClick={() => setAmbientPaused((value) => !value)}>
+          {ambientPaused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+        </button>
       </div>
     </div>
   );

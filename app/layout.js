@@ -6,6 +6,7 @@ import "./editorial.css";
 import "./cover.css";
 import "./workbench.css";
 import "./interactions.css";
+import "./portfolio-motion.css";
 
 const inter = localFont({ src: "./fonts/inter-latin.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
 const jakarta = localFont({ src: "./fonts/plus-jakarta-sans-latin.woff2", weight: "200 800", variable: "--font-jakarta", display: "swap" });

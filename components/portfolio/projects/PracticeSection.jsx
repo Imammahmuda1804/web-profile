@@ -23,7 +23,6 @@ const serverValue = () => false;
 
 const steps = [
   {
-    project: "tourism-bi-platform",
     chapter: "process",
     id: ["Petakan kebutuhan", "Saya mulai dengan mencari tahu siapa penggunanya, apa yang ingin mereka selesaikan, dan di mana alurnya tersendat. Dari situ saya menentukan kebutuhan dan fitur yang perlu dikerjakan lebih dulu.", "Lihat pemetaan kebutuhan di Ranah Insight"],
     en: ["Map requirements", "I start by identifying who will use the product, what they need to get done, and where they get stuck. That helps me define the requirements and choose which features to build first.", "See requirements mapping in Ranah Insight"],
@@ -49,7 +48,7 @@ class SceneBoundary extends Component {
   render() { return this.state.unavailable ? null : this.props.children; }
 }
 
-export default function PracticeSection({ lang, projectSlugs }) {
+export default function PracticeSection({ lang, projectSlugs, ranahSlug, figure }) {
   const track = useRef(null);
   const stage = useRef(null);
   const immediate = useRef(true);
@@ -117,10 +116,13 @@ export default function PracticeSection({ lang, projectSlugs }) {
       data-scroll-enabled={trackScroll} data-scene-paused={paused}>
       <div className="editorial-wrap">
         <div className="workbench-header">
-          <SectionTitle id="practice-title" reveal>{en ? "How I work" : "Cara saya bekerja"}</SectionTitle>
-          <p className="editorial-lede">{en
-            ? "I take projects from understanding what users need to building a solution and checking how it works before release."
-            : "Saya mengerjakan proyek dari memahami kebutuhan pengguna, merancang dan membangun solusi, hingga memastikan alur utamanya berfungsi sebelum rilis."}</p>
+          <div className="workbench-intro">
+            <SectionTitle id="practice-title" reveal>{en ? "How I work" : "Cara saya bekerja"}</SectionTitle>
+            <p className="editorial-lede">{en
+              ? "I take projects from understanding what users need to building a solution and checking how it works before release."
+              : "Saya mengerjakan proyek dari memahami kebutuhan pengguna, merancang dan membangun solusi, hingga memastikan alur utamanya berfungsi sebelum rilis."}</p>
+          </div>
+          {figure}
         </div>
         <div className="practice-track" ref={track}>
           <div className="practice-writing">
@@ -129,7 +131,7 @@ export default function PracticeSection({ lang, projectSlugs }) {
                 <p className="practice-number">0{index + 1} / 03</p>
                 <h3>{step[lang][0]}</h3>
                 <p className="practice-description">{step[lang][1]}</p>
-                {projectSlugs.includes(step.project) && <a className="editorial-arrow-link" href={localizedPath("/projects/" + step.project, lang) + "#case-" + step.chapter}>
+                {projectSlugs.includes(step.project || ranahSlug) && <a className="editorial-arrow-link" href={localizedPath("/projects/" + (step.project || ranahSlug), lang) + "#case-" + step.chapter}>
                   {step[lang][2]}<FiArrowUpRight aria-hidden="true" />
                 </a>}
               </article>

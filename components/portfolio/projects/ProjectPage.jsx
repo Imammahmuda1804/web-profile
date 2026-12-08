@@ -8,6 +8,7 @@ import { getLocalizedData, translations } from "@/data/translations";
 import { getPublicPortfolio } from "@/lib/server/portfolioRepository";
 import { isPortfolioImage } from "@/lib/portfolioImages.mjs";
 import { projectSlug, localizedPath, metadataFor } from "@/lib/portfolioRoutes.mjs";
+import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 import ProjectEvidence from "./ProjectEvidence";
 import ProjectGallery from "./ProjectGallery";
 import ProjectActions from "./ProjectActions";
@@ -17,7 +18,7 @@ import ReviewPipeline from "./ReviewPipeline";
 import PipelineArt from "./PipelineArt";
 
 const brief = {
-  "tourism-bi-platform": {
+  ranah: {
     id: ["Ribuan ulasan destinasi sulit dibandingkan satu per satu.", "Saya memetakan kebutuhan wisatawan dan admin, lalu membangun dashboard, API, dan aplikasi mobile.", "Saya mendokumentasikan 48 skenario uji fungsi untuk web wisatawan, web admin, dan aplikasi mobile."],
     en: ["Thousands of destination reviews are difficult to compare one at a time.", "I mapped traveler and admin needs, then built the dashboard, API, and mobile app.", "I documented 48 functional test scenarios for the traveler website, admin website, and mobile app."],
   },
@@ -30,8 +31,9 @@ const brief = {
 async function resolveProject(params, lang) {
   const { slug } = await params;
   const portfolio = getLocalizedData(await getPublicPortfolio(), lang);
-  const project = portfolio.projects.find((entry) => projectSlug(entry) === slug) ||
-    portfolio.projects.find((entry) => String(entry.id) === slug);
+  const projects = withRanahPresentation(portfolio.projects);
+  const project = projects.find((entry) => projectSlug(entry) === slug) ||
+    projects.find((entry) => String(entry.id) === slug);
   if (!project) notFound();
   const canonical = `/projects/${projectSlug(project)}`;
   if (projectSlug(project) !== slug) permanentRedirect(localizedPath(canonical, lang));
@@ -53,7 +55,7 @@ export default async function ProjectPage({ params, lang }) {
   const images = (project.images || []).filter((src) => isPortfolioImage(src) && !src.startsWith("/placeholders/"));
   const badges = (project.techBadges || project.techIcons || []).filter(Boolean);
   const slug = projectSlug(project);
-  const isRanah = slug === "tourism-bi-platform";
+  const { isRanah } = project;
   const evidence = isRanah || slug === "lms-pt-inovindo";
   const en = lang === "en";
   const introduction = isRanah
@@ -61,7 +63,7 @@ export default async function ProjectPage({ params, lang }) {
       : "Ranah Insight merangkum sentimen dan topik dari ulasan Google Maps. Wisatawan bisa memakai ringkasan itu untuk membandingkan destinasi.")
     : project.description;
   const summary = ["context", "role", "result"].flatMap((key, index) => {
-    const text = brief[slug]?.[lang][index] || study[key];
+    const text = brief[isRanah ? "ranah" : slug]?.[lang][index] || study[key];
     const label = (en ? ["Problem", "My role", "Outcome"] : ["Masalah", "Peran saya", "Hasil"])[index];
     return text ? [{ key, text, label }] : [];
   });
@@ -93,8 +95,8 @@ export default async function ProjectPage({ params, lang }) {
         </header>
         {isRanah && <RanahDemo lang={lang} />}
         {isRanah && <ReviewPipeline lang={lang}><PipelineArt /></ReviewPipeline>}
-        {evidence && <div className="editorial-case-media"><ProjectEvidence slug={slug} lang={lang} detailed /></div>}
-        {images.length > 0 && <div className="overflow-hidden rounded-xl border border-border">
+        {evidence && <div className="editorial-case-media"><ProjectEvidence slug={slug} isRanah={isRanah} result={study.result} lang={lang} detailed /></div>}
+        {images.length > 0 && <div className="overflow-clip rounded-xl border border-border">
           <ProjectGallery images={images} title={project.title} lang={lang} t={t.modal} cover />
         </div>}
         {sections.length > 0 && <div className="case-reading">
@@ -104,8 +106,8 @@ export default async function ProjectPage({ params, lang }) {
           <div className="editorial-case-story editorial-lined-list">
             {sections.map((section) => (
               <article id={`case-${section}`} key={section}>
-                <h2 className="font-display text-xl font-bold">{labels[section]}</h2>
-                <p className="max-w-[65ch] whitespace-pre-line text-muted">{study[section]}</p>
+                <h2 className="font-display text-xl font-bold" data-copy-motion="title">{labels[section]}</h2>
+                <p className="max-w-[65ch] whitespace-pre-line text-muted" data-copy-motion="body">{study[section]}</p>
               </article>
             ))}
           </div>

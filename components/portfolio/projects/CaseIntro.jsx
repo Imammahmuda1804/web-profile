@@ -14,8 +14,8 @@ export default function CaseIntro({ description }) {
     if (!inView || !scope.current || preference.matches) return;
     const lines = [...scope.current.querySelectorAll("[data-case-line]")];
     const animations = lines.map((line, index) => line.animate([
-      { opacity: .45, transform: "translateY(10px)" },
-      { opacity: 1, transform: "translateY(0)" },
+      { transform: "translateY(10px)" },
+      { transform: "translateY(0)" },
     ], { duration: 560, delay: index * 120, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "backwards" }));
     const finish = (event) => {
       if (event.matches) animations.forEach((animation) => animation.finish());
@@ -27,7 +27,7 @@ export default function CaseIntro({ description }) {
     };
   }, [inView]);
 
-  return <p className="editorial-lede case-intro" ref={scope}>
+  return <p className="editorial-lede case-intro" ref={scope} data-copy-motion="exit">
     <span data-case-line>{first}</span>{rest.length > 0 && <> <span data-case-line>{rest.join(" ")}</span></>}
   </p>;
 }

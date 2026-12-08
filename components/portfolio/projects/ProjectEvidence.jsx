@@ -1,5 +1,8 @@
 ﻿import { FiCheckCircle, FiCreditCard, FiLayers } from "react-icons/fi";
 
+import AmbientMotion from "@/components/portfolio/art/AmbientMotion";
+import IdleInk from "@/components/portfolio/art/IdleInk";
+
 const resultLabels = {
   id: ["Ulasan Google Maps", "Akurasi sentimen", "Skenario black-box"],
   en: ["Google Maps reviews", "Sentiment accuracy", "Black-box scenarios"],
@@ -10,36 +13,35 @@ const resultPatterns = {
   en: [/(\d[\d.,]*)\s+reviews\b/i, /(\d+(?:[.,]\d+)?\s*%)\s+accuracy\b/i, /(\d+)\s+black[- ]box\s+(?:test\s+)?scenarios\b/i],
 };
 
-function MetricList({ labels, values, className }) {
-  return (
-    <dl className={className}>
-      {labels.map((label, index) => (
-        <div key={label}>
-          <dt className="evidence-label">{label}</dt>
-          <dd><strong>{values[index]}</strong></dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-export function ProjectMetricsStrip({ projects, lang }) {
-  const result = projects.find(({ slug }) => slug === "tourism-bi-platform")?.caseStudy?.result;
+function getResultValues(result, lang) {
   // The CMS stores results as prose, so only display numbers with a matching label.
   const values = resultPatterns[lang].map((pattern) => result?.match(pattern)?.[1]);
-  if (values.some((value) => !value)) return null;
-
-  return (
-    <div className="editorial-wrap">
-      <MetricList labels={resultLabels[lang]} values={values} className="project-metrics-strip" />
-    </div>
-  );
+  return values.every(Boolean) ? values : null;
 }
 
-export default function ProjectEvidence({ slug, lang, detailed = false }) {
+function MetricList({ labels, values, className, ambient = false }) {
+  const metrics = labels.map((label, index) => (
+    <div key={label}>
+      <dt className="evidence-label">{label}</dt>
+      <dd><strong>{ambient ? <IdleInk text={values[index]} /> : values[index]}</strong></dd>
+    </div>
+  ));
+
+  return ambient
+    ? <AmbientMotion as="dl" className={className}>{metrics}</AmbientMotion>
+    : <dl className={className}>{metrics}</dl>;
+}
+
+export function RanahMetrics({ result, lang }) {
+  const values = getResultValues(result, lang);
+  return values && <MetricList labels={resultLabels[lang]} values={values} className="project-metrics-strip" ambient />;
+}
+
+export default function ProjectEvidence({ slug, lang, result, isRanah = false, detailed = false }) {
   const en = lang === "en";
-  if (slug === "tourism-bi-platform") {
-    const values = en ? ["12,504", "90.61%", "48"] : ["12.504", "90,61%", "48"];
+  if (isRanah) {
+    const values = getResultValues(result, lang);
+    if (!values) return null;
     return (
       <div className="project-evidence">
         <p className="evidence-label">{en ? "Final project results" : "Hasil tugas akhir"}</p>

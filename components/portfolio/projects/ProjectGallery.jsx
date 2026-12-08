@@ -29,7 +29,7 @@ export default function ProjectGallery({ images, title, t, lang, cover = false }
 
   return (
     <>
-      <button ref={trigger} type="button" className="project-preview relative block w-full aspect-video overflow-hidden bg-card"
+      <button ref={trigger} type="button" className="project-preview relative block w-full aspect-video overflow-hidden bg-card" data-parallax="gallery"
         aria-label={`${preview}: ${title}`} onClick={open}>
         <Image src={images[0]} alt="" fill sizes={cover ? "(max-width: 920px) 100vw, 896px"
           : "(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px"} className="object-cover" />

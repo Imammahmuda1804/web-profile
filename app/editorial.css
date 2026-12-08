@@ -42,7 +42,7 @@
 .work-row[aria-pressed="true"] .work-row-number { color: inherit; }
 .work-row:hover:not([aria-pressed="true"]) { background: var(--surface-hover); }
 .work-picker { display: none; }
-.project-preview-panel { overflow: hidden; min-width: 0; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
+.project-preview-panel { overflow: clip; min-width: 0; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
 .work-preview-copy { display: grid; justify-items: start; gap: .8rem; padding: clamp(1.2rem, 3.15vw, 2.4rem); }
 .work-preview-copy h3 { max-width: 28ch; overflow-wrap: anywhere; }
 .work-preview-copy > p:not(.work-category) { color: var(--muted); }
@@ -166,6 +166,7 @@
 .case-chapters a:hover { background: var(--surface-hover); }
 .editorial-case-story article { display: grid; gap: .56rem; padding-block: 1.5rem; }
 .editorial-case-media { margin-top: 32px; border-radius: 16px; }
+.editorial-case-media:empty { display: none; }
 
 @media (min-width: 1024px) {
   .editorial-nav-control.lg\:hidden, .editorial-mobile-navigation { display: none; }

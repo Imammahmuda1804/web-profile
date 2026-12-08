@@ -1,6 +1,8 @@
 import { FiArrowDown, FiArrowUpRight, FiDownload, FiMapPin } from "react-icons/fi";
 import CvLinks from "./CvLinks";
 import PortraitGallery from "./PortraitGallery";
+import AmbientMotion from "@/components/portfolio/art/AmbientMotion";
+import IdleInk from "@/components/portfolio/art/IdleInk";
 
 const heroCopy = {
   id: {
@@ -25,9 +27,13 @@ export default function HeroSection({ profile, lang, t }) {
     <section id="home" className="cover" aria-labelledby="hero-name" data-enter>
       <div className="cover-stage editorial-wrap">
         <div className="cover-intro">
-          <p className="cover-role">Web Developer &amp; System Analyst · Padang</p>
-          <h1 className="cover-name" id="hero-name">{copy.title}</h1>
-          <p className="cover-summary">{copy.description}</p>
+          <div className="cover-reading">
+            <AmbientMotion className="cover-kicker">
+              <p className="cover-role"><IdleInk text="Web Developer & System Analyst · Padang" /></p>
+            </AmbientMotion>
+            <h1 className="cover-name" id="hero-name">{copy.title}</h1>
+            <p className="cover-summary">{copy.description}</p>
+          </div>
           <div className="cover-actions">
             <a href="#portofolio" className="portfolio-button portfolio-primary">
               {copy.projects}<FiArrowDown aria-hidden="true" />

@@ -1,6 +1,7 @@
 ﻿import { FiArrowUpRight, FiGithub, FiLinkedin, FiLink } from "react-icons/fi";
 
 import CopyEmail from "@/components/portfolio/CopyEmail";
+import SectionTitle from "@/components/portfolio/SectionTitle";
 
 const icons = { github: FiGithub, linkedin: FiLinkedin };
 
@@ -11,7 +12,7 @@ export default function ConnectSection({ portfolioData, t, lang }) {
     <section id="connect" className="editorial-section editorial-connect" aria-labelledby="connect-heading">
       <div className="editorial-wrap editorial-contact-grid">
         <div>
-          <h2 id="connect-heading" className="editorial-heading">{t.connect.title}</h2>
+          <SectionTitle id="connect-heading" reveal>{t.connect.title}</SectionTitle>
           <p className="editorial-lede">{t.connect.subtitle}</p>
         </div>
         <div className="editorial-contact-actions">

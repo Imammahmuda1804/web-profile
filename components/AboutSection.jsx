@@ -12,7 +12,7 @@ export default function AboutSection({ portfolioData, t, lang }) {
     <section id="about" className="editorial-section editorial-about" aria-labelledby="about-heading">
       <div className="editorial-wrap editorial-split">
         <div>
-          <SectionTitle id="about-heading">{t.about.title}</SectionTitle>
+          <SectionTitle id="about-heading" reveal>{t.about.title}</SectionTitle>
           {officePortrait && <div className="about-portrait">
             <Image src={officePortrait.src} alt={`${profile.name} · ${officePortrait[lang]}`} fill
               sizes="(max-width: 420px) calc(100vw - 36px), 368px" data-parallax="office" />
@@ -20,7 +20,7 @@ export default function AboutSection({ portfolioData, t, lang }) {
         </div>
         <div className="editorial-about-content">
           <div className="about-prose">
-            {profile.about?.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            {profile.about?.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index} data-copy-motion="body">{paragraph}</p>)}
           </div>
           <dl className="editorial-about-facts">
             {primary && <div>

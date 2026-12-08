@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { FiArrowUpRight, FiCode, FiLayers, FiLayout } from "react-icons/fi";
 import { projectSlug, localizedPath } from "@/lib/portfolioRoutes.mjs";
 import { isPortfolioImage } from "@/lib/portfolioImages.mjs";
-import ProjectEvidence from "./ProjectEvidence";
+import ProjectEvidence, { RanahMetrics } from "./ProjectEvidence";
 import ProjectActions from "./ProjectActions";
 import ProjectGallery from "./ProjectGallery";
 import SectionTitle from "@/components/portfolio/SectionTitle";
@@ -19,7 +19,6 @@ function ProjectPreview({ project, t, modal, lang, transition }) {
   const slug = projectSlug(project);
   const images = (project.images || []).filter((src) => isPortfolioImage(src) && !src.startsWith("/placeholders/"));
   const badges = (project.techBadges || project.techIcons || []).filter(Boolean);
-  const evidence = ["tourism-bi-platform", "lms-pt-inovindo"].includes(slug);
   const category = categoriesFor(project)[0];
   const Icon = icons[category] || FiLayers;
   return (
@@ -27,11 +26,12 @@ function ProjectPreview({ project, t, modal, lang, transition }) {
       initial={transition ? { opacity: .62, y: 7 } : false}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: .2, ease: [.23, 1, .32, 1] }}>
       {images.length > 0 && <ProjectGallery images={images} title={project.title} t={modal} lang={lang} />}
-      {images.length === 0 && evidence && <ProjectEvidence slug={slug} lang={lang} />}
+      {images.length === 0 && slug === "lms-pt-inovindo" && <ProjectEvidence slug={slug} lang={lang} />}
       <div className="work-preview-copy">
         <p className="work-category"><Icon aria-hidden="true" />{t.filters[category] || (lang === "en" ? "Project" : "Proyek")}</p>
-        <h3 id="work-preview-title">{project.title}</h3>
-        <p>{project.summary || project.description}</p>
+        <h3 id="work-preview-title" data-copy-motion="title">{project.title}</h3>
+        <p data-copy-motion="body">{project.summary || project.description}</p>
+        {project.isRanah && <RanahMetrics result={project.caseStudy?.result} lang={lang} />}
         {badges.length > 0 && <ul className="editorial-project-tags">
           {badges.slice(0, 5).map((badge, index) => <li key={index}>{badge}</li>)}
         </ul>}

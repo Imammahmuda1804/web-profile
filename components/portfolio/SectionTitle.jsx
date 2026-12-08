@@ -12,7 +12,7 @@ export default function SectionTitle({ id, children, reveal = false }) {
     const text = scope.current?.firstElementChild;
     if (!visible || !reveal || !text || preference.matches) return;
     const transition = text.animate([
-      { opacity: .4, transform: "translateY(52%)" },
+      { opacity: .72, transform: "translateY(14px)" },
       { opacity: 1, transform: "translateY(0)" },
     ], { duration: 840, easing: "cubic-bezier(.23, 1, .32, 1)" });
     function finish(event) { if (event.matches) transition.finish(); }
@@ -20,5 +20,7 @@ export default function SectionTitle({ id, children, reveal = false }) {
     return () => { preference.removeEventListener("change", finish); transition.cancel(); };
   }, [visible, reveal]);
 
-  return <h2 ref={reveal ? scope : undefined} id={id} className="editorial-heading reveal-title"><span data-reveal-text>{children}</span></h2>;
+  return <h2 ref={reveal ? scope : undefined} id={id} className="editorial-heading reveal-title" data-text-exit={reveal || undefined}>
+    <span data-reveal-text>{children}</span>
+  </h2>;
 }
