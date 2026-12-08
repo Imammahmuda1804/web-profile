@@ -24,14 +24,14 @@ const keys = [
 ];
 const screenCopy = {
   id: [
-    ["PETA KEBUTUHAN", "Wisatawan", "Admin", "Jelajahi ulasan", "Kelola destinasi"],
-    ["BANGUN FITUR", "Next.js", "NestJS", "Flutter", "Aplikasi web", "API", "Aplikasi mobile"],
-    ["UJI ALUR", "Web wisatawan", "Web admin", "Aplikasi mobile", "48 skenario"],
+    ["PETAKAN KEBUTUHAN", "Pengguna", "Prioritas", "Pahami alur", "Tentukan kebutuhan"],
+    ["RANCANG DAN BANGUN", "Alur", "Data", "Fitur", "Rancang layar", "Susun struktur", "Bangun bertahap"],
+    ["UJI DAN PERBAIKI", "Alur utama", "Kondisi gagal", "Uji regresi"],
   ],
   en: [
-    ["REQUIREMENTS", "Travelers", "Admins", "Explore reviews", "Manage destinations"],
-    ["IMPLEMENTATION", "Next.js", "NestJS", "Flutter", "Web application", "API", "Mobile app"],
-    ["TEST COVERAGE", "Traveler web", "Admin web", "Mobile app", "48 scenarios"],
+    ["MAP REQUIREMENTS", "Users", "Priorities", "Understand workflows", "Define requirements"],
+    ["DESIGN AND BUILD", "Flow", "Data", "Features", "Design screens", "Model the data", "Build in stages"],
+    ["TEST AND IMPROVE", "Main workflows", "Failure scenarios", "Regression tests"],
   ],
 };
 
@@ -61,7 +61,7 @@ function screenTexture(lang, phase) {
     });
     ctx.fillStyle = "#d6e3d6";
     ctx.font = "600 18px monospace";
-    ctx.fillText("RANAH INSIGHT / CAPSTONE", 107, 37);
+    ctx.fillText(lang === "en" ? "WORKFLOW" : "ALUR KERJA", 107, 37);
     ctx.fillStyle = "#f8e1c9";
     ctx.font = "700 33px system-ui";
     ctx.fillText(title, 34, 120);
@@ -78,28 +78,28 @@ function screenTexture(lang, phase) {
         ctx.fillRect(x + 18, 182, 23, 4);
         ctx.fillStyle = "#fbefdc";
         ctx.font = "700 27px system-ui";
-        ctx.fillText(labels[i], x + 18, 231);
+        ctx.fillText(labels[i], x + 18, 231, cellWidth - 36);
         ctx.fillStyle = "#cbd6ca";
         ctx.font = "18px system-ui";
-        ctx.fillText(labels[i + count], x + 18, 264);
+        ctx.fillText(labels[i + count], x + 18, 264, cellWidth - 36);
       }
     } else {
-      [22, 20, 6].forEach((number, i) => {
-        const y = 158 + i * 59;
-        ctx.fillStyle = "#cbd6ca";
-        ctx.font = "21px system-ui";
-        ctx.fillText(labels[i], 35, y + 22);
+      labels.forEach((label, i) => {
+        const y = 153 + i * 76;
         ctx.fillStyle = "#243d34";
-        ctx.fillRect(272, y + 4, 344, 16);
-        ctx.fillStyle = i === 0 ? "#efaa86" : "#93b798";
-        ctx.fillRect(272, y + 4, number / 22 * 344, 16);
+        ctx.fillRect(34, y, w - 68, 61);
+        ctx.strokeStyle = "#efaa86";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(54, y + 19, 22, 22);
+        ctx.beginPath();
+        ctx.moveTo(59, y + 30);
+        ctx.lineTo(63, y + 34);
+        ctx.lineTo(71, y + 25);
+        ctx.stroke();
         ctx.fillStyle = "#fbefdc";
-        ctx.font = "700 22px monospace";
-        ctx.fillText(String(number), 635, y + 21);
+        ctx.font = "650 24px system-ui";
+        ctx.fillText(label, 94, y + 39);
       });
-      ctx.fillStyle = "#efaa86";
-      ctx.font = "700 32px system-ui";
-      ctx.fillText(labels[3], 34, 377);
     }
     ctx.strokeStyle = "#496356";
     ctx.beginPath();

@@ -23,22 +23,24 @@ const serverValue = () => false;
 
 const steps = [
   {
+    project: "tourism-bi-platform",
     chapter: "process",
-    id: ["Petakan kebutuhan", "Saya memisahkan alur wisatawan dan admin. Wisatawan perlu membaca pola ulasan, sementara admin perlu mengelola data destinasi."],
-    en: ["Map requirements", "I separated the traveler and admin workflows. Travelers need to explore review patterns, while admins need to manage destination data."],
+    id: ["Petakan kebutuhan", "Saya mulai dengan mencari tahu siapa penggunanya, apa yang ingin mereka selesaikan, dan di mana alurnya tersendat. Dari situ saya menentukan kebutuhan dan fitur yang perlu dikerjakan lebih dulu.", "Lihat pemetaan kebutuhan di Ranah Insight"],
+    en: ["Map requirements", "I start by identifying who will use the product, what they need to get done, and where they get stuck. That helps me define the requirements and choose which features to build first.", "See requirements mapping in Ranah Insight"],
   },
   {
+    project: "kpr-housing-platform",
     chapter: "solution",
-    id: ["Bangun fitur", "Saya menghubungkan web Next.js dan aplikasi Flutter ke API NestJS. Data ulasan yang sama bisa disajikan sesuai kebutuhan tiap perangkat."],
-    en: ["Build the features", "I connected the Next.js site and Flutter app to a NestJS API. Each device could present the same review data in the appropriate format."],
+    id: ["Rancang dan bangun", "Saya memetakan alur dan data yang dibutuhkan dengan wireframe atau diagram sistem. Setelah itu, saya membangun fitur bertahap agar bagian yang sudah jadi bisa dicoba dan diperbaiki dari masukan.", "Lihat rancangan sistem pada proyek KPR"],
+    en: ["Design and build", "I map the workflow and data with wireframes or system diagrams. Then I build features in stages so completed parts can be tried out and improved with feedback.", "See the system design in the mortgage project"],
   },
   {
+    project: "lms-pt-inovindo",
     chapter: "result",
-    id: ["Uji alur utama", "Saya mendokumentasikan 48 skenario uji fungsi. Cakupannya meliputi 22 skenario web wisatawan, 20 web admin, dan 6 aplikasi mobile."],
-    en: ["Test the main flows", "I documented 48 functional test scenarios covering the traveler site (22), admin site (20), and mobile app (6)."],
+    id: ["Uji dan perbaiki", "Saya menguji alur utama dan skenario ketika sesuatu gagal, lalu mencatat masalah yang ditemukan. Setelah memperbaikinya, saya menguji ulang bagian yang terdampak sebelum rilis.", "Lihat pengujian pada proyek LMS"],
+    en: ["Test and improve", "I test the main workflows and failure scenarios, then document the issues I find. After fixing them, I retest the affected flows before release.", "See how I tested the LMS"],
   },
 ];
-const slug = "tourism-bi-platform";
 
 class SceneBoundary extends Component {
   state = { unavailable: false };
@@ -65,7 +67,6 @@ export default function PracticeSection({ lang, projectSlugs }) {
   const [unavailable, setUnavailable] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const en = lang === "en";
-  const hasProject = projectSlugs.includes(slug);
   const trackScroll = scrollAllowed && !paused;
   const live = approaching && motionAllowed && supported && !unavailable;
 
@@ -116,10 +117,10 @@ export default function PracticeSection({ lang, projectSlugs }) {
       data-scroll-enabled={trackScroll} data-scene-paused={paused}>
       <div className="editorial-wrap">
         <div className="workbench-header">
-          <SectionTitle id="practice-title" reveal>{en ? "Inside a project" : "Di balik sebuah proyek"}</SectionTitle>
+          <SectionTitle id="practice-title" reveal>{en ? "How I work" : "Cara saya bekerja"}</SectionTitle>
           <p className="editorial-lede">{en
-            ? "Three decisions behind the Ranah Insight travel-review platform. Choose a stage or follow the sequence as you scroll."
-            : "Tiga tahap pembuatan Ranah Insight, platform ulasan destinasi wisata. Pilih tahap atau ikuti urutannya saat menggulir."}</p>
+            ? "I take projects from understanding what users need to building a solution and checking how it works before release."
+            : "Saya mengerjakan proyek dari memahami kebutuhan pengguna, merancang dan membangun solusi, hingga memastikan alur utamanya berfungsi sebelum rilis."}</p>
         </div>
         <div className="practice-track" ref={track}>
           <div className="practice-writing">
@@ -128,15 +129,15 @@ export default function PracticeSection({ lang, projectSlugs }) {
                 <p className="practice-number">0{index + 1} / 03</p>
                 <h3>{step[lang][0]}</h3>
                 <p className="practice-description">{step[lang][1]}</p>
-                {hasProject && <a className="editorial-arrow-link" href={localizedPath("/projects/" + slug, lang) + "#case-" + step.chapter}>
-                  {en ? "Read this stage" : "Baca tahap ini"}<FiArrowUpRight aria-hidden="true" />
+                {projectSlugs.includes(step.project) && <a className="editorial-arrow-link" href={localizedPath("/projects/" + step.project, lang) + "#case-" + step.chapter}>
+                  {step[lang][2]}<FiArrowUpRight aria-hidden="true" />
                 </a>}
               </article>
             ))}
           </div>
           <div className="workbench" ref={stage} data-phase={phase} data-renderer={ready && live ? "webgl" : "still"}>
             <div className="workbench-top">
-              <span>Ranah Insight</span>
+              <span>{en ? "Workflow" : "Alur kerja"}</span>
               <span className="workbench-counter" aria-hidden="true">0{phase + 1}/03</span>
               {motionAllowed && !unavailable && <button type="button" className="workbench-pause" onClick={togglePause}>
                 {paused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
@@ -145,7 +146,7 @@ export default function PracticeSection({ lang, projectSlugs }) {
             </div>
             <div className="workbench-visual" aria-hidden="true">
               <div className="workbench-light" />
-              <Image src={"/images/workbench/ranah-" + lang + "-" + phase + ".webp"}
+              <Image src={"/images/workbench/workflow-" + lang + "-" + phase + ".webp"}
                 className="workbench-still" alt="" fill unoptimized />
               {live && <motion.div className="workbench-canvas" initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: .2 }}>
                 <SceneBoundary onUnavailable={disableScene}>
@@ -155,7 +156,7 @@ export default function PracticeSection({ lang, projectSlugs }) {
               </motion.div>}
             </div>
             <div className="workbench-bottom">
-              <div className="workbench-stages" role="group" aria-label={en ? "Project stages" : "Tahap proyek"}>
+              <div className="workbench-stages" role="group" aria-label={en ? "Workflow stages" : "Tahap kerja"}>
                 {steps.map((step, index) => <button type="button" key={step.chapter}
                   aria-pressed={phase === index} onClick={(event) => choose(index, event)}>
                   <span aria-hidden="true">0{index + 1}</span> {step[lang][0]}

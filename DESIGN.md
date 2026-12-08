@@ -6,7 +6,7 @@ Nama dikelompokkan per kata. Ukuran teks mengikuti ruang di kolom, termasuk keti
 
 Proyek unggulan menampilkan tangkapan layar Ranah Insight dan alur pembelian kelas LMS. Indeks proyek menyediakan filter serta pratinjau. Di layar sempit, pemilih proyek, pratinjau, dan galeri sertifikat memakai satu kolom.
 
-Adegan Ranah Insight menggunakan satu laptop Three.js. Saat pengunjung menggulir di desktop, kamera berpindah dari pemetaan kebutuhan ke implementasi dan pengujian. Tombol tahap juga bisa dipilih langsung. Dalam mode pengurangan gerak atau saat WebGL tidak tersedia, setiap tahap menampilkan gambar dari model yang sama.
+Bagian Cara Saya Bekerja menggunakan laptop Three.js untuk memperlihatkan alur kerja lintas proyek, dari pemetaan kebutuhan hingga pengujian. Saat pengunjung menggulir di desktop, kamera berpindah mengikuti tahap. Tombol tahap juga bisa dipilih langsung. Dalam mode pengurangan gerak atau saat WebGL tidak tersedia, setiap tahap menampilkan gambar dari model yang sama.
 
 Sampul juga menyediakan pilihan lanyard setelah potret. Model fisik dapat ditarik saat perangkat mendukung WebGL dan penunjuk presisi. Tampilan statis kartu memakai potret biru. Efek parallax menggerakkan foto dan tangkapan layar di dalam bingkainya ketika browser mendukung animasi scroll.
 
