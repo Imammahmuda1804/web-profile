@@ -1,0 +1,114 @@
+.cover {
+  background: var(--background);
+  color: var(--foreground);
+  overflow: clip;
+}
+
+.cover-stage {
+  position: relative;
+  min-height: max(43rem, 100svh);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .88fr);
+  align-items: center;
+  gap: clamp(1.6rem, 5.5vw, 5.5rem);
+  padding-block: 6.8rem 5.5rem;
+}
+
+.cover-intro { min-width: 0; position: relative; z-index: 2; container-type: inline-size; }
+.cover-name {
+  font: 700 min(clamp(2.4rem, 24cqi, 9.1rem), var(--title-fit, 100vw))/.89 var(--font-cover), var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.014em;
+  margin-block: .32em .25em;
+}
+.cover-name-lines, .cover-name-line { display: block; }
+.cover-name-line + .cover-name-line { color: var(--accent); }
+.cover-name-mask {
+  display: inline-block;
+  vertical-align: bottom;
+  white-space: nowrap;
+  overflow: clip;
+  overflow-clip-margin: .065em;
+  padding-inline: .027em;
+  padding-bottom: .07em;
+  margin-inline-start: -.027em;
+}
+.cover-name-mask > span { display: block; }
+
+.cover-introduction { display: grid; }
+.cover-role { font: 750 clamp(.91rem, 1.45vw, 1.1rem)/1.45 var(--font-display); color: var(--muted); }
+.cover-summary { max-width: 41ch; color: var(--muted); font-size: clamp(1rem, 1.38vw, 1.18rem); line-height: 1.69; text-wrap: pretty; }
+.cover-actions { position: relative; display: flex; align-items: center; gap: .68rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.cover-actions > .portfolio-button { min-height: 3rem; padding-inline: 1.08rem; }
+.cover-actions details { position: relative; margin-top: 0; }
+.cover-actions details ul { position: absolute; z-index: 4; width: min(20rem, 85vw); inset: 100% auto auto 0; }
+.cover-studio { min-width: 0; }
+.cover-studio .portrait-gallery { display: grid; justify-items: end; gap: .65rem; }
+.cover-studio .portrait-display { width: 100%; aspect-ratio: 4 / 4.85; max-height: min(66vh, 35rem); border-radius: .8rem; background: #d6cec0; }
+.cover-studio .portrait-layer { position: absolute; inset: 0; }
+.cover-studio .portrait-image { object-position: center 35%; }
+.cover-studio .portrait-controls { position: static; padding: 0; background: transparent; }
+.cover-studio .portrait-option { border-color: var(--border); }
+.cover-studio .portrait-option[aria-pressed="true"] { border-color: var(--accent); }
+.cover-footer {
+  position: absolute;
+  inset: auto 0 0;
+  min-height: 3.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: .9rem;
+  border-top: 1px solid var(--border);
+  font-size: .84rem;
+  color: var(--muted);
+}
+.cover-footer > * { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; }
+.cover-footer a { font-weight: 720; color: var(--foreground); }
+.cover-footer a:hover { color: var(--accent); }
+
+.work-stories { background: var(--surface-alt); }
+.work-stories .editorial-lede { margin-top: .8rem; }
+.work-stories-list { border-top: 1px solid var(--border); }
+.work-story { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.12fr); align-items: center; gap: clamp(1.5rem, 5vw, 5.25rem); padding-block: clamp(1.6rem, 4.5vw, 3.6rem); border-bottom: 1px solid var(--border); }
+.work-story:nth-child(even) { grid-template-columns: minmax(0,1.12fr) minmax(0,.85fr); }
+.work-story:nth-child(even) .work-story-visual { order: -1; }
+.work-story-copy { display: grid; justify-items: start; gap: .76rem; }
+.work-story h3 { font: 800 clamp(1.65rem, 3.5vw, 3.2rem)/1.12 var(--font-display); letter-spacing: -.033em; text-wrap: balance; }
+.work-story-copy p { color: var(--muted); width: min(100%, 58ch); line-height: 1.72; text-wrap: pretty; }
+.work-story-visual { border-radius: .65rem; overflow: clip; }
+.work-story-screen { display: block; min-height: 2.75rem; }
+.work-story-screen img { display: block; width: 100%; height: auto; }
+.work-story-screen:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+.work-story .project-evidence { min-height: 13.5rem; }
+.about-prose { max-width: 66ch; display: grid; gap: 1.1rem; line-height: 1.75; font-size: clamp(1rem, 1.4vw, 1.17rem); text-wrap: pretty; }
+.about-prose p:first-child { font-weight: 590; }
+.editorial-case-story p { font-size: clamp(1rem, 1.35vw, 1.1rem); line-height: 1.74; text-wrap: pretty; }
+.editorial-lede { text-wrap: pretty; }
+.reveal-title { overflow: clip; overflow-clip-margin: .12em; padding-block: .045em .08em; }
+.reveal-title > span { display: block; }
+
+@media (max-width: 760px) {
+  .cover-stage { grid-template-columns: minmax(0,1fr); gap: 1.3rem; align-content: center; min-height: 100svh; padding-block: 5.6rem .6rem; }
+  .cover-name { margin-block: .25em; font-size: min(clamp(2.4rem, 24cqi, 7.6rem), var(--title-fit, 100vw)); }
+  .cover-actions { margin-top: 1rem; }
+  .cover-actions details ul { inset: 100% auto auto 0; }
+  .cover-studio .portrait-gallery { justify-items: start; }
+  .cover-studio .portrait-display { aspect-ratio: 1.38; max-height: 50svh; }
+  .cover-studio .portrait-image { object-position: center 29%; }
+  .cover-studio .portrait-controls { position: absolute; inset: auto .7rem .7rem auto; padding: .22rem; background: var(--background); }
+  .cover-footer { position: relative; inset: auto; }
+  .work-story, .work-story:nth-child(even) { grid-template-columns: minmax(0,1fr); }
+  .work-story:nth-child(even) .work-story-visual { order: 0; }
+}
+@media (max-width: 380px) {
+  .cover-actions > .portfolio-button { padding-inline: .76rem; font-size: .82rem; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .editorial-arrow-link svg { transition: transform 175ms var(--ease-out); }
+  .editorial-arrow-link:hover svg { transform: translate(2px,-2px); }
+  .cover-studio .portrait-image { transition: transform 250ms var(--ease-out); }
+  .cover-studio .portrait-display:hover .portrait-image { transform: scale(1.025); }
+  .work-story-screen img { transition: transform 240ms var(--ease-out); }
+  .work-story-screen:hover img { transform: scale(1.025); }
+}

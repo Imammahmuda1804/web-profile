@@ -1,5 +1,6 @@
+import { siteUrl } from "@/lib/portfolioRoutes.mjs";
+
 export default function robots() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://web-portofolio-imam.netlify.app";
 
   return {
     rules: [
@@ -9,6 +10,6 @@ export default function robots() {
         disallow: ["/admin", "/api/"],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${siteUrl.replace(/\/$/, "")}/sitemap.xml`,
   };
 }

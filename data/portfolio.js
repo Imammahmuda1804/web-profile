@@ -2,6 +2,8 @@
 // SINGLE SOURCE OF TRUTH for static fallback & Supabase seed data.
 // Grounded strictly in verified CV & project facts.
 
+import { defaultPortrait, portraitEdition } from "../lib/portfolioPortraits.mjs";
+
 export const profile = {
   name: "Imam Mahmuda",
   email: "imammahmuda1812@gmail.com",
@@ -10,43 +12,51 @@ export const profile = {
   headline: "Web Developer & System Analyst",
   headline_en: "Web Developer & System Analyst",
   valueProposition:
-    "Lulusan D4 Teknologi Rekayasa Perangkat Lunak (S.Tr.Kom) yang membangun aplikasi web Laravel & Next.js end-to-end, desain basis data relasional, serta dokumentasi analisis sistem dan pengujian terstruktur.",
+    "Saya merancang dan membangun aplikasi web, dari memetakan kebutuhan pengguna hingga menguji fitur sebelum dirilis.",
   valueProposition_en:
-    "Software Engineering Technology (S.Tr.Kom) graduate building end-to-end Laravel & Next.js web applications, relational database designs, and structured system analysis and testing.",
+    "I design and build web applications, from mapping user requirements to testing features before release.",
   about:
-    "Saya lulusan D4 Teknologi Rekayasa Perangkat Lunak Politeknik Negeri Padang (2022–2026, IPK 3.40) yang berfokus pada pengembangan web dan analisis sistem. Selama magang di PT Inovindo Digital Media, saya memimpin tim 3 orang membangun LMS berbasis Laravel, Filament, Next.js, dan MySQL dengan integrasi pembayaran Midtrans, merancang ERD di Lucidchart, serta melakukan pengujian API di Postman dan regression testing. Untuk Tugas Akhir, saya merancang dan membangun sistem Business Intelligence multi-platform untuk analisis ulasan destinasi wisata dengan 48 skenario uji black box.",
+    "Saya lulusan D4 Teknologi Rekayasa Perangkat Lunak dari Politeknik Negeri Padang. Saya tertarik pada hubungan antara kebutuhan pengguna, desain basis data, dan cara sebuah fitur diuji.\n\nSaat magang di PT Inovindo Digital Media, saya memimpin tim tiga orang yang membangun platform kelas daring dengan pembayaran Midtrans. Untuk tugas akhir, saya membangun sistem analisis ulasan wisata yang menyajikan sentimen dan topik melalui web dan aplikasi mobile.",
   about_en:
-    "I am a Software Engineering Technology (S.Tr.Kom) graduate from Politeknik Negeri Padang (2022–2026, GPA 3.40) focused on web development and system analysis. During my internship at PT Inovindo Digital Media, I led a 3-person team building an LMS with Laravel, Filament, Next.js, and MySQL with Midtrans payment integration, designed the ERD in Lucidchart, and ran API testing in Postman plus regression testing. For my Final Project, I designed and built a multi-platform Business Intelligence system for tourism destination reviews verified with 48 black box test scenarios.",
-  photo: "/images/foto-profil.webp",
-  cvPath: "/cv-imam-mahmuda.pdf",
+    "I studied Software Engineering Technology at Politeknik Negeri Padang. I’m interested in how user requirements connect to database design and the way a feature gets tested.\n\nDuring my internship at PT Inovindo Digital Media, I led a three-person team building an online learning platform with Midtrans payments. For my capstone, I built a tourism review analysis system that presents sentiment and topics on the web and in a mobile app.",
+  photo: defaultPortrait,
+  photoEdition: portraitEdition,
+  cvPath: "/cv/imam-mahmuda-programmer.pdf",
   cvRoles: [
     {
-      id: "general",
-      label: "CV Umum (Terbaru)",
-      label_en: "General CV (Latest)",
-      path: "/cv-imam-mahmuda.pdf",
+      id: "programmer",
+      label: "Programmer",
+      label_en: "Programmer",
+      path: "/cv/imam-mahmuda-programmer.pdf",
       available: true,
     },
     {
       id: "system-analyst",
-      label: "CV System Analyst",
-      label_en: "System Analyst CV",
-      path: "/cv/cv-system-analyst.pdf",
-      available: false,
+      label: "System Analyst",
+      label_en: "System Analyst",
+      path: "/cv/imam-mahmuda-system-analyst.pdf",
+      available: true,
     },
     {
-      id: "it-staff",
-      label: "CV IT Staff",
-      label_en: "IT Staff CV",
-      path: "/cv/cv-it-staff.pdf",
-      available: false,
+      id: "quality-assurance",
+      label: "Quality Assurance",
+      label_en: "Quality Assurance",
+      path: "/cv/imam-mahmuda-quality-assurance.pdf",
+      available: true,
     },
     {
-      id: "programmer",
-      label: "CV Programmer",
-      label_en: "Programmer CV",
-      path: "/cv/cv-programmer.pdf",
-      available: false,
+      id: "it-support",
+      label: "IT Support / IT Staff",
+      label_en: "IT Support / IT Staff",
+      path: "/cv/imam-mahmuda-it-support.pdf",
+      available: true,
+    },
+    {
+      id: "digital-marketing",
+      label: "Digital Marketing",
+      label_en: "Digital Marketing",
+      path: "/cv/imam-mahmuda-digital-marketing.pdf",
+      available: true,
     },
   ],
   proofChips: [
@@ -108,8 +118,8 @@ export const achievements = [
     title: "Pertukaran Mahasiswa Merdeka (MBKM)",
     title_en: "Pertukaran Mahasiswa Merdeka (MBKM) Student Exchange",
     institution: "Universitas Padjadjaran",
-    period: "Februari 2024 – Mei 2024",
-    period_en: "Feb 2024 – May 2024",
+    period: "Februari 2024 – Juni 2024",
+    period_en: "Feb 2024 – Jun 2024",
     description:
       "Berkolaborasi bersama mahasiswa dari berbagai daerah di Indonesia dalam program pertukaran nasional, memperkuat komunikasi lintas budaya dan kerja tim.",
     description_en:
@@ -117,7 +127,7 @@ export const achievements = [
   },
   {
     id: 2,
-    title: "Sidang Tugas Akhir — Sistem BI Ulasan Wisata",
+    title: "Sidang Tugas Akhir Sistem BI Ulasan Wisata",
     title_en: "Final Project Defense — Tourism Review BI System",
     institution: "Politeknik Negeri Padang",
     period: "24 Agustus 2026",
@@ -132,6 +142,10 @@ export const achievements = [
 export const certifications = [
   {
     id: 1,
+    field: "Pemasaran Digital",
+    field_en: "Digital Marketing",
+    image: "/certificates/bnsp-digital-marketing.webp",
+    appendixImage: "/certificates/bnsp-digital-marketing-appendix.webp",
     name: "Sertifikat Kompetensi BNSP — AI-Based Digital Marketing (Advertising)",
     name_en: "BNSP Competency Certificate — AI-Based Digital Marketing (Advertising)",
     issuer: "LSP Digital Marketing Indonesia",
@@ -139,7 +153,7 @@ export const certifications = [
     issuedDate_en: "17 Sep 2026",
     validity: "Berlaku 3 tahun",
     validity_en: "Valid 3 years",
-    certificateUrl: "", // TODO: add certificate PDF link
+    certificateUrl: "https://storage.googleapis.com/lsp-students/dokumen-lspdmi/scan-sertifikat/IMAM_MAHMUDA_73100_2431_3_0021950_2026.pdf?v=1793970665769",
   },
 ];
 
@@ -295,21 +309,23 @@ export const projects = [
   {
     id: 1,
     slug: "tourism-bi-platform",
+    summary: "Saya membangun dashboard, aplikasi mobile, dan API untuk membantu wisatawan dan admin membaca sentimen serta topik dari ulasan Google Maps.",
+    summary_en: "I built a dashboard, mobile app, and API to help travelers and admins explore sentiment and topics in Google Maps reviews.",
     category: "system-analysis",
     categories: ["system-analysis", "web-development"],
     title: "Sistem Business Intelligence Ulasan Destinasi Wisata (Tugas Akhir)",
     title_en: "Tourism Destination Review Business Intelligence System (Final Project)",
     description:
-      "Sistem BI multi-platform untuk analisis ulasan destinasi wisata (Next.js, Flutter, NestJS) dengan SDLC Waterfall, 48 skenario black box testing, IndoBERTweet (90,61% akurasi), dan BERTopic (52 topik).",
+      "Tugas akhir ini mengubah ulasan Google Maps menjadi ringkasan sentimen dan topik yang bisa ditelusuri wisatawan dan dikelola admin. Saya menguji alur web dan mobile dengan 48 skenario black-box.",
     description_en:
-      "Multi-platform BI system for tourism destination reviews (Next.js, Flutter, NestJS) built with Waterfall SDLC, 48 black box test scenarios, IndoBERTweet sentiment analysis (90.61% accuracy), and BERTopic (52 topics).",
-    images: ["/placeholders/final-project-bi.svg"],
+      "This capstone turns Google Maps reviews into sentiment and topic summaries travelers can explore and admins can manage. I tested the web and mobile workflows with 48 black-box scenarios.",
+    images: [],
     isPlaceholderImage: true,
     websiteUrl: "",
     figmaUrl: "",
     githubUrl: "",
     techIcons: ["nextjs", "react", "tailwind"],
-    techBadges: ["Next.js", "NestJS", "Flutter", "PostgreSQL", "IndoBERTweet", "BERTopic", "Draw.io", "Railway", "Vercel"],
+    techBadges: ["Next.js", "NestJS", "Flutter", "PostgreSQL", "Swagger", "IndoBERTweet", "BERTopic", "Draw.io", "Railway", "Vercel"],
     caseStudy: {
       context:
         "Proyek Tugas Akhir (Sidang 24 Agustus 2026) untuk mengolah dan memvisualisasikan ulasan destinasi wisata secara terstruktur bagi dua peran pengguna: traveler dan admin.",
@@ -330,25 +346,23 @@ export const projects = [
         "Model IndoBERTweet mencapai akurasi 90,61% dan macro F1-score 0,9071; BERTopic memetakan 97,49% dari 12.504 ulasan ke dalam 52 topik valid. Seluruh 48 skenario uji black box dan regression testing terdokumentasi.",
       result_en:
         "IndoBERTweet achieved 90.61% accuracy and 0.9071 macro F1-score; BERTopic assigned 97.49% of 12,504 reviews to 52 valid topics. All 48 black box test scenarios and regression tests were documented.",
-      diagrams: [
-        { label: "Use Case & Sequence Diagram (Draw.io)", label_en: "Use Case & Sequence Diagrams (Draw.io)", status: "TODO" },
-        { label: "Class Diagram & ERD", label_en: "Class Diagram & ERD", status: "TODO" },
-        { label: "Flowchart Sistem", label_en: "System Flowchart", status: "TODO" },
-      ],
+      diagrams: [],
     },
   },
   {
     id: 2,
     slug: "lms-pt-inovindo",
+    summary: "Saya memimpin tim magang tiga orang, merancang basis data LMS, dan menguji alur pembelian kelas melalui Midtrans.",
+    summary_en: "I led a three-person internship team, designed the LMS database, and tested the Midtrans course-purchase flow.",
     category: "web-development",
     categories: ["web-development", "system-analysis"],
-    title: "Learning Management System (LMS) — Proyek Magang",
-    title_en: "Learning Management System (LMS) — Internship Project",
+    title: "Learning Management System (Proyek Magang)",
+    title_en: "Learning Management System (Internship Project)",
     description:
-      "Aplikasi LMS yang dibangun dalam tim 3 orang saat magang di PT Inovindo Digital Media menggunakan Laravel, Filament, Next.js, MySQL, dan integrasi pembayaran Midtrans.",
+      "Platform kelas daring yang menghubungkan pemilihan kelas, pembayaran Midtrans, dan akses ke materi belajar. Saya memimpin tim magang tiga orang dan merancang skema basis datanya.",
     description_en:
-      "LMS built by a 3-person team during my internship at PT Inovindo Digital Media using Laravel, Filament, Next.js, MySQL, and Midtrans payment integration.",
-    images: ["/placeholders/lms-inovindo.svg"],
+      "An online learning platform that connects course selection, Midtrans payments, and access to course materials. I led a three-person internship team and designed the database schema.",
+    images: [],
     isPlaceholderImage: true,
     websiteUrl: "",
     figmaUrl: "",
@@ -375,14 +389,14 @@ export const projects = [
         "Seluruh fitur termasuk alur pembayaran teruji secara menyeluruh, disertai pengujian API dengan Postman dan regression testing sebelum serah terima.",
       result_en:
         "All features including the payment flow were thoroughly tested, alongside API testing with Postman and regression testing.",
-      diagrams: [
-        { label: "Entity Relationship Diagram (Lucidchart)", label_en: "Entity Relationship Diagram (Lucidchart)", status: "TODO" },
-      ],
+      diagrams: [],
     },
   },
   {
     id: 3,
     slug: "kpr-housing-platform",
+    summary: "Saya membangun alur pengajuan KPR yang menghubungkan simulasi angsuran, pemeriksaan dokumen oleh admin, dan pembayaran lewat Midtrans.",
+    summary_en: "I built a mortgage application flow that connects installment estimates, document review, and Midtrans payments.",
     category: "web-development",
     categories: ["web-development", "system-analysis"],
     title: "Platform Pengajuan & Pembayaran KPR Rumah",
@@ -423,6 +437,8 @@ export const projects = [
   {
     id: 4,
     slug: "thesis-guidance-system",
+    summary: "Saya merancang alur akademik dari pengajuan judul hingga pendaftaran sidang, lalu membangun modul agar tiap peran bisa menindaklanjuti tahapnya.",
+    summary_en: "I designed the academic workflow from topic proposal to defense registration and built modules for each user role.",
     category: "system-analysis",
     categories: ["system-analysis", "web-development"],
     title: "Sistem Informasi Bimbingan & Sidang Tugas Akhir",
@@ -463,6 +479,8 @@ export const projects = [
   {
     id: 5,
     slug: "interactive-3d-portfolio",
+    summary: "Pada versi terdahulu portofolio ini, saya mengembangkan kartu profil 3D, navigasi dua bahasa, dan editor konten berbasis Supabase.",
+    summary_en: "For an earlier version of this portfolio, I built an interactive 3D profile card, bilingual navigation, and a Supabase-backed content editor.",
     category: "web-development",
     categories: ["web-development"],
     title: "Website Portofolio Interaktif 3D",
@@ -471,7 +489,7 @@ export const projects = [
       "Portofolio Next.js App Router dengan 3D ID Card interaktif (Three.js / R3F), integrasi CMS Supabase PostgreSQL, dan dukungan dwibahasa ID/EN.",
     description_en:
       "Next.js App Router portfolio featuring an interactive 3D ID Card (Three.js / R3F), Supabase PostgreSQL CMS integration, and bilingual ID/EN support.",
-    images: ["/images/proyek-1.webp"],
+    images: [],
     websiteUrl: "",
     figmaUrl: "",
     githubUrl: "https://github.com/Imammahmuda1804",
@@ -503,6 +521,8 @@ export const projects = [
   {
     id: 6,
     slug: "grocery-pos-ui-ux",
+    summary: "Saya membuat wireframe dan prototipe Figma untuk membantu kasir berpindah antara transaksi dan pengecekan stok.",
+    summary_en: "I designed wireframes and a Figma prototype to help cashiers move between checkout and stock checks.",
     category: "ui-ux",
     categories: ["ui-ux"],
     title: "UI/UX Sistem Kasir & Inventaris Toko Sembako",
@@ -543,6 +563,8 @@ export const projects = [
   {
     id: 7,
     slug: "mtix-redesign-ui",
+    summary: "Saya menelusuri alur pemesanan tiket dan merancang ulang layar bioskop agar informasi dan pilihan kursi lebih mudah dipindai.",
+    summary_en: "I reviewed the ticket booking flow and redesigned the screens to make cinema information and seat choices easier to scan.",
     category: "ui-ux",
     categories: ["ui-ux"],
     title: "Studi Kasus Redesign UI Aplikasi Mtix",
@@ -551,7 +573,7 @@ export const projects = [
       "Eksplorasi perancangan ulang antarmuka aplikasi pemesanan tiket bioskop Mtix di Figma untuk merapikan hierarki informasi dan alur pemilihan kursi.",
     description_en:
       "UI redesign exploration of the Mtix cinema ticket booking app in Figma to streamline information hierarchy and seat selection flow.",
-    images: ["/placeholders/mtix-redesign.svg"],
+    images: [],
     isPlaceholderImage: true,
     websiteUrl: "",
     figmaUrl: "https://www.figma.com/design/3xYPvNzLsXIzJSacxvRZMV/Uts?node-id=0-1&t=XwhZSZ6wcMTpJwwC-1",
@@ -584,6 +606,8 @@ export const projects = [
   {
     id: 8,
     slug: "book-cover-editorial-layout",
+    summary: "Saya merancang sampul depan dan grid halaman buku, lalu mengatur hierarki judul serta teks agar edisi cetaknya mudah dibaca.",
+    summary_en: "I designed the front cover and page grid, then set a type hierarchy for the printed book.",
     category: "ui-ux",
     categories: ["ui-ux"],
     title: "Desain Cover & Layout Editorial Buku",
@@ -592,7 +616,7 @@ export const projects = [
       "Perancangan sampul dan tata letak editorial buku menggunakan Figma dengan struktur grid dan hierarki tipografi yang rapi.",
     description_en:
       "Book cover and editorial layout design in Figma utilizing structured grid alignment and clear typographic hierarchy.",
-    images: ["/placeholders/book-cover-mock.svg"],
+    images: [],
     isPlaceholderImage: true,
     websiteUrl: "",
     figmaUrl: "https://www.figma.com/design/66ISX5JFZHpyM8wf4Yiw4A/Cover-buku?node-id=0-1&t=lq75qqLmTdMjSErC-1",

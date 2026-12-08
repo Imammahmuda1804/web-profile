@@ -1,71 +1,47 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { ADMIN_COOKIE_NAME, createAdminToken, isAdminConfigured } from "@/lib/adminAuth";
+import { ADMIN_COOKIE_NAME, createAdminToken } from "@/lib/adminAuth";
+import { isAdminLoginConfigured } from "@/lib/server/adminConfiguration";
+import { createPortfolioClient } from "@/lib/server/portfolioRepository";
 
-// Simple in-memory rate limiter (5 attempts per 15 minutes per IP)
-const attempts = new Map();
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
-
-function getClientIp(req) {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  const entry = attempts.get(ip);
-  if (!entry || now - entry.windowStart > WINDOW_MS) {
-    attempts.set(ip, { count: 1, windowStart: now });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_ATTEMPTS;
-}
-
-export async function GET() {
-  return NextResponse.json({ configured: isAdminConfigured() });
+const hash = (value) => createHash("sha256").update(value).digest();
+const json = (body, status = 200, headers = {}) => NextResponse.json(body, {
+  status, headers: { "Cache-Control": "no-store", ...headers },
+});
+export function GET() {
+  return json({ configured: isAdminLoginConfigured() });
 }
 
 export async function POST(request) {
-  if (!isAdminConfigured()) {
-    return NextResponse.json(
-      { error: "ADMIN_PASSWORD is not configured on the server." },
-      { status: 503 }
-    );
-  }
+  const client = isAdminLoginConfigured() ? createPortfolioClient() : null;
+  if (!client) return json({ error: "Login admin belum dikonfigurasi." }, 503);
 
-  const ip = getClientIp(request);
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { error: "Too many login attempts. Please wait 15 minutes." },
-      { status: 429 }
-    );
-  }
+  // Only use a header whose value the reverse proxy sets and sanitizes.
+  const ipHeader = process.env.ADMIN_CLIENT_IP_HEADER;
+  const clientKey = hash((ipHeader && request.headers.get(ipHeader)) || "default").toString("hex");
 
-  let body;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+    const { data: allowed, error } = await client.rpc("record_portfolio_login_attempt", { client: clientKey });
+    if (error) throw error;
+    if (!allowed) return json({ error: "Terlalu banyak percobaan. Coba lagi dalam 15 menit." }, 429, { "Retry-After": "900" });
 
-  const password = typeof body?.password === "string" ? body.password : "";
-  if (!password || password !== process.env.ADMIN_PASSWORD) {
-    return NextResponse.json({ error: "Invalid password" }, { status: 401 });
-  }
+    const { password } = (await request.json().catch(() => null)) || {};
+    if (typeof password !== "string" || !password || password.length > 1024 ||
+        !timingSafeEqual(hash(password), hash(process.env.ADMIN_PASSWORD))) {
+      return json({ error: "Password salah." }, 401);
+    }
 
-  attempts.delete(ip);
-  const token = await createAdminToken();
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(ADMIN_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 12,
-  });
-  return response;
+    const { error: cleanupError } = await client.from("portfolio_login_attempts").delete().eq("client_key", clientKey);
+    if (cleanupError) console.error("Admin login counter cleanup", cleanupError.message);
+
+    const response = json({ ok: true });
+    response.cookies.set(ADMIN_COOKIE_NAME, await createAdminToken(), {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+      path: "/", maxAge: 60 * 60 * 12,
+    });
+    return response;
+  } catch (error) {
+    console.error("Admin login unavailable", error);
+    return json({ error: "Login sedang tidak tersedia. Coba lagi." }, 503);
+  }
 }

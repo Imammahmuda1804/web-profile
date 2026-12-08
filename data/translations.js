@@ -13,7 +13,6 @@ export const translations = {
       contact: "Kontak",
     },
     hero: {
-      greeting: "Halo, saya",
       viewProjects: "Lihat Proyek",
       downloadCv: "Unduh CV",
       contactMe: "Hubungi Saya",
@@ -29,19 +28,16 @@ export const translations = {
       gpaLabel: "IPK",
       locationLabel: "Domisili",
       targetRolesLabel: "Target Peran",
-      targetRolesValue: "System Analyst · IT Staff · Programmer",
+      targetRolesValue: "Web Developer · System Analyst · QA",
       focusLabel: "Fokus Utama",
       courseworkLabel: "Mata Kuliah Relevan",
       cvButton: "Unduh CV",
-      cvSelectHint: "Pilih versi CV sesuai peran:",
-      cvTodoBadge: "TODO: unggah PDF",
       contactButton: "Hubungi Saya",
     },
     achievements: {
       title: "Pendidikan & Pencapaian",
       certTitle: "Sertifikasi",
       issuedLabel: "Diterbitkan",
-      pdfTodo: "Tautan PDF Sertifikat: TODO",
       hardwareNote: "Catatan: Pemahaman perangkat keras bersifat teoretis; pengalaman jaringan mencakup pembuatan kabel LAN & konfigurasi switch pada perkuliahan.",
     },
     experience: {
@@ -54,15 +50,12 @@ export const translations = {
         all: "Semua",
         "system-analysis": "Analisis Sistem",
         "web-development": "Pengembangan Web",
-        "ui-ux": "UI-UX",
+        "ui-ux": "UI/UX",
       },
       viewCaseStudy: "Lihat Studi Kasus",
       visitWeb: "Kunjungi Web",
       viewFigma: "Lihat di Figma",
       viewGithub: "GitHub",
-      photoBadge: "foto",
-      placeholderNotice: "Placeholder — gambar segera dilengkapi",
-      backToProjects: "← Kembali ke Daftar Proyek",
       caseStudyLabels: {
         context: "Konteks",
         role: "Peran Saya",
@@ -79,7 +72,7 @@ export const translations = {
     },
     connect: {
       title: "Mari Terhubung",
-      subtitle: "Terbuka untuk peluang System Analyst, IT Staff, dan Programmer (Fresh Graduate).",
+      subtitle: "Terbuka untuk peluang pengembangan web, analisis sistem, dan QA.",
       emailLabel: "Email",
       linkedinLabel: "LinkedIn",
       githubLabel: "GitHub",
@@ -95,15 +88,10 @@ export const translations = {
       close: "Tutup preview foto",
       prev: "Foto sebelumnya",
       next: "Foto selanjutnya",
-      dotsAria: "Pilih foto",
-      previewNumber: "Preview foto ke-",
     },
     themeToggle: {
       toLight: "Beralih ke mode terang",
       toDark: "Beralih ke mode gelap",
-    },
-    langToggle: {
-      aria: "ID / EN — Ganti bahasa",
     },
   },
   en: {
@@ -117,7 +105,6 @@ export const translations = {
       contact: "Contact",
     },
     hero: {
-      greeting: "Hello, I am",
       viewProjects: "View Projects",
       downloadCv: "Download CV",
       contactMe: "Contact Me",
@@ -133,19 +120,16 @@ export const translations = {
       gpaLabel: "GPA",
       locationLabel: "Location",
       targetRolesLabel: "Target Roles",
-      targetRolesValue: "System Analyst · IT Staff · Programmer",
+      targetRolesValue: "Web Developer · System Analyst · QA",
       focusLabel: "Focus Areas",
       courseworkLabel: "Relevant Coursework",
       cvButton: "Download CV",
-      cvSelectHint: "Choose role-specific CV:",
-      cvTodoBadge: "TODO: upload PDF",
       contactButton: "Contact Me",
     },
     achievements: {
       title: "Education & Achievements",
       certTitle: "Certifications",
       issuedLabel: "Issued",
-      pdfTodo: "Certificate PDF link: TODO",
       hardwareNote: "Note: Hardware knowledge is theoretical; networking coursework includes LAN cable crimping and switch configuration.",
     },
     experience: {
@@ -158,15 +142,12 @@ export const translations = {
         all: "All",
         "system-analysis": "System Analysis",
         "web-development": "Web Development",
-        "ui-ux": "UI-UX",
+        "ui-ux": "UI/UX",
       },
       viewCaseStudy: "View Case Study",
       visitWeb: "Visit Website",
       viewFigma: "View in Figma",
       viewGithub: "GitHub",
-      photoBadge: "photos",
-      placeholderNotice: "Placeholder — screenshot pending",
-      backToProjects: "← Back to Projects",
       caseStudyLabels: {
         context: "Context",
         role: "My Role",
@@ -183,7 +164,7 @@ export const translations = {
     },
     connect: {
       title: "Let's Connect",
-      subtitle: "Open to System Analyst, IT Staff, and Programmer opportunities (Fresh Graduate).",
+      subtitle: "Open to opportunities in web development, system analysis, and QA.",
       emailLabel: "Email",
       linkedinLabel: "LinkedIn",
       githubLabel: "GitHub",
@@ -199,15 +180,10 @@ export const translations = {
       close: "Close photo preview",
       prev: "Previous photo",
       next: "Next photo",
-      dotsAria: "Select photo",
-      previewNumber: "Photo preview #",
     },
     themeToggle: {
       toLight: "Switch to light mode",
       toDark: "Switch to dark mode",
-    },
-    langToggle: {
-      aria: "ID / EN — Switch language",
     },
   },
 };
@@ -255,6 +231,7 @@ export function getLocalizedData(data, lang) {
       name: pick(cert, "name"),
       issuedDate: pick(cert, "issuedDate"),
       validity: pick(cert, "validity"),
+      field: pick(cert, "field"),
     })),
     experiences: (data.experiences || []).map((exp) => ({
       ...exp,
@@ -276,6 +253,7 @@ export function getLocalizedData(data, lang) {
       ...p,
       title: pick(p, "title"),
       description: pick(p, "description"),
+      summary: pick(p, "summary"),
       caseStudy: p.caseStudy
         ? {
             context: pick(p.caseStudy, "context"),

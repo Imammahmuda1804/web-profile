@@ -1,22 +1,15 @@
+﻿import { IMAGE_BUCKET_PATH, storageOrigin } from "./lib/portfolioImages.mjs";
+
+const origin = storageOrigin();
+const imageHost = origin ? new URL(origin) : null;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
-  },
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /\.(glb|gltf)$/,
-      use: {
-        loader: "file-loader",
-        options: {
-          publicPath: "/_next/static/media/",
-          outputPath: "static/media/",
-          name: "[name].[hash].[ext]",
-        },
-      },
-    });
-
-    return config;
+    remotePatterns: imageHost?.protocol === "https:"
+      ? [{ protocol: "https", hostname: imageHost.hostname, pathname: `${IMAGE_BUCKET_PATH}uploads/**` }]
+      : [],
   },
 };
 

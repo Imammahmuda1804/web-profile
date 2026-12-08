@@ -1,23 +1,15 @@
-import { projects } from "@/data/portfolio";
+import { getPublicPortfolio } from "@/lib/server/portfolioRepository";
+import { projectSlug, localizedPath, siteUrl } from "@/lib/portfolioRoutes.mjs";
 
-export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://web-portofolio-imam.netlify.app";
-  const now = new Date();
+export const dynamic = "force-dynamic";
 
-  const projectRoutes = projects.map((p) => ({
-    url: `${baseUrl}/projects/${p.slug}`,
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    ...projectRoutes,
-  ];
+export default async function sitemap() {
+  const { projects } = await getPublicPortfolio();
+  return ["/", ...projects.map((project) => `/projects/${projectSlug(project)}`)].flatMap((path) => {
+    const languages = {
+      id: new URL(path, siteUrl).href,
+      en: new URL(localizedPath(path, "en"), siteUrl).href,
+    };
+    return Object.values(languages).map((url) => ({ url, alternates: { languages } }));
+  });
 }
