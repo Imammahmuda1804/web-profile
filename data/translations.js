@@ -254,6 +254,7 @@ export function getLocalizedData(data, lang) {
       title: pick(p, "title"),
       description: pick(p, "description"),
       summary: pick(p, "summary"),
+      featuredTitle: pick(p, "featuredTitle"),
       caseStudy: p.caseStudy
         ? {
             context: pick(p.caseStudy, "context"),

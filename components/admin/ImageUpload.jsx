@@ -48,7 +48,7 @@ export default function ImageUpload({ label = "Gambar", value, onChange, onRemov
           <img src={value} alt="" width={48} height={48} className="size-12 rounded object-cover" />
         )}
       </div>
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="cms-danger text-sm">{error}</p>}
     </div>
   );
 }

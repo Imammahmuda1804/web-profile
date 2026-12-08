@@ -11,7 +11,7 @@ export default function SectionTitle({ id, children, reveal = false }) {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!visible || !reveal || preference.matches) return;
     const transition = animate("[data-reveal-text]", { y: ["52%", "0%"], opacity: [.4, 1] }, {
-      duration: .56, ease: [.16, 1, .3, 1],
+      duration: .84, ease: [.23, 1, .32, 1],
     });
     function finish(event) { if (event.matches) transition.complete(); }
     preference.addEventListener("change", finish);

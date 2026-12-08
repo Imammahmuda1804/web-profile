@@ -22,7 +22,7 @@ Salin `.env.example` ke `.env.local` dan isi nilai Supabase dan admin. Isi `SUPA
 
 Jalankan migrasi di `supabase/migrations/` sesuai urutan timestamp pada proyek Supabase. Untuk database yang telah berisi data, simpan cadangan sebelum migrasi. Migrasi menambahkan revisi, membatasi tulis untuk role server, serta memasang pembatas login bersama. Data konten yang sudah ada tidak dihapus. Bucket `Foto Porto` tetap dapat dibaca publik. Unggah dan hapus dilakukan melalui server admin.
 
-Masuk ke `/admin`, edit sebagai draf, lalu pilih **Simpan perubahan**. Pemegang versi lama akan mendapat pesan konflik bila publikasi lain sudah terjadi. **Reset ke bawaan** membuat revisi baru. File gambar yang telah diunggah tetapi drafnya batal dapat tetap berada di Storage. Foto yang dilepas dari konten terbit dihapus sesudah publikasi jika sudah tidak direferensikan.
+Masuk ke `/admin`, edit sebagai draf, lalu pilih **Publikasikan perubahan**. Bagian **Proyek Pilihan** menentukan proyek dan urutannya di beranda. Pemegang versi lama akan mendapat pesan konflik bila publikasi lain sudah terjadi. **Reset ke bawaan** membuat revisi baru. File gambar yang telah diunggah tetapi drafnya batal dapat tetap berada di Storage. Foto yang dilepas dari konten terbit dihapus sesudah publikasi jika sudah tidak direferensikan.
 
 Di tab **Sertifikasi**, isi bidang, penerbit, dan URL dokumen resmi, lalu unggah gambar sampul. Gambar lampiran bersifat opsional. Bidang yang terisi muncul sebagai filter, dan setiap lampiran tampil sebagai lembar berikutnya dari sertifikat yang sama.
 

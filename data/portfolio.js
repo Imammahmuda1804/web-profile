@@ -309,6 +309,8 @@ export const projects = [
   {
     id: 1,
     slug: "tourism-bi-platform",
+    featuredTitle: "Membaca ribuan ulasan wisata",
+    featuredTitle_en: "Making sense of thousands of reviews",
     summary: "Saya membangun dashboard, aplikasi mobile, dan API untuk membantu wisatawan dan admin membaca sentimen serta topik dari ulasan Google Maps.",
     summary_en: "I built a dashboard, mobile app, and API to help travelers and admins explore sentiment and topics in Google Maps reviews.",
     category: "system-analysis",
@@ -352,6 +354,8 @@ export const projects = [
   {
     id: 2,
     slug: "lms-pt-inovindo",
+    featuredTitle: "Dari katalog kelas ke ruang belajar",
+    featuredTitle_en: "From course catalog to classroom",
     summary: "Saya memimpin tim magang tiga orang, merancang basis data LMS, dan menguji alur pembelian kelas melalui Midtrans.",
     summary_en: "I led a three-person internship team, designed the LMS database, and tested the Midtrans course-purchase flow.",
     category: "web-development",

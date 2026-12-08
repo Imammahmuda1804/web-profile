@@ -4,7 +4,7 @@ import AchievementsSection from "@/components/AchievementsSection";
 import CertificateSection from "@/components/portfolio/credentials/CertificateSection";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import ProjectsSection from "@/components/portfolio/projects/ProjectsSection";
-import WorkSpotlight, { spotlightCases } from "@/components/portfolio/projects/WorkSpotlight";
+import WorkSpotlight from "@/components/portfolio/projects/WorkSpotlight";
 import PracticeSection from "@/components/portfolio/projects/PracticeSection";
 import TechStackSection from "@/components/TechStackSection";
 import ConnectSection from "@/components/ConnectSection";
@@ -13,6 +13,7 @@ import Navbar from "@/components/Navbar";
 import { getLocalizedData, translations } from "@/data/translations";
 import { getPublicPortfolio } from "@/lib/server/portfolioRepository";
 import { metadataFor, siteUrl } from "@/lib/portfolioRoutes.mjs";
+import { featuredProjects } from "@/lib/featuredProjects.mjs";
 
 export async function homeMetadata(lang) {
   const { profile } = getLocalizedData(await getPublicPortfolio(), lang);
@@ -24,7 +25,7 @@ export default async function Home({ lang }) {
   const portfolioData = getLocalizedData(await getPublicPortfolio(), lang);
   const { profile, projects, socialLinks } = portfolioData;
   const projectSlugs = projects.map(({ slug }) => slug);
-  const spotlight = spotlightCases.some(({ slug }) => projectSlugs.includes(slug));
+  const featured = featuredProjects(projects, portfolioData.featuredProjectSlugs);
   const t = translations[lang];
   const person = {
     "@context": "https://schema.org", "@type": "Person", name: profile.name,
@@ -38,9 +39,9 @@ export default async function Home({ lang }) {
       <Navbar lang={lang} name={profile.name} path="/" t={t} />
       <main id="main-content" className="min-h-screen">
         <HeroSection profile={profile} lang={lang} t={t.hero} />
-        {spotlight && <WorkSpotlight projects={projects} lang={lang} />}
+        {featured.length > 0 && <WorkSpotlight projects={featured} lang={lang} />}
         <PracticeSection lang={lang} projectSlugs={projectSlugs} />
-        <ProjectsSection projects={projects} lang={lang} t={t.projects} modal={t.modal} spotlight={spotlight} />
+        <ProjectsSection projects={projects} lang={lang} t={t.projects} modal={t.modal} spotlight={featured.length > 0} />
         <CertificateSection certificates={portfolioData.certifications} lang={lang} />
         <AboutSection portfolioData={portfolioData} t={t} lang={lang} />
         <ExperienceTimeline portfolioData={portfolioData} t={t} />

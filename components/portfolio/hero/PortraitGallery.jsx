@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import Image from "next/image";
-import { FiCreditCard } from "react-icons/fi";
+import { FiCreditCard, FiPause, FiPlay } from "react-icons/fi";
 import { defaultPortrait, portraits } from "@/lib/portfolioPortraits.mjs";
 import LanyardCanvas from "./LanyardCanvas";
 
@@ -21,7 +21,12 @@ export default function PortraitGallery({ photo, name, lang }) {
     : [primary, ...coverPortraits.filter((portrait) => portrait !== primary)].filter(Boolean);
   const [selection, setSelection] = useState(0);
   const [animate, setAnimate] = useState(false);
+  const [lightPaused, setLightPaused] = useState(false);
+  const display = useRef(null);
+  const inView = useInView(display, { amount: .25 });
   const label = lang === "en" ? "Portrait styles" : "Pilihan tampilan potret";
+  const pauseLabel = lang === "en" ? "Pause portrait light" : "Jeda cahaya potret";
+  const resumeLabel = lang === "en" ? "Resume portrait light" : "Lanjutkan cahaya potret";
   const selected = gallery[selection];
 
   function choose(index, event) {
@@ -31,7 +36,7 @@ export default function PortraitGallery({ photo, name, lang }) {
 
   return (
     <div className="portrait-gallery">
-      <div className="portrait-display" data-tone={selected?.tone} data-display={selected ? "photo" : "lanyard"}>
+      <div ref={display} className="portrait-display" data-tone={selected?.tone} data-display={selected ? "photo" : "lanyard"}>
         <AnimatePresence initial={false} custom={animate}>
           <motion.div key={selected?.src || "lanyard"} className="portrait-layer"
             variants={photoMotion} initial={animate ? "entering" : false} animate="visible" exit="leaving"
@@ -42,6 +47,9 @@ export default function PortraitGallery({ photo, name, lang }) {
               : <LanyardCanvas name={name} lang={lang} />}
           </motion.div>
         </AnimatePresence>
+        {selected && <div aria-hidden="true" className="portrait-ambient" data-playing={inView && !lightPaused}>
+          <span className="portrait-ambient-beam" />
+        </div>}
       </div>
       <div role="group" aria-label={label} className="portrait-controls">
         {gallery.map((portrait, index) => (
@@ -52,6 +60,11 @@ export default function PortraitGallery({ photo, name, lang }) {
         ))}
         <button type="button" className="portrait-option portrait-lanyard-option" aria-pressed={!selected}
           onClick={(event) => choose(gallery.length, event)}><FiCreditCard aria-hidden="true" />Lanyard</button>
+        {selected && <button type="button" className="portrait-option portrait-ambient-toggle"
+          aria-label={lightPaused ? resumeLabel : pauseLabel} title={lightPaused ? resumeLabel : pauseLabel}
+          onClick={() => setLightPaused((value) => !value)}>
+          {lightPaused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+        </button>}
       </div>
     </div>
   );

@@ -17,8 +17,20 @@ const credentials = [name, { name: "name_en", label: "Nama (English)" },
   { name: "issuedDate", label: "Tanggal terbit" }, { name: "issuedDate_en", label: "Tanggal terbit (English)" },
   { name: "validity", label: "Masa berlaku" }, { name: "validity_en", label: "Masa berlaku (English)" }];
 const social = [name, { name: "href", label: "URL", type: "url" }];
+const achievements = [
+  { name: "title", label: "Judul prestasi" }, { name: "title_en", label: "Judul prestasi (English)" },
+  { name: "institution", label: "Institusi" }, { name: "period", label: "Periode" },
+  { name: "period_en", label: "Periode (English)" },
+  { name: "description", label: "Deskripsi", multiline: true },
+  { name: "description_en", label: "Deskripsi (English)", multiline: true },
+];
 
 export default function CollectionEditor({ kind, rows, onChange, onBusy }) {
+  if (kind === "achievements") {
+    return <Records title="Prestasi" rows={rows} fields={achievements} onChange={onChange}
+      create={() => ({ id: crypto.randomUUID(), title: "", institution: "" })} />;
+  }
+
   if (kind === "certifications") {
     return <Records title="Sertifikasi" rows={rows} fields={credentials} onChange={onChange}
       create={() => ({ id: crypto.randomUUID(), name: "", field: "", image: "" })}>

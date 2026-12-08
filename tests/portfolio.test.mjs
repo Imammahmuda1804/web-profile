@@ -6,6 +6,7 @@ import { isPortfolioImage } from "../lib/portfolioImages.mjs";
 import { defaultPortrait, portraitEdition, portraits } from "../lib/portfolioPortraits.mjs";
 import { localizedPath, metadataFor, projectSlug } from "../lib/portfolioRoutes.mjs";
 import { mergePortfolio, revisionSchema, validatePortfolio } from "../lib/portfolioSchema.mjs";
+import { defaultFeaturedProjectSlugs, featuredProjects } from "../lib/featuredProjects.mjs";
 
 test("defaults satisfy the write schema and expose working role CV files", () => {
   assert.equal(validatePortfolio(defaultPortfolioData).success, true);
@@ -20,6 +21,28 @@ test("an intentionally empty collection stays empty", () => {
   assert.deepEqual(result.projects, []);
   assert.deepEqual(result.socialLinks, []);
   assert.deepEqual(result.education, defaultPortfolioData.education);
+});
+
+test("legacy content retains the featured defaults and an explicit empty selection stays empty", () => {
+  const legacy = validatePortfolio(defaultPortfolioData);
+  assert.equal(legacy.success, true);
+  assert.deepEqual(legacy.data.featuredProjectSlugs, defaultFeaturedProjectSlugs);
+  const empty = mergePortfolio(defaultPortfolioData, { featuredProjectSlugs: [] });
+  assert.deepEqual(validatePortfolio(empty).data.featuredProjectSlugs, []);
+  assert.deepEqual(featuredProjects(empty.projects, empty.featuredProjectSlugs), []);
+});
+
+test("featured selections follow the saved order and drop references to deleted projects on read", () => {
+  const order = ["kpr-housing-platform", "tourism-bi-platform"];
+  const saved = validatePortfolio({ ...defaultPortfolioData, featuredProjectSlugs: order });
+  assert.equal(saved.success, true);
+  assert.deepEqual(featuredProjects(saved.data.projects, saved.data.featuredProjectSlugs).map(({ slug }) => slug), order);
+  const stored = mergePortfolio(defaultPortfolioData, {
+    projects: defaultPortfolioData.projects.filter(({ slug }) => slug !== order[0]), featuredProjectSlugs: [...order, order[1]],
+  });
+  assert.deepEqual(stored.featuredProjectSlugs, [order[1]]);
+  assert.equal(validatePortfolio({ ...defaultPortfolioData, featuredProjectSlugs: ["missing-project"] }).success, false);
+  assert.equal(validatePortfolio({ ...defaultPortfolioData, featuredProjectSlugs: [order[0], order[0]] }).success, false);
 });
 
 test("the new portrait replaces earlier profile photos and project screenshots", () => {

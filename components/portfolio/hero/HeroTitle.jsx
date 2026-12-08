@@ -44,8 +44,8 @@ export default function HeroTitle({ name, lang }) {
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) return;
-    const transition = animate("[data-hero-word]", { y: ["72%", "0%"], opacity: [.18, 1] }, {
-      duration: .7, delay: stagger(.085), ease: [.16, 1, .3, 1],
+    const transition = animate("[data-hero-word]", { y: ["52%", "23%", "0%"], opacity: [.42, .76, 1] }, {
+      duration: 1.3, delay: stagger(.17), times: [0, .46, 1], ease: [.23, 1, .32, 1],
     });
     function finish(event) { if (event.matches) transition.complete(); }
     preference.addEventListener("change", finish);

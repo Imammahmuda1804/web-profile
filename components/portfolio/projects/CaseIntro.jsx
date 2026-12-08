@@ -13,7 +13,7 @@ export default function CaseIntro({ description }) {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!inView || preference.matches) return;
     const entrance = animate("[data-case-line]", { opacity: [.45, 1], y: [10, 0] }, {
-      duration: .32, delay: stagger(.06), ease: [.23, 1, .32, 1],
+      duration: .56, delay: stagger(.12), ease: [.23, 1, .32, 1],
     });
     const finish = (event) => { if (event.matches) entrance.complete(); };
     preference.addEventListener("change", finish);
