@@ -15,6 +15,7 @@ export default function ConnectSection({ portfolioData, t, lang }) {
           <p className="editorial-lede">{t.connect.subtitle}</p>
         </div>
         <div className="editorial-contact-actions">
+          <a className="contact-address" href={`mailto:${profile.email}`}>{profile.email}</a>
           <a href={`mailto:${profile.email}`} className="portfolio-button portfolio-primary">
             {lang === "en" ? "Email me" : "Kirim email"}<FiArrowUpRight aria-hidden="true" />
           </a>
@@ -25,7 +26,6 @@ export default function ConnectSection({ portfolioData, t, lang }) {
               <Icon aria-hidden="true" />{name}<FiArrowUpRight aria-hidden="true" />
             </a>;
           })}
-          <a className="contact-address" href={`mailto:${profile.email}`}>{profile.email}</a>
         </div>
       </div>
     </section>

@@ -32,9 +32,8 @@ export default function WorkSpotlight({ projects, lang }) {
                 </Link>
               </div>
               {hasVisual && <div className="work-story-visual">
-                {image ? <Link href={url} className="work-story-screen" data-uploaded={Boolean(uploadedImage)} aria-label={project.title}>
-                  {uploadedImage ? <Image src={image} alt="" fill sizes="(max-width: 760px) 92vw, 52vw" data-parallax="cover" />
-                    : <Image src={image} alt="" width={1500} height={1108} sizes="(max-width: 760px) 92vw, 52vw" data-parallax="cover" />}
+                {image ? <Link href={url} className="work-story-screen" aria-label={project.title}>
+                  <Image src={image} alt="" fill sizes="(max-width: 760px) calc(100vw - 50px), (max-width: 1240px) 58vw, 690px" data-parallax="cover" />
                 </Link> : <ProjectEvidence slug={slug} lang={lang} />}
               </div>}
             </article>;

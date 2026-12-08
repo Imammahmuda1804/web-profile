@@ -9,7 +9,7 @@ function themeSubscribe(callback) {
   window.addEventListener("portfolio:theme", callback);
   return () => window.removeEventListener("portfolio:theme", callback);
 }
-const getTheme = () => document.documentElement.classList.contains("light");
+const getTheme = () => document.documentElement.dataset.portfolioTheme !== "dark";
 const controls = "editorial-nav-control";
 
 export default function Navbar({ lang, name, path, t }) {
@@ -48,8 +48,11 @@ export default function Navbar({ lang, name, path, t }) {
   }, [path]);
 
   function toggleTheme() {
-    document.documentElement.classList.toggle("light", !light);
-    try { localStorage.setItem("theme", light ? "dark" : "light"); } catch {}
+    const root = document.documentElement;
+    const next = light ? "dark" : "light";
+    root.classList.toggle("light", !light);
+    root.dataset.portfolioTheme = next;
+    try { localStorage.setItem("theme", next); } catch {}
     window.dispatchEvent(new Event("portfolio:theme"));
   }
 
@@ -82,7 +85,7 @@ export default function Navbar({ lang, name, path, t }) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <a href={localizedPath(path, lang === "en" ? "id" : "en")}
             hrefLang={lang === "en" ? "id" : "en"}
-            aria-label={lang === "en" ? "Beralih ke Bahasa Indonesia" : "Switch to English"}
+            aria-label={lang === "en" ? "ID · Beralih ke Bahasa Indonesia" : "EN · Switch to English"}
             className={controls}>{lang === "en" ? "ID" : "EN"}</a>
           <button type="button" onClick={toggleTheme} className={controls}
             aria-label={light ? t.themeToggle.toDark : t.themeToggle.toLight}>

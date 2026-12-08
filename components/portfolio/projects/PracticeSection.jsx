@@ -145,7 +145,6 @@ export default function PracticeSection({ lang, projectSlugs }) {
               </button>}
             </div>
             <div className="workbench-visual" aria-hidden="true">
-              <div className="workbench-light" />
               <Image src={"/images/workbench/workflow-" + lang + "-" + phase + ".webp"}
                 className="workbench-still" alt="" fill unoptimized />
               {live && <motion.div className="workbench-canvas" initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: .2 }}>

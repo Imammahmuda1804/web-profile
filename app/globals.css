@@ -11,6 +11,7 @@
   --muted: #ccd9cc;
   --surface-alt: #20302c;
   --surface-hover: #30423a;
+  --font-heading: var(--font-jakarta);
   --paper-ink: #232d25;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
 }
@@ -28,6 +29,33 @@
   --surface-hover: #dce6d7;
 }
 
+html:has(.editorial-nav) {
+  color-scheme: light;
+  --font-heading: var(--font-space-grotesk);
+  --background: #f7f8fa;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --accent-fg: #fff;
+  --card: #fff;
+  --border: #cbd5e1;
+  --surface-alt: #eef2f7;
+  --surface-hover: #e8efff;
+}
+
+html[data-portfolio-theme="dark"]:has(.editorial-nav) {
+  color-scheme: dark;
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --muted: #cbd5e1;
+  --accent: #93c5fd;
+  --accent-fg: #0f172a;
+  --card: #1e293b;
+  --border: #475569;
+  --surface-alt: #151f32;
+  --surface-hover: #243751;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -37,7 +65,7 @@
   --color-accent-fg: var(--accent-fg);
   --color-muted: var(--muted);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
 }
 
 html { scroll-padding-top: 5.35rem; }
@@ -48,6 +76,27 @@ body {
   line-height: 1.6;
   scrollbar-color: var(--border) var(--background);
 }
+html:has(.editorial-nav) body {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+html:has(.editorial-nav) :where(a, button, summary, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+html:has(.editorial-nav) h1 {
+  font: 700 clamp(40px, 6vw, 68px)/1.05 var(--font-display);
+  letter-spacing: -.03em;
+}
+
+html:has(.editorial-nav) h2 {
+  font: 700 36px/1.16 var(--font-display);
+  letter-spacing: -.025em;
+}
+
 ::selection { background: var(--accent); color: var(--accent-fg); }
 .portfolio-button, .admin-button {
   display: inline-flex;
@@ -64,6 +113,8 @@ body {
   text-align: center;
 }
 .admin-button { border-radius: .6rem; }
+.portfolio-button { border-radius: 8px; font-weight: 600; }
+.portfolio-button svg { flex-shrink: 0; }
 .portfolio-button:not(:disabled), .admin-button:not(:disabled) { cursor: pointer; }
 .portfolio-button:hover, .admin-button:not(:disabled):hover { border-color: var(--accent); }
 .portfolio-button:focus-visible, .admin-button:focus-visible, .project-preview:focus-visible {

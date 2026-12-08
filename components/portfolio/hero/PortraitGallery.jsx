@@ -42,14 +42,14 @@ export default function PortraitGallery({ photo, name, lang }) {
             variants={photoMotion} initial={animate ? "entering" : false} animate="visible" exit="leaving"
             transition={{ duration: animate ? .22 : 0, ease: [.23, 1, .32, 1] }}>
             {selected ? <Image src={selected.src} alt={name + " · " + selected[lang]}
-              sizes="(max-width: 760px) 92vw, 45vw"
+              sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1240px) 39vw, 450px"
               fill preload={selection === 0 && !animate} className="portrait-image" data-parallax="portrait" />
               : <LanyardCanvas name={name} lang={lang} />}
           </motion.div>
         </AnimatePresence>
-        {selected && <div aria-hidden="true" className="portrait-ambient" data-playing={inView && !lightPaused}>
-          <span className="portrait-ambient-beam" />
-        </div>}
+        {selected && <svg aria-hidden="true" className="portrait-ambient" data-playing={inView && !lightPaused}>
+          <rect width="100%" height="100%" rx="9" pathLength="100" className="portrait-ambient-beam" />
+        </svg>}
       </div>
       <div role="group" aria-label={label} className="portrait-controls">
         {gallery.map((portrait, index) => (

@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiAward, FiMaximize2, FiX } from "react-icons/fi";
 import { adjacentCertificate, certificateField, certificateFields, certificateSheets, swipeStep } from "@/lib/certificateDeck.mjs";
 import { isPortfolioImage } from "@/lib/portfolioImages.mjs";
 import SectionTitle from "@/components/portfolio/SectionTitle";
+import usePrefersReducedMotion from "@/components/portfolio/usePrefersReducedMotion";
 import CertificateZoom from "./CertificateZoom";
 
 const copy = {
@@ -55,7 +56,7 @@ function CertificateDeck({ certificates, labels }) {
   const [viewerOpen, setViewerOpen] = useState(false);
   const displacement = useMotionValue(0);
   const tilt = useTransform(displacement, [-235, 0, 235], [-10, 0, 10]);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const sheets = certificateSheets(certificates);
   const count = sheets.length;
   const activeIndex = index % count;

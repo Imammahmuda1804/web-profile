@@ -5,6 +5,7 @@ import CertificateSection from "@/components/portfolio/credentials/CertificateSe
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import ProjectsSection from "@/components/portfolio/projects/ProjectsSection";
 import WorkSpotlight from "@/components/portfolio/projects/WorkSpotlight";
+import { ProjectMetricsStrip } from "@/components/portfolio/projects/ProjectEvidence";
 import PracticeSection from "@/components/portfolio/projects/PracticeSection";
 import TechStackSection from "@/components/TechStackSection";
 import ConnectSection from "@/components/ConnectSection";
@@ -39,6 +40,7 @@ export default async function Home({ lang }) {
       <Navbar lang={lang} name={profile.name} path="/" t={t} />
       <main id="main-content" className="min-h-screen">
         <HeroSection profile={profile} lang={lang} t={t.hero} />
+        <ProjectMetricsStrip projects={projects} lang={lang} />
         {featured.length > 0 && <WorkSpotlight projects={featured} lang={lang} />}
         <PracticeSection lang={lang} projectSlugs={projectSlugs} />
         <ProjectsSection projects={projects} lang={lang} t={t.projects} modal={t.modal} spotlight={featured.length > 0} />

@@ -3,10 +3,10 @@ import Link from "next/link";
 export default function Footer({ profile, t }) {
 
   return (
-    <footer className="w-full border-t border-border bg-card/40 py-8 px-4 sm:px-6 md:px-8">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-muted">
+    <footer className="editorial-footer">
+      <div className="editorial-wrap editorial-footer-inner">
         <div>
-          <p className="font-display font-semibold text-foreground">
+          <p className="font-semibold">
             © 2026 {profile.name}. {t.rights}
           </p>
           <p className="text-sm text-muted mt-0.5">

@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { FiArrowUpRight, FiBarChart2, FiColumns, FiLayers } from "react-icons/fi";
 import SectionTitle from "@/components/portfolio/SectionTitle";
+import usePrefersReducedMotion from "@/components/portfolio/usePrefersReducedMotion";
 
 const screens = [
   {
@@ -30,7 +31,7 @@ const screens = [
 export default function RanahDemo({ lang }) {
   const [active, setActive] = useState(0);
   const [instant, setInstant] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const en = lang === "en";
 
   return <section id="ranah-demo" className="ranah-demo" aria-labelledby="ranah-demo-title">
