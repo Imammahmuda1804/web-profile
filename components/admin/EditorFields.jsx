@@ -3,8 +3,8 @@ import { FiChevronDown, FiPlus, FiTrash2 } from "react-icons/fi";
 
 const control = "admin-input w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
-export function Field({ label, value, onChange, multiline = false, type = "text", readOnly = false, hint }) {
-  const props = { value: value ?? "", onChange: (event) => onChange?.(event.target.value), readOnly };
+export function Field({ label, value, onChange, multiline = false, type = "text", readOnly = false, hint, maxLength }) {
+  const props = { value: value ?? "", onChange: (event) => onChange?.(event.target.value), readOnly, maxLength };
   return (
     <label className="block min-w-0 space-y-1.5">
       <span className="block text-sm font-medium text-foreground">{label}</span>
@@ -48,6 +48,13 @@ export function Records({ title, rows, fields, onChange, create, children }) {
             {active === row.id && <div className="cms-project-group-body">
               <div className="cms-project-form-grid">
                 <RecordFields record={row} fields={fields} onChange={(next) => update(row.id, next)} />
+              </div>
+              <div className="flex gap-2">
+                {[-1,1].map(step=><button type="button" key={step} className="admin-button" disabled={!rows[index+step]} onClick={()=>{
+                  const next=rows.slice();
+                  next.splice(index+step,0,...next.splice(index,1));
+                  onChange(next);
+                }}>{step<0?"Geser naik":"Geser turun"}</button>)}
               </div>
               {children?.(row, (next) => update(row.id, next))}
               {create && <button type="button" className="admin-button cms-danger"

@@ -1,9 +1,10 @@
 ﻿import { NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/adminAuth";
 import { defaultPortfolioData } from "@/data/portfolio";
-import { revisionSchema, validatePortfolio } from "@/lib/portfolioSchema.mjs";
+import { revisionSchema, validatePortfolio, mergePortfolio } from "@/lib/portfolioSchema.mjs";
 import { createPortfolioClient, loadPortfolio, persistPortfolio } from "@/lib/server/portfolioRepository";
-import { referencedObjects, removeObsoleteImages } from "@/lib/server/portfolioAssets";
+import { referencedObjects, removeObsoleteAssets } from "@/lib/server/portfolioAssets";
+import { history, localTraffic, readCounts, restoreVersion } from "@/lib/server/studioRecords";
 
 const json = (data, status = 200) => NextResponse.json(data, {
   status, headers: { "Cache-Control": "no-store" },
@@ -20,7 +21,19 @@ export async function GET(request) {
   const { client, error } = await authorizedClient(request);
   if (error) return error;
   try {
-    return json(await loadPortfolio(client));
+    const revision=request.nextUrl.searchParams.get("restore");
+    if(revision) {
+      if(!revisionSchema.safeParse(revision).success) return json({error:"Revisi tidak valid."},400);
+      const data=await restoreVersion(client,revision);
+      if(!data) return json({error:"Revisi tidak tersedia."},404);
+      const draft=validatePortfolio(mergePortfolio(defaultPortfolioData,data));
+      return draft.success?json({portfolio:draft.data}):json({error:"Revisi ini tidak cocok dengan format editor."},422);
+    }
+    if(request.nextUrl.searchParams.has("studio")) {
+      const [versions,counts]=await Promise.all([history(client),readCounts(client).catch(()=>null)]);
+      return json({versions,counts,localTraffic});
+    }
+    return json(await loadPortfolio(client,false,true));
   } catch (cause) {
     console.error("Admin portfolio read", cause);
     return json({ error: "Konten gagal dimuat. Coba lagi." }, 503);
@@ -46,18 +59,23 @@ async function write(request, reset = false) {
     if (previous.revision !== revision.data) return conflict();
     const used = referencedObjects(content.data);
     if (previous.retiredAssets.some((path) => used.has(path))) {
-      return json({ error: "Salah satu gambar sudah dilepas dari publikasi. Unggah lagi untuk menggunakannya kembali." }, 409);
+      return json({ error: "Salah satu berkas sudah dilepas dari publikasi. Unggah lagi untuk menggunakannya kembali." }, 409);
     }
-    const obsolete = [...referencedObjects(previous.portfolio)].filter((path) => !used.has(path));
+    // The database archives the previous publication atomically with the revision update.
+    const versions=await history(client,true,previous);
+    const released=versions ? versions.slice(7) : [previous.portfolio];
+    const retained=versions ? [previous.portfolio,...versions.slice(0,7)] : [];
+    for(const doc of retained) for(const path of referencedObjects(doc)) used.add(path);
+    const obsolete = released.flatMap(doc=>[...referencedObjects(doc)]).filter(path=>!used.has(path) && !previous.retiredAssets.includes(path));
     const next = await persistPortfolio(client, content.data, revision.data, [...previous.retiredAssets, ...obsolete]);
     if (!next) return conflict();
 
-    let warning;
+    let warning=versions?undefined:"Konten tersimpan. Riwayat akan aktif setelah migrasi studio di Supabase.";
     try {
-      await removeObsoleteImages(client, obsolete);
+      await removeObsoleteAssets(client, obsolete);
     } catch (cause) {
-      console.error("Portfolio image cleanup", cause);
-      warning = "Konten tersimpan. Sebagian gambar lama masih tersimpan di Storage.";
+      console.error("Portfolio asset cleanup", cause);
+      warning = "Konten tersimpan. Sebagian berkas lama masih tersimpan di Storage.";
     }
     return json({ portfolio: content.data, revision: next, warning });
   } catch (cause) {

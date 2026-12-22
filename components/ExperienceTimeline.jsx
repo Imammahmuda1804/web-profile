@@ -11,17 +11,16 @@ export default function ExperienceTimeline({ portfolioData, t }) {
       <div className="editorial-wrap editorial-split">
         <div><SectionTitle id="experience-heading" reveal>{t.experience.title}</SectionTitle></div>
         <div className="editorial-lined-list">
-          {experiences.map((item, index) => (
-            <details className="experience-item" key={item.id} name="portfolio-experience" open={index === 0}>
+          {experiences.map((item) => (
+            <details className="experience-item" key={item.id} name="portfolio-experience">
               <summary>
                 <span>
-                  <span className="editorial-meta">{item.date}</span>
                   <strong data-copy-motion="title">{item.title}</strong>
+                  <span className="editorial-meta">{[item.subtitle, item.date].filter(Boolean).join(" · ")}</span>
                 </span>
                 <FiChevronDown aria-hidden="true" />
               </summary>
               <div className="experience-copy">
-                <p className="editorial-organization">{item.subtitle}</p>
                 {item.bullets?.length ? <ul>
                   {item.bullets.map((point, position) => <li key={position}>{point}</li>)}
                 </ul> : <p>{item.description}</p>}

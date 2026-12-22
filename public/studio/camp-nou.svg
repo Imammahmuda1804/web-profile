@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660">
+  <defs>
+    <pattern id="seats" width="14" height="11" patternUnits="userSpaceOnUse"><path d="M0 9h10" stroke="#ffe691" stroke-width="3" opacity=".66"/></pattern>
+    <pattern id="grass" width="112" height="10" patternUnits="userSpaceOnUse"><path fill="#2e896a" d="M0 0h56v10H0z"/></pattern>
+    <clipPath id="trim"><path d="M18 18H882V642H18Z"/></clipPath>
+  </defs>
+  <path fill="#fff0c6" d="M0 0h900v660H0z"/>
+  <g clip-path="url(#trim)">
+    <path fill="#ea885c" d="M0 0h900v660H0z"/>
+    <circle cx="635" cy="233" r="130" fill="#ffde81"/>
+    <path fill="#a43a51" d="M0 248l203-71 110 42 134-24 90 16 185-45 178 36v174H0Z"/>
+    <path fill="#482848" d="M0 226l95-21 77 22 78-9 180 39 194-42 52 23 76-32 148 11v260H0Z"/>
+    <path fill="#182857" d="M-20 205Q460 312 920 205V660H-20Z"/>
+    <path stroke="#a1284d" stroke-width="71" d="M64 229l95 245M260 256l51 231M450 270v224M640 256l-51 231M836 229l-95 245"/>
+    <path fill="url(#seats)" d="M0 229Q450 335 900 229V510H0Z"/>
+    <path stroke="#fff1bf" stroke-width="6" fill="none" d="M0 221Q450 325 900 221M0 319Q450 403 900 319M0 388Q450 454 900 388"/>
+    <path fill="#479869" d="M65 450H835L1060 665H-160Z"/><path fill="url(#grass)" d="M65 450H835L1060 665H-160Z"/>
+    <path stroke="#fff1bf" stroke-width="5" fill="none" d="M-50 621L107 470H793L950 621M450 470V664"/><ellipse cx="450" cy="544" rx="98" ry="39" stroke="#fff1bf" stroke-width="5" fill="none"/>
+    <path fill="#1b214d" d="M-20 505Q450 652 920 505V660H0Z"/>
+    <text x="73" y="133" fill="#17204a" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="91">Camp Nou</text>
+    <text x="82" y="166" fill="#17204a" letter-spacing="8" font-size="22" font-family="sans-serif">BARCELONA</text>
+    <text x="450" y="623" text-anchor="middle" fill="#ffda84" letter-spacing="7" font-size="18" font-family="sans-serif">STUDIO IMAM  ·  10</text>
+  </g>
+</svg>

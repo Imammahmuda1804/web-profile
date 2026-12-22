@@ -55,7 +55,7 @@ export default function RanahDemo({ lang }) {
           const [left, top, w, h] = highlight;
           return <motion.div className="ranah-screen-layer" key={id} aria-hidden={!chosen} data-active={chosen}
             initial={false} animate={{ opacity: chosen ? 1 : 0 }} transition={{ duration: reduced || instant ? 0 : .18, ease: [.23, 1, .32, 1] }}>
-            <div className="ranah-screen-capture" style={{ aspectRatio: `${width} / ${height}` }}>
+            <div className="ranah-screen-capture" style={{ "--ratio": width / height }}>
               <Image src={`/images/projects/ranah-insight-${id}.webp`} alt={alt[lang]} width={width} height={height}
                 sizes="(max-width: 760px) 92vw, 74vw" />
               <span className="ranah-screen-highlight" aria-hidden="true" style={{ left: `${left}%`, top: `${top}%`, width: `${w}%`, height: `${h}%` }} />

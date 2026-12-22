@@ -7,6 +7,46 @@ import { defaultPortrait, portraitEdition, portraits } from "../lib/portfolioPor
 import { localizedPath, metadataFor, projectSlug } from "../lib/portfolioRoutes.mjs";
 import { mergePortfolio, revisionSchema, validatePortfolio } from "../lib/portfolioSchema.mjs";
 import { defaultFeaturedProjectSlugs, featuredProjects } from "../lib/featuredProjects.mjs";
+import { withRanahPresentation } from "../lib/ranahPresentation.mjs";
+
+test("a repurposed portfolio entry keeps its URL and passes thesis evidence to Ranah", () => {
+  const thesis = defaultPortfolioData.projects.find(p => p.slug === "tourism-bi-platform");
+  const personal = { ...thesis, title: "Website Portofolio Pribadi", websiteUrl: "https://portfolio.example" };
+  const ranah = { id: 789, title: "Ranah Insight", websiteUrl: "https://ranahinsight.web.id", images: [] };
+  const data = mergePortfolio(defaultPortfolioData, { projects: [personal, ranah] });
+  assert.ok(validatePortfolio(data).success);
+  const [site, study] = withRanahPresentation(data.projects);
+  assert.equal(site.slug, personal.slug);
+  assert.match(site.summary, /CV/);
+  assert.match(site.summary_en, /recruiters/);
+  assert.equal(site.featuredTitle, undefined);
+  assert.deepEqual(site.categories, ["web-development"]);
+  assert.ok(!site.techBadges.includes("BERTopic"));
+  assert.equal(site.caseStudy, null);
+  assert.deepEqual(study.caseStudy, thesis.caseStudy);
+  assert.deepEqual(study.categories, thesis.categories);
+  assert.equal(personal.summary, thesis.summary);
+});
+
+test("legacy corrections respect new portfolio copy, technologies and categories", () => {
+  const site = { id: 1, title: "Website Portofolio Pribadi", summary: "Profil saya", summary_en: "My profile",
+    featuredTitle: "Proyek pilihan", techBadges: ["React"], category: "ui-ux", categories: ["ui-ux"] };
+  const [updated] = mergePortfolio(defaultPortfolioData, { projects: [site] }).projects;
+  for (const key of Object.keys(site)) assert.deepEqual(updated[key], site[key]);
+});
+
+test("only the matching exchange dates and mortgage typo are corrected", () => {
+  const entry = { id: 34, title: "Universitas Padjdjaran", title_en: "Padjdjaran University",
+    subtitle: "Pertukaran Mahasiswa Merdeka Batch 4", date: "Februari 2024 - May 2024", date_en: "February 2024 - May 2024" };
+  const other = { ...entry, id: 35, subtitle: "Program lain" };
+  const result = mergePortfolio(defaultPortfolioData, { experiences: [entry, other],
+    projects: [{ id: 3, description: "plikasi web KPR dengan simulasi.", caseStudy: { role: "Penguji" } }] });
+  assert.deepEqual(result.experiences[0], { ...entry, title: "Universitas Padjadjaran", title_en: "Padjadjaran University",
+    date: "Februari 2024 – Juni 2024", date_en: "February 2024 – June 2024" });
+  assert.deepEqual(result.experiences[1], other);
+  assert.equal(result.projects[0].description, "Aplikasi web KPR dengan simulasi.");
+  assert.equal(result.projects[0].caseStudy.role, "Penguji");
+});
 
 test("defaults satisfy the write schema and expose working role CV files", () => {
   assert.equal(validatePortfolio(defaultPortfolioData).success, true);

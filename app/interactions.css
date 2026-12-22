@@ -18,7 +18,7 @@
 .case-brief { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; border-block: 1px solid var(--border); }
 .case-brief div { padding-block: 1.05rem 1.25rem; display: grid; align-content: start; gap: .45rem; }
 .case-brief dt { color: var(--accent); font-size: .875rem; font-weight: 750; }
-.case-brief a { text-underline-offset: .23em; }
+.case-brief a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -7px; text-underline-offset: .23em; }
 .case-brief a:hover { text-decoration: underline; }
 .case-brief dd { max-width: 36ch; color: var(--muted); line-height: 1.55; }
 
@@ -33,11 +33,11 @@
 .ranah-desk-controls button svg, .pipeline-controls button svg { flex-shrink: 0; }
 .ranah-desk-controls button:focus-visible, .pipeline-controls button:focus-visible, .ranah-screen-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ranah-screen-note { min-height: 4.4em; padding: .78rem clamp(.7rem,2vw,1.4rem); margin: 0; max-width: 74ch; color: var(--muted); }
-.ranah-screen { contain: size; container-type: size; position: relative; aspect-ratio: 2; min-height: 19rem; background: var(--surface-alt); border-top: 1px solid var(--border); }
-.ranah-screen-layer { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; padding: .85rem .8rem .35rem; }
+.ranah-screen { contain: size; container-type: size; position: relative; width: 100%; aspect-ratio: 2; min-height: 19rem; background: var(--surface-alt); border-top: 1px solid var(--border); }
+.ranah-screen-layer { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; place-items: center; padding: .85rem .8rem .35rem; }
 .ranah-screen-layer[data-active="false"] { pointer-events: none; }
 .ranah-screen-layer[data-active="true"] { z-index: 1; }
-.ranah-screen-capture { position: relative; height: 100%; max-width: 100%; border: 1px solid var(--border); border-radius: .28rem; overflow: clip; box-shadow: 0 8px 25px rgb(15 23 42 / 16%); }
+.ranah-screen-capture { position: relative; aspect-ratio: var(--ratio); height: min(100%, calc((100cqw - 1.6rem) / var(--ratio))); border: 1px solid var(--border); border-radius: .28rem; overflow: clip; box-shadow: 0 8px 25px rgb(15 23 42 / 16%); }
 .ranah-screen-capture img { display: block; width: 100%; height: 100%; object-fit: fill; }
 .ranah-screen-highlight { position: absolute; border: 2px solid #1d4ed8; border-radius: .2rem; background: #93c5fd40; pointer-events: none; box-shadow: 0 0 0 1px #dbeafabf; }
 .ranah-screen-link { display: inline-flex; align-items: center; gap: .55rem; padding: 0 .72rem; min-height: 2.75rem; color: var(--accent); font-size: .8rem; font-weight: 680; }
@@ -69,7 +69,7 @@
 .pipeline-body p { margin: .8rem 0 0; min-height: 3.3em; line-height: 1.5; }
 
 .cover-studio { position: relative; isolation: isolate; }
-.cover-studio .portrait-display, .editorial-about .about-portrait, .work-story-screen { overflow: clip; }
+.cover-studio .portrait-display, .editorial-about .about-portrait { overflow: clip; }
 .cover-studio .portrait-lanyard-option { width: auto; display: inline-flex; align-items: center; gap: .35rem; padding-inline: .6rem; font-size: .75rem; font-weight: 720; color: var(--foreground); background: var(--card); }
 .portrait-display[data-display="lanyard"] { background: #1e293b; }
 .cover-lanyard { width: 100%; height: 100%; position: relative; overflow: clip; background: #1e293b; }
@@ -94,7 +94,6 @@
 .certificate-zoom-viewport[data-zoomed="true"]:active { cursor: grabbing; }
 .certificate-zoom-sheet { position: relative; width: calc(100% * var(--certificate-zoom, 1)); height: calc(100% * var(--certificate-zoom, 1)); }
 
-.work-story-visual { overflow: clip; }
 @media (prefers-reduced-motion: no-preference) {
   .cover-lanyard-poster, .cover-lanyard-live { transition: opacity 220ms var(--ease-out); }
   .ranah-desk-controls button, .pipeline-controls button { transition: color 140ms ease, background-color 140ms ease, transform 150ms var(--ease-out); }
@@ -123,8 +122,8 @@
 @media (max-width: 560px) {
   .case-brief { grid-template-columns: minmax(0, 1fr); }
   .case-brief div + div { border-top: 1px solid var(--border); }
-  .ranah-desk-controls, .pipeline-controls { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
-  .ranah-desk-controls button, .pipeline-controls button { padding-inline: .36rem; font-size: .74rem; gap: .27rem; }
+  .ranah-desk-controls, .pipeline-controls { display: grid; grid-template-columns: minmax(0,1fr); }
+  .ranah-desk-controls button, .pipeline-controls button { padding-inline: .65rem; font-size: .875rem; }
   .ranah-screen-note { min-height: 5.6em; }
   .ranah-screen { min-height: 15rem; }
   .cover-lanyard-hint { bottom: .55rem; left: .55rem; }

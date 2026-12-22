@@ -2,19 +2,21 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { BoxGeometry, CanvasTexture, Color, MathUtils, Object3D, SRGBColorSpace, Vector3 } from "three";
+import { BoxGeometry, CanvasTexture, CatmullRomCurve3, Color, MathUtils, Object3D, SRGBColorSpace, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 const cameraStops = [
-  new Vector3(3.5, 2.35, 5.75),
-  new Vector3(.65, 1.83, 5.12),
-  new Vector3(-2.9, 3.1, 4.6),
+  new Vector3(4.1, 2.7, 5.85),
+  new Vector3(.45, 1.83, 5.25),
+  new Vector3(-3.7, 3.05, 4.9),
 ];
 const targetStops = [
   new Vector3(0, .72, .04),
-  new Vector3(0, .88, -.34),
+  new Vector3(0, .82, -.34),
   new Vector3(0, .6, .1),
 ];
+const cameraPath = new CatmullRomCurve3(cameraStops);
+const focusPath = new CatmullRomCurve3(targetStops);
 const keys = [
   ["esc", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "•"],
   ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "←"],
@@ -145,11 +147,9 @@ function CameraRig({ seek, immediate, onFrame }) {
   useEffect(() => seek.on("change", invalidate), [seek, invalidate]);
 
   useFrame(({ camera, size }, delta) => {
-    const progress = MathUtils.clamp(seek.get(), 0, 1) * 2;
-    const index = Math.min(1, Math.floor(progress));
-    const blend = progress - index;
-    position.lerpVectors(cameraStops[index], cameraStops[index + 1], blend);
-    target.lerpVectors(targetStops[index], targetStops[index + 1], blend);
+    const progress = MathUtils.clamp(seek.get(), 0, 1);
+    cameraPath.getPoint(progress, position);
+    focusPath.getPoint(progress, target);
     const viewportAspect = size.width / Math.max(1, size.height);
     position.sub(target).multiplyScalar(1 + Math.max(0, 1.38 - viewportAspect) * .53).add(target);
     const factor = immediate.current ? 1 : Math.min(1, 1 - Math.exp(-8.5 * delta));

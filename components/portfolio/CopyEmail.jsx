@@ -23,7 +23,7 @@ export default function CopyEmail({ email, lang }) {
   }
 
   const feedback = status === "copied" ? (en ? "Email copied" : "Email tersalin")
-    : status === "unavailable" ? (en ? "Copy the address below" : "Salin alamat di bawah") : "";
+    : status === "unavailable" ? (en ? "Select the email address and copy it manually." : "Pilih alamat email lalu salin secara manual.") : "";
   const Icon = status === "copied" ? FiCheck : FiCopy;
   return (
     <>

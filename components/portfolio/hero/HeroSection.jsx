@@ -3,17 +3,16 @@ import CvLinks from "./CvLinks";
 import PortraitGallery from "./PortraitGallery";
 import AmbientMotion from "@/components/portfolio/art/AmbientMotion";
 import IdleInk from "@/components/portfolio/art/IdleInk";
+import ScrollDecoration from "@/components/portfolio/art/ScrollDecoration";
 
 const heroCopy = {
   id: {
-    title: "Dari kebutuhan pengguna menjadi aplikasi yang teruji.",
-    description: "Saya Imam Mahmuda, lulusan Teknologi Rekayasa Perangkat Lunak. Saya menganalisis kebutuhan, membangun aplikasi web, dan menguji fiturnya sebelum dirilis.",
+    description: "Saya membuat dasbor Ranah Insight untuk membandingkan destinasi wisata lewat ulasan Google Maps. Saya juga menyusun 48 skenario uji untuk situs dan aplikasi selulernya.",
     projects: "Lihat proyek",
     download: "Unduh CV",
   },
   en: {
-    title: "From user needs to tested applications.",
-    description: "I'm Imam Mahmuda, a Software Engineering graduate. I analyze requirements, build web applications, and test their features before release.",
+    description: "I built the Ranah Insight dashboard to help travelers compare destinations using Google Maps reviews. I also wrote 48 test scenarios for the web and mobile apps.",
     projects: "View projects",
     download: "Download CV",
   },
@@ -28,10 +27,10 @@ export default function HeroSection({ profile, lang, t }) {
       <div className="cover-stage editorial-wrap">
         <div className="cover-intro">
           <div className="cover-reading">
-            <AmbientMotion className="cover-kicker">
-              <p className="cover-role"><IdleInk text="Web Developer & System Analyst · Padang" /></p>
-            </AmbientMotion>
-            <h1 className="cover-name" id="hero-name">{copy.title}</h1>
+            {profile.headline && <AmbientMotion className="cover-kicker">
+              <p className="cover-role"><IdleInk text={profile.headline} /></p>
+            </AmbientMotion>}
+            <h1 className="cover-name" id="hero-name">{profile.name}</h1>
             <p className="cover-summary">{copy.description}</p>
           </div>
           <div className="cover-actions">
@@ -43,13 +42,16 @@ export default function HeroSection({ profile, lang, t }) {
             </a>}
           </div>
           {roles.length > 0 && <CvLinks roles={roles} lang={lang} />}
+          <div className="cover-footer">
+            <div>
+              {profile.location && <span><FiMapPin aria-hidden="true" />{profile.location}</span>}
+              <a href="#connect">{t.contactMe}<FiArrowUpRight aria-hidden="true" /></a>
+            </div>
+            <ScrollDecoration kind="circuit" />
+          </div>
         </div>
         <div className="cover-studio">
           <PortraitGallery photo={profile.photo} name={profile.name} lang={lang} />
-        </div>
-        <div className="cover-footer">
-          {profile.location && <span><FiMapPin aria-hidden="true" />{profile.location}</span>}
-          <a href="#connect">{t.contactMe}<FiArrowUpRight aria-hidden="true" /></a>
         </div>
       </div>
     </section>

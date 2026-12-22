@@ -44,3 +44,7 @@ next-env.d.ts
 # Local debug captures
 /.local-debug/
 /debug.log
+/studio/checkpoints/
+/studio/renders/
+/studio/.local/
+/studio/*.blend[0-9]*

@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { FiMenu, FiMoon, FiSun, FiX } from "react-icons/fi";
+import { useSearchParams } from "next/navigation";
+import { projectFilterQuery } from "@/lib/projectModel.mjs";
+import { FiGlobe, FiMenu, FiMoon, FiSun, FiX } from "react-icons/fi";
 import { localizedPath } from "@/lib/portfolioRoutes.mjs";
 
 function themeSubscribe(callback) {
@@ -12,29 +14,32 @@ function themeSubscribe(callback) {
 const getTheme = () => document.documentElement.dataset.portfolioTheme !== "dark";
 const controls = "editorial-nav-control";
 
-export default function Navbar({ lang, name, path, t }) {
+export default function Navbar({ lang, name, path, t, hasExperience, hasSkills }) {
   const light = useSyncExternalStore(themeSubscribe, getTheme, () => false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const home = localizedPath("/", lang);
+  const filter = projectFilterQuery(useSearchParams().get("cat"));
+  const languagePath = localizedPath(path, lang === "en" ? "id" : "en");
   const links = [
-    ["portofolio", t.nav.portfolio], ["certifications", t.achievements.certTitle], ["about", t.nav.about],
-    ["experience", t.nav.experience], ["connect", t.nav.contact],
+    ["home", "Studio"], ["portofolio", t.nav.portfolio],
+    ...(hasSkills ? [["skills", lang === "en" ? "Skills" : "Keahlian"]] : []),
+    ["about", t.nav.about], ...(hasExperience ? [["experience", t.nav.experience]] : []),
+    ["certifications", t.achievements.certTitle], ["connect", t.nav.contact],
   ];
 
   useEffect(() => {
     if (path !== "/") return;
-    const sections = [...document.querySelectorAll("main section[id]")];
+    const sections = [...document.querySelectorAll(".studio-copy > section[id]")];
     let frame;
     function onScroll() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const marker = Math.min(180, window.innerHeight / 4);
+        const marker = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 80;
         const visible = sections.filter((section) => section.getBoundingClientRect().top <= marker).at(-1);
         const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
         const anchor = visible?.id || "home";
-        const section = ["project-index", "approach"].includes(anchor) ? "portofolio" : anchor === "skills" ? "about" : anchor;
-        setActive(bottom ? "connect" : section);
+        setActive(bottom ? "connect" : anchor);
       });
     }
     onScroll();
@@ -56,10 +61,11 @@ export default function Navbar({ lang, name, path, t }) {
     window.dispatchEvent(new Event("portfolio:theme"));
   }
 
+  const activeLink = ({ models:"portofolio", approach:"portofolio", achievements:"experience", cv:"certifications" })[active] || active;
   function renderLinks() {
     return links.map(([id, label]) => (
-      <Link key={id} href={path === "/" ? `#${id}` : `${home}#${id}`}
-        aria-current={path === "/" && active === id ? "location" : undefined}
+      <Link key={id} href={path === "/" ? `#${id}` : `${home}${filter}#${id}`}
+        aria-current={path === "/" && activeLink === id ? "location" : undefined}
         className="editorial-nav-link"
         onClick={() => setOpen(false)}>{label}</Link>
     ));
@@ -67,6 +73,9 @@ export default function Navbar({ lang, name, path, t }) {
 
   return (
     <header className="editorial-nav"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           setOpen(false);
@@ -78,16 +87,23 @@ export default function Navbar({ lang, name, path, t }) {
       </a>
       <nav aria-label={lang === "en" ? "Main navigation" : "Navigasi utama"}
         className="editorial-wrap editorial-nav-inner">
-        <Link href={home} className="editorial-wordmark">
-          <span aria-hidden="true">{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span>{name}
+        <Link href={path === "/" ? "#home" : home} className="editorial-wordmark" onClick={() => setOpen(false)}>
+          <svg width="34" height="36" viewBox="0 0 34 36" fill="currentColor" aria-hidden="true">
+            <path d="M1 10 8 6v18l8 4.5V36L1 27zM11 4l6-3.5L33 10l-6.5 3.8z"/>
+            <path d="m11 8 13 7.5V23l-6-3.5v6.8l-7-4zM27 17l6-3.6V27l-14 8v-6.9l8-4.6z"/>
+          </svg>{name}
         </Link>
         <div className="editorial-nav-links hidden lg:flex">{renderLinks()}</div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <a href={localizedPath(path, lang === "en" ? "id" : "en")}
+          <a href={languagePath + filter}
+            onClick={(event) => {
+              const anchor = path === "/" ? active : window.location.hash;
+              event.currentTarget.hash = anchor === "portofolio" && filter ? "project-index" : anchor;
+            }}
             hrefLang={lang === "en" ? "id" : "en"}
             aria-label={lang === "en" ? "ID · Beralih ke Bahasa Indonesia" : "EN · Switch to English"}
-            className={controls}>{lang === "en" ? "ID" : "EN"}</a>
-          <button type="button" onClick={toggleTheme} className={controls}
+            className={controls}><FiGlobe aria-hidden="true" />{lang === "en" ? "ID" : "EN"}</a>
+          <button type="button" data-theme-switch onClick={toggleTheme} className={controls}
             aria-label={light ? t.themeToggle.toDark : t.themeToggle.toLight}>
             {light ? <FiMoon aria-hidden="true" /> : <FiSun aria-hidden="true" />}
           </button>

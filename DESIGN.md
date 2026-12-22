@@ -1,13 +1,13 @@
-# Tampilan portofolio
+# Studio miniatur Imam Mahmuda
 
-Sampul menempatkan potret krem di atas warna kertas. Potret biru tetap bisa dipilih, dan foto kantor tampil di Tentang Saya. Hijau tua menjadi warna utama area visual, dengan tembaga pada nama, aksi, dan indikator aktif. Barlow Condensed dipakai untuk nama, Plus Jakarta Sans untuk judul, dan Inter untuk isi.
+Satu kamera ortografis bergerak di satu ruangan. Pembukaan memperlihatkan seluruh studio. Garis dari monitor menuju nama dan profesi Imam memberi contoh cara membaca keterangan. Laci jingga menjadi penanda utama proyek. Papan catatan dan koleksi buku memandu pandangan ke atas. Lampu meja mengubah suasana siang dan malam.
 
-Nama dikelompokkan per kata. Ukuran teks mengikuti ruang di kolom, termasuk ketika font web tidak tersedia. Motion menggerakkan kata-kata di sampul, judul studi kasus dan adegan proyek, serta perpindahan pratinjau yang dipicu penunjuk.
+## Warna dan huruf
 
-Proyek unggulan menampilkan tangkapan layar Ranah Insight dan alur pembelian kelas LMS. Indeks proyek menyediakan filter serta pratinjau. Di layar sempit, pemilih proyek, pratinjau, dan galeri sertifikat memakai satu kolom.
+Latar gading #f6f2eb, tinta #29261f, teks sekunder #615a50 dan aksen #a83811 mengikuti warna ruang. Malam memakai latar #1a2028 dengan teks #fff5e7. Judul memakai Plus Jakarta Sans, sedangkan navigasi dan teks dokumen memakai Inter. Gunakan satu garis per fokus dan pertahankan ruang baca yang tenang.
 
-Bagian Cara Saya Bekerja menggunakan laptop Three.js untuk memperlihatkan alur kerja lintas proyek, dari pemetaan kebutuhan hingga pengujian. Saat pengunjung menggulir di desktop, kamera berpindah mengikuti tahap. Tombol tahap juga bisa dipilih langsung. Dalam mode pengurangan gerak atau saat WebGL tidak tersedia, setiap tahap menampilkan gambar dari model yang sama.
+## Gerak dan interaksi
 
-Sampul juga menyediakan pilihan lanyard setelah potret. Model fisik dapat ditarik saat perangkat mendukung WebGL dan penunjuk presisi. Tampilan statis kartu memakai potret biru. Efek parallax menggerakkan foto dan tangkapan layar di dalam bingkainya ketika browser mendukung animasi scroll.
+Gulir atau usap untuk berpindah fokus. Klik langsung pada benda, titik, atau namanya di daftar untuk melompat ke tujuan. Kamera bergerak selama 850 ms secara bawaan dan menerima interupsi. Benda bergerak sesuai fungsinya. Laci bergeser, folder terangkat, dokumen keluar, dan lengan penguji turun. Garis tumbuh dari benda ke catatan. Pada layar tegak, teks mengikuti bagian bawah objek. Teks panjang dibuka dalam dokumen dengan tombol tutup.
 
-Studi kasus dimulai dengan ringkasan masalah, peran, dan hasil. Ranah Insight menampilkan tiga tangkapan layar aplikasi, sorotan bagian yang dibahas, dan ilustrasi isometrik alur data. Galeri sertifikat membuka lembar dari tumpukan ke pratinjau dengan tombol zoom, gestur dua jari, dan geser untuk membaca dokumen saat diperbesar.
+Gunakan preferensi pengurangan gerak untuk melompat langsung ke sudut yang dipilih. Suara dimulai dalam keadaan hening. Gambar Blender untuk setiap sudut tetap melayani tur ketika WebGL gagal. Instruksi rinci ada di `docs/INTERACTIONS.md`.

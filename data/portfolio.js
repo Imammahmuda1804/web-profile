@@ -9,16 +9,16 @@ export const profile = {
   email: "imammahmuda1812@gmail.com",
   location: "Padang, Sumatra Barat",
   location_en: "Padang, West Sumatra",
-  headline: "Web Developer & System Analyst",
-  headline_en: "Web Developer & System Analyst",
+  headline: "Lulusan Teknologi Rekayasa Perangkat Lunak",
+  headline_en: "Software Engineering Technology Graduate",
   valueProposition:
     "Saya merancang dan membangun aplikasi web, dari memetakan kebutuhan pengguna hingga menguji fitur sebelum dirilis.",
   valueProposition_en:
     "I design and build web applications, from mapping user requirements to testing features before release.",
   about:
-    "Saya lulusan D4 Teknologi Rekayasa Perangkat Lunak dari Politeknik Negeri Padang. Saya tertarik pada hubungan antara kebutuhan pengguna, desain basis data, dan cara sebuah fitur diuji.\n\nSaat magang di PT Inovindo Digital Media, saya memimpin tim tiga orang yang membangun platform kelas daring dengan pembayaran Midtrans. Untuk tugas akhir, saya membangun sistem analisis ulasan wisata yang menyajikan sentimen dan topik melalui web dan aplikasi mobile.",
+    "Saya lulusan D4 Teknologi Rekayasa Perangkat Lunak dari Politeknik Negeri Padang. Saat magang di PT Inovindo Digital Media, saya memimpin tim beranggotakan tiga orang untuk membangun platform kelas daring.\n\nSaya merancang basis data dan menguji alur pembelian kelas melalui Midtrans, mulai dari memilih kelas hingga membuka materi setelah pembayaran.",
   about_en:
-    "I studied Software Engineering Technology at Politeknik Negeri Padang. I’m interested in how user requirements connect to database design and the way a feature gets tested.\n\nDuring my internship at PT Inovindo Digital Media, I led a three-person team building an online learning platform with Midtrans payments. For my capstone, I built a tourism review analysis system that presents sentiment and topics on the web and in a mobile app.",
+    "I graduated from Politeknik Negeri Padang with a degree in Software Engineering Technology. During my internship at PT Inovindo Digital Media, I led a team of three building an online learning platform.\n\nI designed the database and tested the purchase flow, from choosing a course and paying through Midtrans to opening the course materials.",
   photo: defaultPortrait,
   photoEdition: portraitEdition,
   cvPath: "/cv/imam-mahmuda-programmer.pdf",
@@ -214,7 +214,9 @@ export const experiences = [
 
 export const skillCategories = [
   {
-    id: "analysis",
+    id: "analysis", color:"#cb5024", projectIds:[1],
+    description:"Analisis kebutuhan, diagram UML, model data, dan alur pengguna.",
+    description_en:"Requirements, UML diagrams, data models and user flows.",
     title: "Analisis & Desain Sistem",
     title_en: "System Analysis & Design",
     items: [
@@ -230,7 +232,9 @@ export const skillCategories = [
     ],
   },
   {
-    id: "database",
+    id: "database", color:"#8f6a39", projectIds:[3],
+    description:"Perancangan basis data relasional, MySQL, dan PostgreSQL.",
+    description_en:"Relational database design, MySQL and PostgreSQL.",
     title: "Basis Data & BI",
     title_en: "Database & BI",
     items: [
@@ -241,7 +245,9 @@ export const skillCategories = [
     ],
   },
   {
-    id: "development",
+    id: "development", color:"#39749c", projectIds:[3],
+    description:"Pengembangan web, aplikasi seluler, dan integrasi API.",
+    description_en:"Web development, mobile apps and API integration.",
     title: "Pengembangan Aplikasi",
     title_en: "Development",
     items: [
@@ -257,7 +263,14 @@ export const skillCategories = [
     ],
   },
   {
-    id: "testing",
+    id: "data-ai", title:"Data & AI", title_en:"Data & AI",
+    description:"Klasifikasi sentimen dan pengelompokan topik ulasan wisata.",
+    description_en:"Sentiment classification and topic modelling for tourism reviews.",
+    items:["Python","FastAPI","IndoBERTweet","BERTopic"].map(name=>({name})),
+    projectIds:[1],color:"#358878",
+  },
+  {
+    id: "testing", visible:false,
     title: "Pengujian & QA",
     title_en: "Testing & QA",
     items: [
@@ -333,9 +346,9 @@ export const projects = [
         "Proyek Tugas Akhir (Sidang 24 Agustus 2026) untuk mengolah dan memvisualisasikan ulasan destinasi wisata secara terstruktur bagi dua peran pengguna: traveler dan admin.",
       context_en:
         "Final Project (Defense 24 Aug 2026) designed to process and visualize tourism destination reviews in a structured Business Intelligence platform for two user roles: traveler and admin.",
-      role: "System Analyst & Full-Stack Developer — bertanggung jawab atas analisis kebutuhan, pemodelan sistem, pengembangan dashboard web, backend API, aplikasi mobile, dan pengujian.",
+      role: "Saya menganalisis kebutuhan dan memodelkan alur sistem. Saya kemudian membangun dan menguji dasbor web, API, serta aplikasi seluler.",
       role_en:
-        "System Analyst & Full-Stack Developer — responsible for requirements analysis, system modeling, web dashboard, backend API, mobile app development, and QA testing.",
+        "I analyzed the requirements and mapped the workflows. I then built and tested the web dashboard, API and mobile app.",
       process:
         "Mengikuti metodologi SDLC Waterfall: menyusun user stories, flowchart, use case diagram dan sequence diagram di Draw.io, class diagram, serta ERD. Pengujian dilakukan dengan 48 skenario black box testing (22 traveler web, 20 admin web, 6 mobile) dan regression testing.",
       process_en:
@@ -420,9 +433,9 @@ export const projects = [
         "Aplikasi web untuk mendigitalisasi proses pengajuan kredit pemilikan rumah (KPR), simulasi cicilan, dan verifikasi dokumen.",
       context_en:
         "Web application built to digitize housing mortgage (KPR) applications, installment simulations, and document verification.",
-      role: "Full-Stack Web Developer — membangun alur pengajuan, kalkulator simulasi, panel admin, dan integrasi payment gateway.",
+      role: "Saya membuat kalkulator angsuran, formulir pengajuan dan panel admin, lalu menghubungkan pembayaran ke Midtrans.",
       role_en:
-        "Full-Stack Web Developer — built the application workflow, simulation calculator, admin panel, and payment gateway integration.",
+        "I built the installment calculator, application form and admin panel, then connected the payment flow to Midtrans.",
       process:
         "Memodelkan alur pengajuan dan status persetujuan berkas, mengonfigurasi back-office Laravel Filament, serta menghubungkan callback Midtrans Webhook.",
       process_en:
@@ -612,8 +625,8 @@ export const projects = [
     slug: "book-cover-editorial-layout",
     summary: "Saya merancang sampul depan dan grid halaman buku, lalu mengatur hierarki judul serta teks agar edisi cetaknya mudah dibaca.",
     summary_en: "I designed the front cover and page grid, then set a type hierarchy for the printed book.",
-    category: "ui-ux",
-    categories: ["ui-ux"],
+    category: "graphic-design",
+    categories: ["graphic-design", "ui-ux"],
     title: "Desain Cover & Layout Editorial Buku",
     title_en: "Book Cover & Editorial Layout Design",
     description:

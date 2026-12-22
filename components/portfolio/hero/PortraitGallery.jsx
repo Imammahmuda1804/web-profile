@@ -14,7 +14,7 @@ const photoMotion = {
 };
 
 export default function PortraitGallery({ photo, name, lang }) {
-  const coverPortraits = portraits.filter(({ placement }) => placement !== "about");
+  const coverPortraits = portraits;
   const primary = coverPortraits.find(({ tone }) => tone === "paper");
   const gallery = photo && photo !== defaultPortrait && !coverPortraits.some(({ src }) => src === photo)
     ? [{ src: photo, id: "Foto profil", en: "Profile photo" }, ...coverPortraits]
@@ -32,24 +32,31 @@ export default function PortraitGallery({ photo, name, lang }) {
   function choose(index, event) {
     setAnimate(event.detail > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setSelection(index);
+    const ceiling = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    if (display.current && display.current.getBoundingClientRect().top < ceiling) {
+      display.current.scrollIntoView({ block: "start" });
+    }
   }
 
   return (
     <div className="portrait-gallery" data-ambient-paused={ambientPaused}>
-      <div ref={display} className="portrait-display" data-tone={selected?.tone} data-display={selected ? "photo" : "lanyard"}>
-        <AnimatePresence initial={false} custom={animate}>
-          <motion.div key={selected?.src || "lanyard"} className="portrait-layer"
-            variants={photoMotion} initial={animate ? "entering" : false} animate="visible" exit="leaving"
-            transition={{ duration: animate ? .22 : 0, ease: [.23, 1, .32, 1] }}>
-            {selected ? <Image src={selected.src} alt={name + " · " + selected[lang]}
-              sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1240px) 39vw, 450px"
-              fill preload={selection === 0 && !animate} className="portrait-image" data-parallax="portrait" />
-              : <LanyardCanvas name={name} lang={lang} />}
-          </motion.div>
-        </AnimatePresence>
-        {selected && <svg aria-hidden="true" className="portrait-ambient" data-playing={inView && !ambientPaused}>
-          <rect width="100%" height="100%" rx="9" pathLength="100" className="portrait-ambient-beam" />
-        </svg>}
+      <div className="portrait-depth" data-portrait-depth={selected ? "" : undefined}>
+        <div ref={display} className="portrait-display" data-tone={selected?.tone} data-display={selected ? "photo" : "lanyard"}>
+          <AnimatePresence initial={false} custom={animate}>
+            <motion.div key={selected?.src || "lanyard"} className="portrait-layer"
+              variants={photoMotion} initial={animate ? "entering" : false} animate="visible" exit="leaving"
+              transition={{ duration: animate ? .22 : 0, ease: [.23, 1, .32, 1] }}>
+              {selected ? <Image src={selected.src} alt={name + " · " + selected[lang]}
+                sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1240px) 39vw, 450px"
+                fill
+                className="portrait-image" data-parallax="portrait" />
+                : <LanyardCanvas name={name} lang={lang} />}
+            </motion.div>
+          </AnimatePresence>
+          {selected && <svg aria-hidden="true" className="portrait-ambient" data-playing={inView && !ambientPaused}>
+            <rect width="100%" height="100%" rx="9" pathLength="100" className="portrait-ambient-beam" />
+          </svg>}
+        </div>
       </div>
       <div role="group" aria-label={label} className="portrait-controls">
         {gallery.map((portrait, index) => (
@@ -60,11 +67,11 @@ export default function PortraitGallery({ photo, name, lang }) {
         ))}
         <button type="button" className="portrait-option portrait-lanyard-option" aria-pressed={!selected}
           onClick={(event) => choose(gallery.length, event)}><FiCreditCard aria-hidden="true" />Lanyard</button>
-        <button type="button" className="portrait-option portrait-ambient-toggle"
+        {selected && <button type="button" className="portrait-option portrait-ambient-toggle"
           aria-label={ambientPaused ? resumeLabel : pauseLabel} title={ambientPaused ? resumeLabel : pauseLabel}
           onClick={() => setAmbientPaused((value) => !value)}>
           {ambientPaused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
-        </button>
+        </button>}
       </div>
     </div>
   );

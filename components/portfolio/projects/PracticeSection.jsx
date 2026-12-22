@@ -24,20 +24,19 @@ const serverValue = () => false;
 const steps = [
   {
     chapter: "process",
-    id: ["Petakan kebutuhan", "Saya mulai dengan mencari tahu siapa penggunanya, apa yang ingin mereka selesaikan, dan di mana alurnya tersendat. Dari situ saya menentukan kebutuhan dan fitur yang perlu dikerjakan lebih dulu.", "Lihat pemetaan kebutuhan di Ranah Insight"],
-    en: ["Map requirements", "I start by identifying who will use the product, what they need to get done, and where they get stuck. That helps me define the requirements and choose which features to build first.", "See requirements mapping in Ranah Insight"],
+    id: ["Petakan kebutuhan", "Bagaimana wisatawan memilih di antara dua destinasi dengan ribuan ulasan? Di Ranah Insight, saya memetakan informasi yang perlu mereka lihat berdampingan.", "Lihat analisis Ranah Insight"],
+    en: ["Map requirements", "How do travelers choose between two destinations with thousands of reviews? For Ranah Insight, I mapped out what they needed to see side by side.", "Explore the Ranah Insight analysis"],
   },
   {
     project: "kpr-housing-platform",
     chapter: "solution",
-    id: ["Rancang dan bangun", "Saya memetakan alur dan data yang dibutuhkan dengan wireframe atau diagram sistem. Setelah itu, saya membangun fitur bertahap agar bagian yang sudah jadi bisa dicoba dan diperbaiki dari masukan.", "Lihat rancangan sistem pada proyek KPR"],
-    en: ["Design and build", "I map the workflow and data with wireframes or system diagrams. Then I build features in stages so completed parts can be tried out and improved with feedback.", "See the system design in the mortgage project"],
+    id: ["Rancang dan bangun", "Di aplikasi KPR, saya menghubungkan simulasi angsuran dengan formulir pengajuan. Admin bisa memeriksa dokumen sebelum pemohon membayar lewat Midtrans.", "Lihat alur pengajuan KPR"],
+    en: ["Design and build", "I connected the mortgage calculator to the application form. Administrators can review documents before the applicant pays through Midtrans.", "Explore the mortgage application flow"],
   },
   {
-    project: "lms-pt-inovindo",
     chapter: "result",
-    id: ["Uji dan perbaiki", "Saya menguji alur utama dan skenario ketika sesuatu gagal, lalu mencatat masalah yang ditemukan. Setelah memperbaikinya, saya menguji ulang bagian yang terdampak sebelum rilis.", "Lihat pengujian pada proyek LMS"],
-    en: ["Test and improve", "I test the main workflows and failure scenarios, then document the issues I find. After fixing them, I retest the affected flows before release.", "See how I tested the LMS"],
+    id: ["Uji dan perbaiki", "Saya menyusun 22 skenario uji untuk situs wisatawan, 20 untuk panel admin, dan 6 untuk aplikasi seluler Ranah Insight. Setelah ada perubahan, saya menguji ulang alur yang terdampak.", "Lihat hasil pengujian"],
+    en: ["Test and improve", "I wrote 22 test scenarios for the traveler website, 20 for the admin panel and 6 for the Ranah Insight mobile app. After changes, I retested the affected flows.", "Review the test results"],
   },
 ];
 
@@ -58,7 +57,7 @@ export default function PracticeSection({ lang, projectSlugs, ranahSlug, figure 
   const scrollAllowed = useSyncExternalStore(subscribe, getScroll, serverValue);
   const seek = useMotionValue(0);
   const previousProgress = useRef(0);
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start 20%", "end 88%"] });
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start 28%", "end 72%"] });
   const [phase, setPhase] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
@@ -118,9 +117,6 @@ export default function PracticeSection({ lang, projectSlugs, ranahSlug, figure 
         <div className="workbench-header">
           <div className="workbench-intro">
             <SectionTitle id="practice-title" reveal>{en ? "How I work" : "Cara saya bekerja"}</SectionTitle>
-            <p className="editorial-lede">{en
-              ? "I take projects from understanding what users need to building a solution and checking how it works before release."
-              : "Saya mengerjakan proyek dari memahami kebutuhan pengguna, merancang dan membangun solusi, hingga memastikan alur utamanya berfungsi sebelum rilis."}</p>
           </div>
           {figure}
         </div>
@@ -129,8 +125,8 @@ export default function PracticeSection({ lang, projectSlugs, ranahSlug, figure 
             {steps.map((step, index) => (
               <article className="practice-step" data-active={phase === index} id={"work-stage-" + (index + 1)} key={step.chapter}>
                 <p className="practice-number">0{index + 1} / 03</p>
-                <h3>{step[lang][0]}</h3>
-                <p className="practice-description">{step[lang][1]}</p>
+                <h3 data-copy-motion="title">{step[lang][0]}</h3>
+                <p className="practice-description" data-copy-motion="body">{step[lang][1]}</p>
                 {projectSlugs.includes(step.project || ranahSlug) && <a className="editorial-arrow-link" href={localizedPath("/projects/" + (step.project || ranahSlug), lang) + "#case-" + step.chapter}>
                   {step[lang][2]}<FiArrowUpRight aria-hidden="true" />
                 </a>}

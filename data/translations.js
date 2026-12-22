@@ -56,6 +56,7 @@ export const translations = {
       visitWeb: "Kunjungi Web",
       viewFigma: "Lihat di Figma",
       viewGithub: "GitHub",
+      brief: { label: "Pratinjau proyek", overview: "Ringkasan", role: "Peran", result: "Hasil" },
       caseStudyLabels: {
         context: "Konteks",
         role: "Peran Saya",
@@ -148,6 +149,7 @@ export const translations = {
       visitWeb: "Visit Website",
       viewFigma: "View in Figma",
       viewGithub: "GitHub",
+      brief: { label: "Project preview", overview: "Overview", role: "Role", result: "Outcome" },
       caseStudyLabels: {
         context: "Context",
         role: "My Role",
@@ -204,6 +206,7 @@ export function getLocalizedData(data, lang) {
       ...data.profile,
       location: pick(data.profile, "location"),
       headline: pick(data.profile, "headline"),
+      introLine: pick(data.profile, "introLine"),
       valueProposition: pick(data.profile, "valueProposition"),
       about: pick(data.profile, "about"),
       proofChips: pick(data.profile, "proofChips"),
@@ -211,6 +214,8 @@ export function getLocalizedData(data, lang) {
       cvRoles: (data.profile?.cvRoles || []).map((r) => ({
         ...r,
         label: pick(r, "label"),
+        screen: pick(r, "screen"),
+        summary: isEn ? (r.summary_en ?? r.summary) : r.summary,
       })),
     },
     education: (data.education || []).map((edu) => ({
@@ -244,6 +249,7 @@ export function getLocalizedData(data, lang) {
     skillCategories: (data.skillCategories || []).map((cat) => ({
       ...cat,
       title: pick(cat, "title"),
+      description: pick(cat, "description"), application: pick(cat, "application"),
       items: (cat.items || []).map((item) => ({
         ...item,
         note: pick(item, "note"),
@@ -261,6 +267,8 @@ export function getLocalizedData(data, lang) {
             role: pick(p.caseStudy, "role"),
             process: pick(p.caseStudy, "process"),
             solution: pick(p.caseStudy, "solution"),
+            testing: pick(p.caseStudy, "testing"),
+            lessons: pick(p.caseStudy, "lessons"),
             result: pick(p.caseStudy, "result"),
             diagrams: (p.caseStudy.diagrams || []).map((d) => ({
               ...d,

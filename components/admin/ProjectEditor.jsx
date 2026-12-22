@@ -2,28 +2,29 @@
 
 import { useId, useRef, useState } from "react";
 import { FiChevronDown, FiExternalLink, FiPlus, FiSearch, FiStar, FiTrash2 } from "react-icons/fi";
+import { missingFields } from "@/lib/publication.mjs";
+import ProjectAttachments from "./ProjectAttachments";
 import ImageUpload from "./ImageUpload";
+import ProjectMediaFields from "./ProjectMediaFields";
 import { Field, RecordFields } from "./EditorFields";
+import { projectCategories, projectStatuses } from "@/lib/projectModel.mjs";
 
-const categories = [["system-analysis", "Analisis sistem"], ["web-development", "Pengembangan web"], ["ui-ux", "UI/UX"]];
 const Indonesian = [
   { name: "title", label: "Judul proyek" },
-  { name: "featuredTitle", label: "Judul di Proyek Pilihan", hint: "Kosongkan untuk memakai judul proyek." },
   { name: "summary", label: "Ringkasan", multiline: true },
   { name: "description", label: "Deskripsi", multiline: true },
 ];
 const English = [
   { name: "title_en", label: "Judul proyek (English)" },
-  { name: "featuredTitle_en", label: "Judul di Proyek Pilihan (English)" },
   { name: "summary_en", label: "Ringkasan (English)", multiline: true },
   { name: "description_en", label: "Deskripsi (English)", multiline: true },
 ];
 const links = [
-  { name: "websiteUrl", label: "URL website", type: "url" },
-  { name: "githubUrl", label: "URL GitHub", type: "url" },
-  { name: "figmaUrl", label: "URL Figma", type: "url" },
+  { name: "demo", label: "URL website", type: "url" },
+  { name: "repo", label: "URL GitHub", type: "url" },
+  { name: "figma", label: "URL Figma", type: "url" },
 ];
-const caseFields = [["context", "Masalah"], ["role", "Peran"], ["process", "Proses"], ["solution", "Solusi"], ["result", "Hasil"]];
+const caseFields = [["context", "Masalah"], ["role", "Peran"], ["process", "Proses"], ["solution", "Solusi"], ["testing", "Pengujian"], ["result", "Hasil"], ["lessons", "Tantangan dan pembelajaran"]];
 const projectTitle = (project) => project.title?.trim() || "Proyek tanpa judul";
 
 function ProjectGroup({ title, children }) {
@@ -37,6 +38,7 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
   const images = project.images || [];
   const selected = project.categories?.length ? project.categories : [project.category].filter(Boolean);
   const study = project.caseStudy || {};
+  const missing=missingFields(project);
   return <article className="cms-project-fields" aria-labelledby="cms-edit-project-title">
     <div className="cms-project-fields-head">
       <h2 tabIndex={-1} ref={headingRef} id="cms-edit-project-title">{projectTitle(project)}</h2>
@@ -46,6 +48,11 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
         <FiStar aria-hidden="true" />{featured ? "Proyek pilihan" : "Jadikan pilihan"}
       </button>
     </div>
+    <div className="cms-readiness">
+      <label><input type="checkbox" checked={!!project.draft} onChange={e=>update({...project,draft:e.target.checked})}/> Simpan sebagai draf</label>
+      {project.draft && <p>Setelah publikasi, proyek ini hanya ada di CMS. Hapus centang dan publikasikan untuk menampilkannya.</p>}
+      <p>{missing.length?"Lengkapi "+missing.join(", ")+".":"Ringkasan, bukti, dan terjemahan tersedia."}</p>
+    </div>
     <div className="cms-project-form-grid"><RecordFields record={project} fields={Indonesian} onChange={update} /></div>
     <ProjectGroup title="Terjemahan bahasa Inggris">
       <div className="cms-project-form-grid"><RecordFields record={project} fields={English} onChange={update} /></div>
@@ -53,17 +60,42 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
     <ProjectGroup title="Kategori, teknologi, dan tautan">
       <fieldset className="cms-project-categories">
         <legend>Kategori</legend>
-        {categories.map(([key, label]) => <label key={key}>
+        {Object.entries(projectCategories).map(([key, label]) => <label key={key}>
           <input type="checkbox" checked={selected.includes(key)} onChange={(event) => {
             const next = event.target.checked ? [...selected, key] : selected.filter((category) => category !== key);
-            update({ ...project, categories: next, category: next[0] || "" });
-          }} />{label}
+            update({ ...project, categories: next, category: next.includes(project.category) ? project.category : next[0] || "" });
+          }} />{label.id}
         </label>)}
       </fieldset>
+      {selected.length > 1 && <label className="block space-y-1.5">Kategori utama untuk tampilan kartu
+        <select className="admin-input w-full rounded-lg border border-border p-2" value={project.category || selected[0]} onChange={(event) => update({ ...project, category: event.target.value })}>
+          {selected.map((key) => <option value={key} key={key}>{projectCategories[key]?.id || key}</option>)}
+        </select>
+      </label>}
+      <div className="cms-project-form-grid">
+        <RecordFields record={project} onChange={update} fields={[
+          { name: "year", label: "Tahun", hint: "Empat digit, opsional." },
+          { name: "duration", label: "Durasi" }, { name: "duration_en", label: "Durasi (English)" },
+        ]} />
+        <label className="block space-y-1.5">Status publik
+          <select className="admin-input w-full rounded-lg border border-border p-2" value={project.status || ""} onChange={(event) => update({ ...project, status: event.target.value })}>
+            <option value="">Belum diisi</option>
+            {Object.entries(projectStatuses).map(([key, label]) => <option value={key} key={key}>{label.id}</option>)}
+          </select>
+        </label>
+        <Field label="URL embed Figma" hint="Pakai alamat iframe embed.figma.com." value={project.links?.figmaEmbed}
+          onChange={(figmaEmbed) => update({ ...project, links: { ...project.links, figmaEmbed } })} />
+      </div>
       <Field label="Teknologi, satu per baris" multiline
-        value={(project.techBadges || project.techIcons || []).join("\n")}
-        onChange={(value) => update({ ...project, techBadges: value.split("\n") })} />
-      <div className="cms-project-form-grid"><RecordFields record={project} fields={links} onChange={update} /></div>
+        value={(project.tags || project.techBadges || project.techIcons || []).join("\n")}
+        onChange={(value) => update({ ...project, tags: value.split("\n") })} />
+      <div className="cms-project-form-grid"><RecordFields
+        record={{ demo: project.websiteUrl, repo: project.githubUrl, figma: project.figmaUrl, ...project.links }} fields={links}
+        onChange={(next) => update({ ...project, links: next })} /></div>
+    </ProjectGroup>
+    <ProjectMediaFields project={project} update={update} onBusy={onBusy} />
+    <ProjectGroup title={"Lampiran proyek ("+(project.attachments?.length || 0)+")"}>
+      <ProjectAttachments items={project.attachments} onBusy={onBusy} onChange={attachments=>update({...project,attachments})}/>
     </ProjectGroup>
     <ProjectGroup title="Studi kasus">
       <div className="cms-project-form-grid">
@@ -73,31 +105,34 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
         ])}
       </div>
     </ProjectGroup>
-    <ProjectGroup title={images.some(Boolean) ? `Gambar proyek (${images.filter(Boolean).length})` : "Gambar proyek"}>
+    <ProjectGroup title="Linimasa proses">
+      <RecordFields record={project} onChange={update} fields={[
+        { name: "processSteps", label: "Tahapan proses", hint: "Satu tahap per baris, sesuai urutan.", multiline: true },
+        { name: "processSteps_en", label: "Tahapan proses (English)", multiline: true },
+      ]} />
+    </ProjectGroup>
+    {images.length > 0 && <ProjectGroup title={`Galeri lama (${images.filter(Boolean).length})`}>
       {images.map((image, index) => <ImageUpload key={index} label={`Gambar proyek ${index + 1}`} value={image} onBusy={onBusy}
         onChange={(value) => update({ ...project, images: images.map((src, position) => position === index ? value : src) })}
         onRemove={() => update({ ...project, images: images.filter((_, position) => position !== index) })} />)}
-      <button type="button" className="admin-button" onClick={() => update({ ...project, images: [...images, ""] })}>
-        <FiPlus aria-hidden="true" />Tambah gambar
-      </button>
-    </ProjectGroup>
+    </ProjectGroup>}
     <button type="button" className="admin-button cms-danger" aria-label={`Hapus ${projectTitle(project)} dari draf`} onClick={remove}>
       <FiTrash2 aria-hidden="true" />Hapus dari draf
     </button>
   </article>;
 }
 
-export default function ProjectEditor({ projects, featuredSlugs, publishedProjects, initialProject, onChange, onToggleFeatured, onBusy }) {
+export default function ProjectEditor({ projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
   const searchId = useId();
   const heading = useRef(null);
   const searchInput = useRef(null);
   const [search, setSearch] = useState("");
   const [featuredOnly, setFeaturedOnly] = useState(false);
-  const [active, setActive] = useState(initialProject || null);
+  const [active, setActive] = useState(null);
   const chosen = new Set(featuredSlugs);
   const query = search.trim().toLocaleLowerCase("id");
-  const visible = projects.filter((project) => (!featuredOnly || chosen.has(project.slug))
-    && [project.title, project.title_en, project.featuredTitle, project.featuredTitle_en].some((title) => title?.toLocaleLowerCase("id").includes(query)));
+  const directory = featuredOnly ? featuredSlugs.map(slug => projects.find(p => p.slug === slug)).filter(Boolean) : projects;
+  const visible = directory.filter((project) => [project.title, project.title_en].some((title) => title?.toLocaleLowerCase("id").includes(query)));
   const selected = visible.find(({ slug }) => slug === active) || visible[0];
 
   function select(slug) {
@@ -105,16 +140,31 @@ export default function ProjectEditor({ projects, featuredSlugs, publishedProjec
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  function create() {
+  function create(copy) {
     const id = crypto.randomUUID();
     const slug = `project-${id}`;
-    const project = { id, slug, title: "", description: "", images: [], categories: [], techBadges: [] };
-    onChange([project, ...projects]);
+    const project = copy?.slug ? {...structuredClone(copy),id,slug,title:copy.title+" (salinan)",title_en:copy.title_en?copy.title_en+" (copy)":""} : { id, slug, title: "", description: "", images: [], categories: [], techBadges: [] };
+    onChange([{...project,draft:true}, ...projects]);
     setSearch("");
     setFeaturedOnly(false);
     select(slug);
   }
 
+  function reorder(from,to){
+    if (featuredOnly) {
+      const start = featuredSlugs.indexOf(from), end = featuredSlugs.indexOf(to);
+      if (start < 0 || end < 0 || start === end) return;
+      const next = [...featuredSlugs];
+      next.splice(end, 0, ...next.splice(start, 1));
+      onOrderFeatured(next);
+      return;
+    }
+    const start=projects.findIndex(p=>p.slug===from),end=projects.findIndex(p=>p.slug===to);
+    if(start<0 || end<0 || start===end)return;
+    const list=projects.slice();
+    list.splice(end,0,...list.splice(start,1));
+    onChange(list);
+  }
   function update(next) { onChange(projects.map((project) => project.slug === next.slug ? next : project)); }
 
   function remove() {
@@ -136,16 +186,25 @@ export default function ProjectEditor({ projects, featuredSlugs, publishedProjec
         <button type="button" aria-pressed={!featuredOnly} onClick={() => setFeaturedOnly(false)}>Semua <span>{projects.length}</span></button>
         <button type="button" aria-pressed={featuredOnly} onClick={() => setFeaturedOnly(true)}>Pilihan <span>{featuredSlugs.length}</span></button>
       </div>
+      {featuredOnly && <p className="text-sm text-muted">Proyek pilihan tampil lebih dulu di laci dan proyektor. Geser untuk mengatur urutannya.</p>}
       {visible.length ? <ul className="cms-directory-list">
-        {visible.map((project) => <li key={project.slug}>
+        {visible.map((project) => <li key={project.slug} draggable onDragStart={e=>e.dataTransfer.setData("text/plain",project.slug)}
+          onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();reorder(e.dataTransfer.getData("text/plain"),project.slug);}}>
           <button type="button" aria-pressed={project.slug === selected?.slug} onClick={() => select(project.slug)}>
-            <span>{projectTitle(project)}</span>{chosen.has(project.slug) && <FiStar role="img" aria-label="Proyek pilihan" />}
+            <span>{projectTitle(project)}{project.draft && <small> · Draf</small>}</span>{chosen.has(project.slug) && <FiStar role="img" aria-label="Proyek pilihan" />}
           </button>
         </li>)}
       </ul> : <p className="cms-empty">{projects.length ? "Tidak ada proyek yang cocok dengan filter." : "Belum ada proyek. Tambahkan proyek pertama."}</p>}
+      {selected && <div className="flex flex-wrap gap-2">
+        <button type="button" className="admin-button" onClick={()=>create(selected)}>Duplikat</button>
+        {[-1,1].map(step=><button key={step} className="admin-button" type="button" disabled={!visible[visible.indexOf(selected)+step]}
+          onClick={()=>reorder(selected.slug,visible[visible.indexOf(selected)+step].slug)}>{step<0?"Naik":"Turun"}</button>)}
+      </div>}
+      {selected && !(selected.summary || selected.description) && <p>Tambahkan ringkasan agar isi kartu proyek lebih jelas.</p>}
+      {selected && !selected.images?.length && !selected.media?.some(m=>m.type==="image" || m.poster) && <p>Tanpa gambar, proyektor menampilkan judul proyek.</p>}
     </section>
     {selected && <ProjectFields key={selected.slug} project={selected} featured={chosen.has(selected.slug)} onBusy={onBusy}
-      published={publishedProjects.some(({ slug }) => slug === selected.slug)}
+      published={publishedProjects.some(({ slug,draft }) => !draft && slug === selected.slug)}
       headingRef={heading} update={update} remove={remove} toggle={() => {
         onToggleFeatured(selected.slug);
         if (featuredOnly && chosen.has(selected.slug)) requestAnimationFrame(() => searchInput.current?.focus());

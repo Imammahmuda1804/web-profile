@@ -65,7 +65,6 @@ export default function Lanyard({
             <Band onReady={onReady} />
           </Physics>
         </Suspense>
-        {/* Pure Lightformer environment — zero external HDRI CDN requests */}
         <Environment resolution={128} frames={1}>
           <Lightformer intensity={2} color="white" position={[0, -1, 5]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
           <Lightformer intensity={3} color="white" position={[-1, -1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
@@ -151,14 +150,15 @@ function Band({ maxSpeed = 50, minSpeed = 0, onReady }) {
     <>
       <group position={[0, 4, 0]}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
+        {/* Keep the link masses close to the badge mass so the rope constraints hold. */}
         <RigidBody position={[0, -.98, 0]} ref={j1} {...segmentProps}>
-          <BallCollider args={[0.1]} />
+          <BallCollider args={[0.1]} mass={0.03} />
         </RigidBody>
         <RigidBody position={[0, -1.96, 0]} ref={j2} {...segmentProps}>
-          <BallCollider args={[0.1]} />
+          <BallCollider args={[0.1]} mass={0.03} />
         </RigidBody>
         <RigidBody position={[0, -2.94, 0]} ref={j3} {...segmentProps}>
-          <BallCollider args={[0.1]} />
+          <BallCollider args={[0.1]} mass={0.03} />
         </RigidBody>
         <RigidBody position={[0, -4.44, 0]} ref={card} {...segmentProps} type={dragged ? "kinematicPosition" : "dynamic"}>
           <CuboidCollider args={[0.8, 1.125, 0.01]} />

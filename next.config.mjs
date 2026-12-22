@@ -5,6 +5,7 @@ const imageHost = origin ? new URL(origin) : null;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: imageHost?.protocol === "https:"

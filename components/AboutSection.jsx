@@ -1,27 +1,23 @@
 ﻿import { FiArrowUpRight } from "react-icons/fi";
 
-import Image from "next/image";
-import { portraits } from "@/lib/portfolioPortraits.mjs";
+import PortraitGallery from "@/components/portfolio/hero/PortraitGallery";
 import SectionTitle from "@/components/portfolio/SectionTitle";
+import ReadingPreview from "@/components/portfolio/ReadingPreview";
 
 export default function AboutSection({ portfolioData, t, lang }) {
   const { profile, education } = portfolioData;
   const primary = education[0];
-  const officePortrait = portraits.find((portrait) => portrait.placement === "about");
   return (
     <section id="about" className="editorial-section editorial-about" aria-labelledby="about-heading">
       <div className="editorial-wrap editorial-split">
         <div>
           <SectionTitle id="about-heading" reveal>{t.about.title}</SectionTitle>
-          {officePortrait && <div className="about-portrait">
-            <Image src={officePortrait.src} alt={`${profile.name} · ${officePortrait[lang]}`} fill
-              sizes="(max-width: 420px) calc(100vw - 36px), 368px" data-parallax="office" />
-          </div>}
+          <div className="cover-studio">
+            <PortraitGallery photo={profile.photo} name={profile.name} lang={lang} />
+          </div>
         </div>
         <div className="editorial-about-content">
-          <div className="about-prose">
-            {profile.about?.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index} data-copy-motion="body">{paragraph}</p>)}
-          </div>
+          <ReadingPreview text={profile.about} lang={lang} limit={300} />
           <dl className="editorial-about-facts">
             {primary && <div>
               <dt>{t.about.educationLabel}</dt>
@@ -34,9 +30,9 @@ export default function AboutSection({ portfolioData, t, lang }) {
               {profile.focusAreas.map((item) => <dd key={item}>{item}</dd>)}
             </div>}
           </dl>
-          <a href="#skills" className="editorial-arrow-link">
+          {portfolioData.skillCategories?.length > 0 && <a href="#skills" className="editorial-arrow-link">
             {lang === "en" ? "Explore my skills" : "Lihat keahlian"} <FiArrowUpRight aria-hidden="true" />
-          </a>
+          </a>}
         </div>
       </div>
     </section>

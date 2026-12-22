@@ -24,14 +24,22 @@ export async function POST(request) {
 
   const bytes = Buffer.from(await file.arrayBuffer());
   const metadata = await sharp(bytes, { limitInputPixels: 24_000_000 }).metadata().catch(() => null);
-  const extension = extensions[metadata?.format];
+  let extension = extensions[metadata?.format];
   if (!extension || metadata.width * metadata.height > 24_000_000 || metadata.format === "heif" && metadata.compression !== "av1") {
     return json({ error: "Gunakan gambar JPG, PNG, WebP, GIF, atau AVIF berukuran maksimal 24 megapiksel." }, 415);
   }
 
+  let output=bytes;
+  if((metadata.pages || 1)===1){
+    const webp=await sharp(bytes,{limitInputPixels:24_000_000}).rotate()
+      .resize({width:2400,height:2400,fit:"inside",withoutEnlargement:true})
+      .webp({quality:88,smartSubsample:true}).toBuffer().catch(()=>null);
+    if(!webp)return json({error:"Gambar tidak bisa dibaca. Ekspor ulang berkasnya."},415);
+    if(webp.length<bytes.length){output=webp;extension="webp";}
+  }
   const path = `uploads/${crypto.randomUUID()}.${extension}`;
   const bucket = client.storage.from(PORTFOLIO_BUCKET);
-  const { error } = await bucket.upload(path, bytes, { contentType: mediaTypes[extension], cacheControl: "31536000" });
+  const { error } = await bucket.upload(path, output, { contentType: mediaTypes[extension], cacheControl: "31536000" });
   if (error) {
     console.error("Admin image upload", error);
     return json({ error: "Gambar gagal diunggah. Coba lagi." }, 503);

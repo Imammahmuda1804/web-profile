@@ -223,7 +223,7 @@ export default function CertificateSection({ certificates, lang }) {
       <div className="editorial-wrap">
         <div className="editorial-section-header">
           <SectionTitle id="certificates-heading">{labels.title}</SectionTitle>
-          {fields.length > 0 && <div role="group" aria-label={labels.filter} className="editorial-filters">
+          {fields.length > 1 && <div role="group" aria-label={labels.filter} className="editorial-filters">
             <button type="button" aria-pressed={filter === null} className="editorial-filter" onClick={() => setFilter(null)}>
               {labels.all}
             </button>

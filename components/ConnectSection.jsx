@@ -7,6 +7,7 @@ const icons = { github: FiGithub, linkedin: FiLinkedin };
 
 export default function ConnectSection({ portfolioData, t, lang }) {
   const { profile, socialLinks = [] } = portfolioData;
+  const domainStart = profile.email.lastIndexOf("@");
 
   return (
     <section id="connect" className="editorial-section editorial-connect" aria-labelledby="connect-heading">
@@ -16,7 +17,9 @@ export default function ConnectSection({ portfolioData, t, lang }) {
           <p className="editorial-lede">{t.connect.subtitle}</p>
         </div>
         <div className="editorial-contact-actions">
-          <a className="contact-address" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a className="contact-address" href={`mailto:${profile.email}`}>
+            {profile.email.slice(0, domainStart)}<wbr />{profile.email.slice(domainStart)}
+          </a>
           <a href={`mailto:${profile.email}`} className="portfolio-button portfolio-primary">
             {lang === "en" ? "Email me" : "Kirim email"}<FiArrowUpRight aria-hidden="true" />
           </a>

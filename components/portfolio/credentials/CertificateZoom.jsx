@@ -57,13 +57,14 @@ export default function CertificateZoom({ children, labels }) {
     <div className="certificate-zoom-controls" role="group" aria-label={labels.zoom}>
       <button type="button" className="certificate-icon-button" aria-label={labels.zoomOut} disabled={zoom === 1}
         onClick={() => resize(zoom - .5)}><FiMinus aria-hidden="true" /></button>
-      <button type="button" className="certificate-zoom-reset" aria-label={labels.zoomReset} onClick={() => resize(1)}>
+      <button type="button" className="certificate-zoom-reset" aria-label={Math.round(zoom * 100)+"% · "+labels.zoomReset} onClick={() => resize(1)}>
         {Math.round(zoom * 100)}%
       </button>
       <button type="button" className="certificate-icon-button" aria-label={labels.zoomIn} disabled={zoom === maxZoom}
         onClick={() => resize(zoom + .5)}><FiPlus aria-hidden="true" /></button>
     </div>
     <div className="certificate-zoom-viewport" ref={viewport} data-zoomed={zoom > 1}
+      role="region" aria-label={labels.zoom+" "+Math.round(zoom*100)+"%"} tabIndex={zoom>1?0:undefined}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
       <div className="certificate-zoom-sheet">{children}</div>
     </div>

@@ -4,8 +4,8 @@ import AmbientMotion from "@/components/portfolio/art/AmbientMotion";
 import IdleInk from "@/components/portfolio/art/IdleInk";
 
 const resultLabels = {
-  id: ["Ulasan Google Maps", "Akurasi sentimen", "Skenario black-box"],
-  en: ["Google Maps reviews", "Sentiment accuracy", "Black-box scenarios"],
+  id: ["Ulasan Google Maps", "Akurasi sentimen pada data uji", "Skenario uji black box"],
+  en: ["Google Maps reviews", "Sentiment accuracy on test data", "Black-box tests"],
 };
 
 const resultPatterns = {
@@ -42,13 +42,19 @@ export default function ProjectEvidence({ slug, lang, result, isRanah = false, d
   if (isRanah) {
     const values = getResultValues(result, lang);
     if (!values) return null;
+    const labels=[...resultLabels[lang]];
+    const topics=result.match(/(\d+)\s+(?:valid )?(?:topik|topics)\b/i);
+    if(topics){
+      labels.push(en?"Review topics":"Topik ulasan");
+      values.push(topics[1]);
+    }
     return (
       <div className="project-evidence">
         <p className="evidence-label">{en ? "Final project results" : "Hasil tugas akhir"}</p>
-        <MetricList labels={resultLabels[lang]} values={values} className="evidence-metrics" />
-        {detailed && <p className="evidence-result">{en
-          ? "Accuracy was measured on unseen sentiment test data. The 48 scenarios cover traveler web (22), admin web (20), and mobile (6)."
-          : "Akurasi diukur pada data uji sentimen yang terpisah. Sebanyak 48 skenario mencakup web traveler (22), web admin (20), dan mobile (6)."}</p>}
+        <MetricList labels={labels} values={values} className="evidence-metrics" />
+        {detailed && values[2] === "48" && <p className="evidence-result">{en
+          ? "I tested 22 scenarios on the traveler website, 20 in the admin panel and 6 in the mobile app."
+          : "Saya menguji 22 skenario di situs wisatawan, 20 di panel admin, dan 6 di aplikasi seluler."}</p>}
       </div>
     );
   }

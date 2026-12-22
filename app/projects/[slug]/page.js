@@ -4,6 +4,6 @@ export const dynamic = "force-dynamic";
 
 export const generateMetadata = ({ params }) => projectMetadata(params, "id");
 
-export default function Page({ params }) {
-  return <ProjectPage params={params} lang="id" />;
+export default function Page({ params, searchParams }) {
+  return <ProjectPage params={params} searchParams={searchParams} lang="id" />;
 }

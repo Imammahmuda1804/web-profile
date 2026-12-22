@@ -1,11 +1,12 @@
 .workbench-header, .skills-heading-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0,1fr) min(30%, 260px);
   align-items: center;
-  gap: clamp(16px, 3.6vw, 52px);
+  gap: 12px;
 }
 
 .technical-figure {
+  position: relative;
   --figure-metal-top: #e8eef7;
   --figure-metal-light: #b3c1d7;
   --figure-metal-mid: #879ab8;
@@ -19,9 +20,6 @@
   --figure-signal: #74b9ff;
   --figure-shadow: #243e6325;
   --figure-board: #b5c9e7;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 16px;
   min-width: 0;
   isolation: isolate;
   overflow: clip;
@@ -45,6 +43,32 @@
 }
 
 .technical-figure-svg { width: 100%; height: auto; display: block; }
+.rack-scroll, .rack-renderer { position: absolute; inset: 0; pointer-events: none; }
+.rack-renderer { opacity: 0; }
+.rack-renderer[data-rack-ready="true"] { opacity: 1; }
+.technical-figure:has(.rack-renderer[data-rack-ready="true"]) .technical-figure-svg { opacity: 0; }
+
+.scroll-decoration {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  aspect-ratio: 1.95;
+  pointer-events: none;
+}
+.scroll-decoration-still { object-fit: contain; }
+.scroll-decoration-canvas { position: absolute; inset: 0; opacity: 0; }
+.scroll-decoration-canvas[data-decoration-ready="true"] { opacity: 1; }
+.scroll-decoration:has([data-decoration-ready="true"]) .scroll-decoration-still { opacity: 0; }
+.editorial-contact-grid [data-decoration="switches"] {
+  width: min(100%, 304px);
+  margin-top: 9px;
+}
+
+@media (max-width: 720px) {
+  .editorial-contact-grid [data-decoration="switches"] { width: min(75%, 240px); }
+}
 .technical-figure .figure-shadow { fill: var(--figure-shadow); }
 .technical-figure .figure-dark {
   --figure-metal-top: #4d6587;
@@ -83,11 +107,14 @@
 .idle-ink-layer { display: none; }
 
 @media (max-width: 640px) {
-  .workbench-header, .skills-heading-row { grid-template-columns: minmax(0, 1fr); }
-  .technical-figure { justify-self: start; width: min(100%, 340px); }
+  .workbench-header, .skills-heading-row { grid-template-columns: minmax(0,1fr) min(26%, 140px); }
+  html:has(.editorial-nav) h2 { font-size: clamp(26px, 7.6vw, 36px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .technical-figure-svg, .rack-renderer, .scroll-decoration-still, .scroll-decoration-canvas {
+    transition: opacity 230ms var(--ease-out);
+  }
   .cover-kicker { position: relative; animation: cover-detail-in 640ms var(--ease-out) both; }
   .cover-name { animation: cover-copy-in 800ms 80ms var(--ease-out) both; }
   .cover-summary { animation: cover-detail-in 820ms 165ms var(--ease-out) both; }
@@ -162,6 +189,40 @@
   }
 
   @supports (animation-timeline: view()) {
+    [data-portrait-depth] {
+      isolation: isolate;
+      position: relative;
+      view-timeline: --portrait-depth block;
+    }
+    [data-portrait-depth]::before, [data-portrait-depth]::after {
+      position: absolute;
+      content: "";
+      inset: 3% 0 2%;
+      z-index: -1;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      pointer-events: none;
+      animation-timeline: --portrait-depth;
+      animation-range: contain 0% exit 90%;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    [data-portrait-depth]::before {
+      background: var(--surface-alt);
+      animation-name: portrait-far-plane;
+    }
+    [data-portrait-depth]::after {
+      background: var(--card);
+      animation-name: portrait-middle-plane;
+    }
+    [data-portrait-depth] > .portrait-display {
+      transform-origin: center 62%;
+      animation: portrait-near-plane linear both;
+      animation-timeline: --portrait-depth;
+      animation-range: contain 10% exit 88%;
+    }
+
     [data-text-exit], .cover-reading, [data-copy-motion="exit"] {
       animation: copy-scroll-out linear both;
       animation-timeline: view();
@@ -196,7 +257,7 @@
     :is(.project-metrics-strip, .evidence-metrics) > :nth-child(3) dd { --copy-depth: 21px; }
 
     [data-parallax="gallery"] { view-timeline: --gallery-window block; }
-    [data-parallax="gallery"] img {
+    [data-parallax="gallery"] [data-layout="interface"] img {
       animation: gallery-film linear both;
       animation-timeline: --gallery-window;
       animation-range: entry 0% exit 100%;
@@ -215,7 +276,7 @@
     .editorial-skills-grid > section::before {
       content: "";
       position: absolute;
-      inset: 13px 15px auto auto;
+      inset: 3px 15px auto auto;
       width: 24px;
       height: 2px;
       background: var(--accent);
@@ -248,9 +309,21 @@
     }
     @keyframes figure-travel { from { translate: 0 8px; } to { translate: 0 -8px; } }
     @keyframes floor-travel { from { translate: 0 3px; } to { translate: 0 -2px; } }
-    @keyframes gallery-film { from { translate: 0 -3%; scale: 1.08; } to { translate: 0 3%; scale: 1.08; } }
+    @keyframes gallery-film { from { object-position: center 0%; } to { object-position: center 24%; } }
     @keyframes gallery-control { from { translate: 0 3px; } to { translate: 0 -3px; } }
     @keyframes skill-rail { from { translate: 0 -8px; } to { translate: -18px 6px; } }
     @keyframes paper-depth { from { translate: 0 var(--paper-drift); } to { translate: 0 calc(-1 * var(--paper-drift)); } }
+    @keyframes portrait-far-plane {
+      from { transform: perspective(950px) translate3d(10px, 10px, 0) rotateY(-2deg); }
+      to { transform: perspective(950px) translate3d(15px, 34px, 0) rotateX(-7deg) rotateY(-10deg); }
+    }
+    @keyframes portrait-middle-plane {
+      from { transform: perspective(950px) translate3d(-5px, 5px, 0) rotateY(1deg); }
+      to { transform: perspective(950px) translate3d(-13px, 10px, 0) rotateX(-4deg) rotateY(-4deg); }
+    }
+    @keyframes portrait-near-plane {
+      from { transform: perspective(950px) translate3d(0, 0, 0); }
+      to { transform: perspective(950px) translate3d(0, -24px, 0) rotateX(7deg) rotateY(-7deg); }
+    }
   }
 }

@@ -10,7 +10,8 @@ test("thesis results follow the actual project when its old entry is repurposed"
   const [personal, ranah] = withRanahPresentation([previous, thesis]);
   assert.equal(personal.isRanah, undefined);
   assert.equal(personal.caseStudy, null);
-  assert.deepEqual(ranah, { ...thesis, isRanah: true, caseStudy: study });
+  assert.deepEqual(ranah, { ...thesis, isRanah: true, caseStudy: study,
+    category: "system-analysis", categories: ["system-analysis", "web-development"] });
   assert.deepEqual(previous.caseStudy, study);
 });
 
