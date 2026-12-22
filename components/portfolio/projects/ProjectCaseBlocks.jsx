@@ -11,6 +11,7 @@ export function CaseHero({ project, introduction, contribution, lang, t, hasDemo
   const facts = [[en ? "Role" : "Peran",shortRole],[en ? "Year" : "Tahun", project.year], [en ? "Duration" : "Durasi", project.duration], ["Status", status]].filter(([, value]) => value);
   const hasActions = hasDemo || project.links.demo || project.links.repo || project.links.backend || project.links.figma;
   const cover = projectCover(project);
+  const showDemo = hasDemo && (cover?.demo || cover?.gallery===false);
   const coverImage = cover?.type === "image" ? cover : cover?.poster ? { src: cover.poster, alt: cover.alt } : null;
 
   return <header className="case-overview" data-with-visual={Boolean(coverImage)}>
@@ -23,11 +24,11 @@ export function CaseHero({ project, introduction, contribution, lang, t, hasDemo
       {contribution && <div className="case-contribution"><strong>{shortRole?(en?"My contribution":"Kontribusi saya"):(en?"My role":"Peran saya")}</strong>
         <p>{contribution}</p></div>}
       {hasActions && <div className="case-actions">
-        {hasDemo && <a className="portfolio-button portfolio-primary" href="#ranah-demo">{en ? "View simulation" : "Lihat simulasi"}</a>}
+        {hasDemo && <a className="portfolio-button portfolio-primary" href="#ranah-demo">{en ? "View screenshots" : "Lihat tangkapan layar"}</a>}
         <ProjectActions project={project} t={t.projects} />
       </div>}
     </div>
-    {coverImage && <a href={cover.demo?"#ranah-demo":cover.gallery===false?coverImage.src:"#case-media-heading"} className="case-hero-image case-project-cover" aria-label={en ? "Explore project media" : "Lihat media proyek"}>
+    {coverImage && <a href={showDemo?"#ranah-demo":cover.gallery===false?coverImage.src:"#case-media-heading"} className="case-hero-image case-project-cover" aria-label={en ? "Explore project media" : "Lihat media proyek"}>
       <ProjectImage cover item={coverImage} title={project.title} lang={lang} sizes="(max-width: 760px) 92vw, 47vw" className="object-contain" />
     </a>}
   </header>;

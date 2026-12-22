@@ -115,10 +115,15 @@ test("Both repository examples keep their distinct links, screenshots and biling
     for(const p of [lms,kpr]){
       const model=d.models.find(m=>m.key===p.slug);
       assert.equal(model.slides.length,p===lms?3:4);
-      assert.equal(model.image,model.slides[0]);
-      assert.ok(model.project.media.every(item=>item.demo && item.description && item.alt));
+      const covers=model.project.media.filter(item=>item.cover);
+      assert.equal(covers.length,1);
+      assert.equal(model.image,covers[0].src);
+      assert.ok(covers[0].alt && !model.slides.includes(model.image));
+      const screens=model.project.media.filter(item=>item.demo);
+      assert.ok(screens.every(item=>item.description && item.alt && item.highlight));
+      assert.deepEqual(model.slides,screens.map(item=>item.src));
       assert.equal(model.project.sections[0].rows.length,3);
-      for(const src of model.slides)assert.equal((await readFile("public"+src)).toString("ascii",8,12),"WEBP");
+      for(const src of [model.image,...model.slides])assert.equal((await readFile("public"+src)).toString("ascii",8,12),"WEBP");
     }
   }
   lms.links.backend="";

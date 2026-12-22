@@ -22,7 +22,8 @@ export const metadata = {
   title: { default: "Imam Mahmuda", template: "%s | Imam Mahmuda" },
 };
 
-const themeScript = `(function(){var root=document.documentElement,t;try{t=localStorage.getItem('theme')}catch{}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';root.dataset.portfolioTheme=t;root.classList.toggle('light',t==='light')})()`;
+// Remove only the whitespace Netlify adds after the charset tag before React hydrates the head.
+const themeScript = `(function(){var space=document.head.querySelector('meta[charset]')?.nextSibling;if(space?.nodeType===3&&!space.textContent.trim())space.remove();var root=document.documentElement,t;try{t=localStorage.getItem('theme')}catch{}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';root.dataset.portfolioTheme=t;root.classList.toggle('light',t==='light')})()`;
 
 export default async function RootLayout({ children }) {
   const portfolioLang = (await headers()).get("x-portfolio-lang");

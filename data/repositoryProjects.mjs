@@ -1,9 +1,9 @@
 // Initial CMS records for the bundled portfolio. Stored projects are independent of these examples.
-function screen(file, label, label_en, alt, alt_en, description, description_en, highlight, cover = false) {
+function screen(file, label, label_en, alt, alt_en, description, description_en, highlight) {
   return {
     type: "image", src: "/images/projects/" + file + "-2025.webp",
     label, label_en, alt, alt_en, description, description_en,
-    cover, demo: true, gallery: false, projector: true, highlight,
+    demo: true, gallery: false, projector: true, highlight,
   };
 }
 const row = (label, value, label_en, value_en) => ({label, value, label_en, value_en});
@@ -25,11 +25,14 @@ export const academy = {
   },
   images: [], attachments: [],
   media: [
+    { type:"image", src:"/images/projects/lms-overview-2025.webp", cover:true, projector:false, gallery:false,
+      alt:"Katalog Inovindo Academy dan cuplikan kurikulum kelas Laravel.",
+      alt_en:"Inovindo Academy course catalog and a sample Laravel syllabus." },
     screen("lms-catalog", "Cari kelas", "Find a course",
       "Katalog Inovindo Academy dengan pencarian dan filter harga.",
       "Inovindo Academy catalog with search and price filters.",
       "Peserta bisa mencari kelas berdasarkan judul, lalu menyaring hasil menurut harga atau kategori. Katalog ini memakai data contoh.",
-      "Students can search by title and filter by price or category. This catalog uses sample data.", [5,65,90,30], true),
+      "Students can search by title and filter by price or category. This catalog uses sample data.", [25,66,46,9]),
     screen("lms-course", "Tinjau kelas", "Review the course",
       "Halaman kelas Laravel dengan harga paket dan tombol pembelian.",
       "Laravel course page with a plan price and purchase button.",
@@ -39,7 +42,7 @@ export const academy = {
       "Kurikulum kelas contoh dengan bab basis data terbuka.",
       "Sample course syllabus with the database chapter expanded.",
       "Peserta bisa membuka tiap bab untuk memeriksa isi kelas sebelum membeli paket.",
-      "Students can expand each chapter to see what the course covers before choosing a plan.", [5,41,58,44]),
+      "Students can expand each chapter to see what the course covers before choosing a plan.", [5,55,58,21]),
   ],
   caseStudy: {
     context: "Dua peserta dapat membeli kursus yang sama dengan masa akses berbeda. Peserta kelas berjadwal mengikuti tanggal angkatannya. Pada kelas mandiri, paket menentukan berapa lama materi bisa dibuka.",
@@ -92,15 +95,18 @@ export const mortgage = {
   links:{repo:"https://github.com/Imammahmuda1804/kpr_rumah_Imam"},
   images: [],
   media:[
+    { type:"image", src:"/images/projects/kpr-overview-2025.webp", cover:true, projector:false, gallery:false,
+      alt:"Pencarian rumah di Tedja dan rincian tagihan KPR dengan data contoh.",
+      alt_en:"Tedja property search and a sample mortgage payment breakdown." },
     screen("kpr-home","Cari rumah","Find a home",
       "Halaman pencarian rumah dengan pilihan lokasi, kategori, dan tipe properti.",
       "Property search page with location, category and property type filters.",
       "Pembeli mempersempit pilihan lewat tiga filter. Seluruh layar menggunakan data simulasi.",
-      "Buyers narrow their search with three filters. All screens use sample data.", [17,64,66,17],true),
+      "Buyers narrow their search with three filters. All screens use sample data.", [17,64,66,16]),
     screen("kpr-details","Tinjau properti","Review the property",
       "Galeri dan informasi rumah contoh di Bandung.","Gallery and details for a sample home in Bandung.",
       "Pembeli dapat memeriksa foto, lokasi, dan jenis sertifikat sebelum memilih penawaran bank.",
-      "Buyers can review photos, location and title documents before choosing a bank offer.",[10,23,80,15]),
+      "Buyers can review photos, location and title documents before choosing a bank offer.",[32,23,36,15]),
     screen("kpr-request-calc","Hitung angsuran","Estimate payments",
       "Kalkulator dengan uang muka 20 persen dan rincian angsuran bulanan.",
       "Calculator with a 20 percent down payment and monthly installment details.",
@@ -110,7 +116,7 @@ export const mortgage = {
       "Panel angsuran dengan rincian biaya dan tombol pembayaran Midtrans.",
       "Installment panel with a cost breakdown and a Midtrans payment button.",
       "Aplikasi menampilkan angsuran dasar, pajak, dan asuransi secara terpisah sebelum pengguna membuka Midtrans Snap. Nominal ini hanya contoh dalam aplikasi.",
-      "The app lists the installment, tax and insurance separately before the user opens Midtrans Snap. The amounts are examples in the application.",[52,32,36,28]),
+      "The app lists the installment, tax and insurance separately before the user opens Midtrans Snap. The amounts are examples in the application.",[47,32,52,34]),
   ],
   caseStudy:{
     context:"Besarnya uang muka memengaruhi cicilan. Pembeli perlu melihat perubahan itu sebelum mengunggah dokumen, lalu memeriksa status pengajuan tanpa mengisi formulir lagi.",
