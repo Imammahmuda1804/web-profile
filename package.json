@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prepare:original-audio": "node scripts/prepare-original-audio.mjs",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "test": "node --test"

@@ -10,6 +10,7 @@ import { featuredProjects } from "@/lib/featuredProjects.mjs";
 import { MediaLibrary } from "@/components/admin/ImageUpload";
 import { studioSettings } from "@/lib/studioTour.mjs";
 import LinkReport from "@/components/admin/LinkReport";
+import PublicationReview from "@/components/admin/PublicationReview";
 import CvEditor from "@/components/admin/CvEditor";
 import { StudioReport } from "@/components/admin/StudioContent";
 import ProfileEditor, { EducationEditor } from "@/components/admin/ProfileEditor";
@@ -36,6 +37,7 @@ export default function AdminPage() {
   const heading = useRef(null);
   const [editor, setEditor] = useState(null);
   const [saved, setSaved] = useState(null);
+  const [target,setTarget]=useState(null);
   const [active, setActive] = useState("profile");
   const [pending, setPending] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -87,7 +89,8 @@ export default function AdminPage() {
         : dirty ? "Perubahan belum dipublikasikan" : editor?.revision ? "Konten sudah tersimpan"
           : data ? "Menampilkan konten bawaan" : "Editor portofolio";
 
-  function openSection(id) {
+  function openSection(id,key=null) {
+    setTarget(key);
     setActive(id);
     if (data) setMessage(null);
     requestAnimationFrame(() => heading.current?.focus());
@@ -104,7 +107,7 @@ export default function AdminPage() {
   }
 
   function collection(kind) {
-    return <CollectionEditor portfolio={data} kind={kind} rows={data[kind]}
+    return <CollectionEditor key={target} initialId={target} portfolio={data} kind={kind} rows={data[kind]}
       onChange={value => update(kind, value)} onBusy={setUploading} />;
   }
 
@@ -194,6 +197,7 @@ export default function AdminPage() {
               onClick={() => save()}>{pending === "save" ? "Mempublikasikan…" : "Publikasikan perubahan"}</button>
           </div>
         </div>
+        {data && saved && <PublicationReview {...{data,saved,busy,sections}} jump={openSection}/>}
         <header className="cms-section-header">
           <h1 tabIndex={-1} ref={heading}>{currentSection.label}</h1>
           {currentSection.description && <p>{currentSection.description}</p>}
@@ -217,10 +221,10 @@ export default function AdminPage() {
               settings={studioSettings(data.studio)} change={(key,value)=>update("studio",{...studioSettings(data.studio),[key]:value})} />
             <details className="cms-fold"><summary>Tautan sosial</summary>{collection("socialLinks")}</details>
           </>}
-          {active === "projects" && <ProjectEditor projects={data.projects} featuredSlugs={data.featuredProjectSlugs}
+          {active === "projects" && <ProjectEditor key={target} initialSlug={target} projects={data.projects} featuredSlugs={data.featuredProjectSlugs}
             publishedProjects={saved.projects} onChange={value=>update("projects",value)} onToggleFeatured={toggleFeatured}
             onOrderFeatured={slugs=>update("featuredProjectSlugs",slugs)} onBusy={setUploading} />}
-          {active === "cv" && <CvEditor portfolio={data} onChange={portfolio=>setEditor(current=>({...current,portfolio}))} onBusy={setUploading} />}
+          {active === "cv" && <CvEditor key={target} initialId={target} portfolio={data} onChange={portfolio=>setEditor(current=>({...current,portfolio}))} onBusy={setUploading} />}
           {active === "achievements" && <div className="space-y-8">
             <EducationEditor rows={data.education} onChange={value=>update("education",value)} />
             {collection("achievements")}

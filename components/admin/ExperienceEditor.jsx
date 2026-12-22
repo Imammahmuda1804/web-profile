@@ -17,8 +17,8 @@ const experiences = [
   { name: "description_en", label: "Deskripsi (English)", multiline: true },
 ];
 
-export default function ExperienceEditor({ portfolio, rows, onChange, onBusy }) {
-  const [selectedId, select] = useState(null);
+export default function ExperienceEditor({ initialId, portfolio, rows, onChange, onBusy }) {
+  const [selectedId, select] = useState(initialId ?? null);
   const [preview, setPreview] = useState(null);
   const drag = useRef(null);
   const heading = useRef(null);

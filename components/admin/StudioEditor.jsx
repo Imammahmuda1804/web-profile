@@ -114,7 +114,7 @@ export default function StudioEditor({portfolio,onChange,onBusy}) {
         <Slider label="Volume musik" value={settings.musicVolume} min={0} max={100} onChange={v=>change("musicVolume",v)}/>
       </div>
       <label><input type="checkbox" checked={settings.audio} onChange={e=>change("audio",e.target.checked)}/> Izinkan pengunjung mengaktifkan suara</label>
-      <label><input type="checkbox" checked={settings.ambience} onChange={e=>change("ambience",e.target.checked)}/> Suara lingkungan saat musik diputar</label>
+      <label><input type="checkbox" checked={settings.ambience} onChange={e=>change("ambience",e.target.checked)}/> Izinkan pengunjung mengaktifkan suara lingkungan</label>
       <label><input type="checkbox" checked={settings.guidedTour} onChange={e=>change("guidedTour",e.target.checked)}/> Tampilkan tur singkat di beranda</label>
       <label><input type="checkbox" checked={settings.automaticLight} onChange={e=>change("automaticLight",e.target.checked)}/> Sesuaikan cahaya dengan waktu Padang (WIB) secara bawaan</label>
       <label><input type="checkbox" checked={settings.intro} onChange={e=>change("intro",e.target.checked)}/> Animasi pembuka pada kunjungan pertama</label>

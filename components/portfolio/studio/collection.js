@@ -166,7 +166,8 @@ function luminousTips(spider) {
 }
 
 export function dressCollection(scene,parts,request){
-  const art=printedArt(parts,request),clock=nixie(parts,request);
+  const clock=nixie(parts,request);
+  let art;
   const spider=parts.Earth42;
   const glow=luminousTips(spider);
   const fixing=new THREE.Vector3(-.696,3.444,-1.677);
@@ -221,11 +222,15 @@ export function dressCollection(scene,parts,request){
       parts.Metro.position.set(count && count<4?-.2535:0,count?0:-.029,count?0:-.062);
       parts.Strap.visible=parts.Photo.visible;
       parts.Tubes.visible=parts.Clock.visible;
-      skyline.visible=state.mood==="midnight" || state.styleId==="city";
+      skyline.visible=state.skyline;
       skyline.material.color.setHex(state.styleId==="city"?0x75dfff:state.styleId==="lumiere"?0xffb282:0xffffff);
       motes.material.color.setHex(state.styleId==="lumiere"?0xffc447:0xffedbb);
       if(state.styleId!==windowPhase?.style)windowPhase=null;
-      art.update(images);
+      // A direct case-study link or a closed shelf needs no cover atlas.
+      if(!art && !state.documentOpen && printKeys.some(k=>parts[k].visible)){
+        art=printedArt(parts,request);
+      }
+      art?.update(images);
       clock.update(state);
     },
     draw(seconds,idle,golden,state,move,focus,hover){
@@ -282,7 +287,7 @@ export function dressCollection(scene,parts,request){
     },
     dispose(){
       glow.material.map.dispose();glow.material.dispose();glow.geometry.dispose();
-      pendant.dispose();art.dispose();clock.dispose();
+      pendant.dispose();art?.dispose();clock.dispose();
       for(const mesh of [motes,skyline]){mesh.geometry.dispose();mesh.material.dispose();}
       map.dispose();
     },

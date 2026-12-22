@@ -1,7 +1,18 @@
+export function studioMix(defaultVolume,saved={}){
+  const clamp=(value,fallback)=>Number.isFinite(value)?Math.max(0,Math.min(100,value)):fallback;
+  return {
+    effects:clamp(saved.effects,defaultVolume),ambience:clamp(saved.ambience,30),
+    fxOn:saved.fxOn!==false,roomOn:saved.roomOn===true,
+  };
+}
+
 // Short one-shots and filtered room tone share one user-activated audio context.
 export function createSoundscape(ctx) {
-  const bus=ctx.createGain();
-  bus.connect(ctx.destination);
+  const fx=ctx.createGain(),room=ctx.createGain();
+  for(const bus of [fx,room]){
+    bus.gain.value=0;
+    bus.connect(ctx.destination);
+  }
   const noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
   const samples=noise.getChannelData(0);
   for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
@@ -15,7 +26,7 @@ export function createSoundscape(ctx) {
     return {source,output:filter};
   }
   let side=0;
-  function hit(frequency,end,level,length,delay=0,pan=side) {
+  function hit(frequency,end,level,length,delay=0,pan=side,bus=fx) {
     const start=ctx.currentTime+delay;
     const gain=ctx.createGain();
     gain.gain.setValueAtTime(.0001,start);
@@ -36,7 +47,13 @@ export function createSoundscape(ctx) {
     node.onended=()=>{gain.disconnect();panner?.disconnect();};
   }
   return {
-    volume(value){bus.gain.setTargetAtTime(value,ctx.currentTime,.03);},
+    mix(effects,ambience){
+      for(const [bus,volume,ramp] of [[fx,effects,.012],[room,ambience,.06]]){
+        bus.gain.cancelScheduledValues(ctx.currentTime);
+        if(!volume)bus.gain.setValueAtTime(0,ctx.currentTime);
+        else bus.gain.setTargetAtTime(volume/100,ctx.currentTime,ramp);
+      }
+    },
     play(id) {
       side=({portofolio:.62,cv:.55,clock:.72,photo:-.13,game:-.58,models:.62,keys:-.16,lamp:-.67,needle:.37,kick:.36})[id]||0;
       switch(id) {
@@ -58,27 +75,36 @@ export function createSoundscape(ctx) {
       }
     },
     ambient(mood) {
-      if(mood==="midnight") return;
-      const crowd=mood==="match";
-      const {source,output}=rustle(crowd?1300:mood==="rain"?3900:390);
-      if(crowd){output.type="bandpass";output.Q.value=.64;}
+      // A continuous band-pass crowd bed sounds like rain. Use only pitched
+      // stadium percussion, with its own bus so switching weather cuts the tail.
+      if(mood==="match"){
+        const stadium=ctx.createGain();
+        stadium.connect(room);
+        function drums(){
+          if(document.hidden || ctx.state!=="running")return;
+          hit(142,79,.08,.22,0,-.42,stadium);
+          hit(142,79,.067,.23,.35,.3,stadium);
+        }
+        drums();
+        const timer=setInterval(drums,9400);
+        return ()=>{clearInterval(timer);stadium.disconnect();};
+      }
+      const [cutoff,gain]=({
+        rain:[3900,.16],drizzle:[2700,.075],city:[240,.082],
+      })[mood] || [390,.055];
+      const {source,output}=rustle(cutoff);
       const level=ctx.createGain();
-      level.gain.value=crowd?.095:mood==="rain"?.16:.055;
-      const swell=crowd?setInterval(()=>{
-        if(document.hidden || ctx.state!=="running")return;
-        level.gain.setTargetAtTime(.21,ctx.currentTime,.45);
-        level.gain.setTargetAtTime(.095,ctx.currentTime+1.4,.9);
-        hit(142,79,.08,.22,0,-.42);hit(142,79,.067,.23,.35,.3);
-      },9400):null;
-      output.connect(level).connect(bus);
+      level.gain.value=0;
+      level.gain.setTargetAtTime(gain,ctx.currentTime,.12);
+      output.connect(level).connect(room);
       source.start();
       const birds=mood==="morning"?setInterval(()=>{
         if(document.hidden || ctx.state!=="running") return;
-        hit(1930,3250,.038,.28,0,-.52);
-        hit(3070,2540,.028,.19,.29,-.35);
+        hit(1930,3250,.038,.28,0,-.52,room);
+        hit(3070,2540,.028,.19,.29,-.35,room);
       },8000):null;
       return ()=>{
-        clearInterval(birds);clearInterval(swell);level.gain.cancelScheduledValues(ctx.currentTime);
+        clearInterval(birds);level.gain.cancelScheduledValues(ctx.currentTime);
         level.gain.setTargetAtTime(0,ctx.currentTime,.08);
         source.stop(ctx.currentTime+.4);
         source.onended=()=>level.disconnect();

@@ -3,13 +3,14 @@ import CopyEmail from "../CopyEmail";
 import {Transport} from "./Player";
 import Leader from "./Leader";
 
-export default function Callout({projectNow,player,slideIndex,setSlide,stop,item,index,deck,lang,turn,setPanel,profile,ready,toggle,audioLabel,volume,setVolume}) {
+export default function Callout({studyOpen,projectNow,player,slideIndex,setSlide,stop,item,index,deck,lang,turn,setPanel,profile,ready,toggle,audioLabel,volume,setVolume}) {
+  const Title=studyOpen?"div":"h1";
   const en=lang==="en";
   const contact=stop.source==="connect";
   const music=stop.source==="music";
   const slides=item.slides || [];
   const slide=delta=>setSlide((slideIndex+slides.length+delta)%slides.length);
-  const info=stop.text || item.captions?.[slideIndex] || item.text || item.tags?.join(" · ");
+  const info=item.captions?.[slideIndex] || stop.text || item.text || item.tags?.join(" · ");
   const labels={connect:["Pilihan kontak","Contact options"],monitor:["Tentang saya","About me"],about:["Baca profil","Read profile"],
     education:["Lihat riwayat","View background"],experience:["Lihat kontribusi","View contributions"],skills:["Lihat penerapan","See examples"],
     models:["Lihat proyek","View project"],cv:["Bukti terkait","Related work"]};
@@ -31,13 +32,15 @@ export default function Callout({projectNow,player,slideIndex,setSlide,stop,item
       </div>
       <div aria-live="polite" className="world-reading">
         <div key={index}>
-          <h1>{music?player.current.title:item.title}</h1>
+          <Title className="card-heading">{music?player.current.title:item.title}</Title>
           {item.meta && <p className="world-meta">{music?(player.current.local?(en?"Local track":"Lagu lokal"):player.current.meta):item.meta}</p>}
           {info && <p className="world-excerpt">{info}</p>}
         </div>
       </div>
       {contact && item.linkedin && <button className="all-links" onClick={()=>setPanel("detail")}>{en?"All contact options":"Semua kontak"} <FiArrowUpRight/></button>}
-      {slides.length>1 && <div className="project-slides">
+      {slides.length>1 && <div className="project-slides" role="group" aria-label={en?"Project images":"Gambar proyek"} onKeyDown={event=>{
+        if(event.key==="ArrowLeft" || event.key==="ArrowRight"){event.preventDefault();slide(event.key==="ArrowRight"?1:-1);}
+      }}>
         <button aria-label={en?"Previous image":"Gambar sebelumnya"} onClick={()=>slide(-1)}><FiChevronLeft/></button>
         <span aria-live="polite">{en?"Slide":"Gambar"} {slideIndex+1} / {slides.length}</span>
         <button aria-label={en?"Next image":"Gambar berikutnya"} onClick={()=>slide(1)}><FiChevronRight/></button>
@@ -50,8 +53,8 @@ export default function Callout({projectNow,player,slideIndex,setSlide,stop,item
           contact?<a className="world-cta" href={"mailto:"+profile.email}><FiMail/>{en?"Send email":"Kirim email"}</a>:
           <button className="world-cta" onClick={()=>setPanel("detail")}>{more}<FiArrowUpRight className="world-open"/></button>}
         {stop.source==="models" && item.project?.links.demo && <a className="world-cta" href={item.project.links.demo} target="_blank" rel="noreferrer">
-          {en?"Try demo":"Coba demo"}<FiArrowUpRight/></a>}
-        {projectNow && stop.source==="portofolio" && <button className="world-cta" onClick={projectNow}><FiPlay/>{en?"Project":"Proyeksikan"}</button>}
+          {en?"Visit site":"Buka situs"}<FiArrowUpRight/></a>}
+        {projectNow && stop.source==="portofolio" && <button className="world-cta" onClick={projectNow}><FiPlay/>{en?"View images":"Lihat gambar"}</button>}
         {contact && <>{item.linkedin?<a className="world-cta" href={item.linkedin} target="_blank" rel="noreferrer">LinkedIn <FiArrowUpRight/></a>:
           <button className="world-cta" onClick={()=>setPanel("detail")}>{en?"Social links":"Media sosial"}</button>}
           <CopyEmail email={profile.email} lang={lang}/></>}

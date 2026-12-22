@@ -7,7 +7,7 @@ import { validatePortfolio } from "../lib/portfolioSchema.mjs";
 test("the portfolio preview follows the repository, never the shared legacy slug", () => {
   const project = { slug: "tourism-bi-platform", githubUrl: "https://github.com/Imammahmuda1804/web-profile" };
   const normalize = (data) => normalizeProjects([data], [], "id")[0];
-  assert.equal(normalize(project).media[0].src, "/images/projects/portfolio-home.webp");
+  assert.deepEqual(normalize(project).media.map(item=>item.src), ["/studio/overview-live.jpg","/studio/overview-still.jpg"]);
   assert.equal(normalize({ ...project, images: ["/images/new.webp"] }).media[0].src, "/images/new.webp");
   assert.equal(normalize({ slug: project.slug }).media.length, 0);
   const thesis = normalize({ ...project, isRanah: true, tags: ["nextjs", "Next.js", "flutter", "API"] });

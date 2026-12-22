@@ -6,16 +6,16 @@ function send(target,action,slug) {
     body:JSON.stringify({target,action,slug}),keepalive:true}).catch(()=>{});
 }
 
-export function useVisits(preview,id,panel,item) {
+export function useVisits(preview,id,panel,item,guiding) {
   const last=useRef({});
   const project=item.project?.slug;
   const detail=(panel==="detail" || panel==="direct") && project;
   useEffect(()=>{
     if(preview)return;
-    if(last.current.id!==id && id!=="home")send(id);
+    if(last.current.id!==id && id!=="home")send(id,guiding?"tour":undefined);
     if(detail && last.current.detail!==detail)send(id,undefined,detail);
     last.current={id,detail};
-  },[preview,id,detail]);
+  },[preview,id,detail,guiding]);
   const exit=useEffectEvent(()=>send(id,"exit"));
   useEffect(()=>{
     if(preview)return;
@@ -23,8 +23,9 @@ export function useVisits(preview,id,panel,item) {
     window.addEventListener("pagehide",leaving);
     return ()=>window.removeEventListener("pagehide",leaving);
   },[preview]);
-  return function track(event){
+  return function track(event,role){
     if(preview)return;
+    if(role!=null)return send(id,"focus",String(role));
     const control=event.target.closest("a,button");
     if(!control)return;
     const href=control.getAttribute("href");
@@ -34,7 +35,8 @@ export function useVisits(preview,id,panel,item) {
     else if(href && /^https?:\/\/(?:[\w-]+\.)?linkedin\.com\//i.test(href))send(id,"linkedin");
     else if(project && href){
       if(href===item.project.links.repo)send(id,"github",project);
-      else if(href===item.project.links.demo || href==="#ranah-demo" || control.matches(".editorial-arrow-link"))send(id,"demo",project);
+      else if(href==="#ranah-demo")send(id,"simulation",project);
+      else if(href===item.project.links.demo || control.matches(".editorial-arrow-link"))send(id,"site",project);
     }
   };
 }

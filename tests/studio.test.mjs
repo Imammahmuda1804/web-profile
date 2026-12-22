@@ -1,24 +1,27 @@
 import { roleHash, roleEvidence, skillEvidence, proofSummary } from "../lib/studioEvidence.mjs";
 import { monitorSample, workSample } from "../lib/studioEvidence.mjs";
-import { guidedStops, focusDecks, padangMood } from "../lib/guidedTour.mjs";
+import { scheduleTour, guidedStops, focusDecks, focusQuery, focusIndexFor, timeMood } from "../lib/guidedTour.mjs";
 import { separateDrafts, includeDrafts, dayKey, periodCounts, homeSeo, missingFields } from "../lib/publication.mjs";
 import { publicAddress, publishedLinks, linkState } from "../lib/linkReport.mjs";
 import { eventKey } from "../lib/studioEvents.mjs";
-import { notebookPages, savedStyle, visualStyles } from "../lib/studioStyles.mjs";
+import { notebookPages, savedStyle, visualStyles, savedWeather, studioAtmosphere } from "../lib/studioStyles.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Raycaster, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { experienceBoard } from "../components/portfolio/studio/experienceBoard.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { albumPhotos, boardPhotos, collection, frontPage, shelfLayout, printKeys, studioImages } from "../lib/studioCollection.mjs";
-import { builtInMusic, studioSettings, stopIds, makeDecks, itinerary } from "../lib/studioTour.mjs";
+import { presentationFrames,builtInMusic, studioSettings, stopIds, makeDecks, itinerary } from "../lib/studioTour.mjs";
 import { mergePortfolio, validatePortfolio } from "../lib/portfolioSchema.mjs";
 import { defaultPortfolioData } from "../data/portfolio.js";
 import { getLocalizedData } from "../data/translations.js";
 import { normalizeProjects } from "../lib/projectModel.mjs";
 import { withRanahPresentation } from "../lib/ranahPresentation.mjs";
 import { isStudioMP3 } from "../lib/studioMusic.mjs";
+import { resolvePublicProject,projectSlug,studyUrl } from "../lib/portfolioRoutes.mjs";
+import { createSoundscape,studioMix } from "../components/portfolio/studio/soundscape.js";
 
 const asset = name => readFile(new URL("../public/studio/" + name, import.meta.url));
 
@@ -110,11 +113,12 @@ test("CMS playlist preserves order, rejects duplicates and always has a playable
   const song={id:"7669b089-05cf-470a-8725-c668c36c4bc7",title:"Track",artist:"Artist"};
   const data={...defaultPortfolioData,studio:{...studio,playlist:[song]}};
   assert.ok(validatePortfolio(data).success);
-  assert.deepEqual(content(data).music.map(s=>s.title),["Track","Jendela Sore","I Really Want to Stay at Your House","Lumière"]);
+  const titles=["Jendela Sore","I Really Want to Stay at Your House","Lumière","Sunflower","Cant del Barça"];
+  assert.deepEqual(content(data).music.map(s=>s.title),["Track",...titles]);
   data.studio.playlist.push(song);
   assert.equal(validatePortfolio(data).success,false);
   data.studio.playlist=[{...song,enabled:false}];
-  assert.deepEqual(content(data).music.map(s=>s.title),["Jendela Sore","I Really Want to Stay at Your House","Lumière"]);
+  assert.deepEqual(content(data).music.map(s=>s.title),titles);
 });
 
 test("Legacy KPR image stays editable without misattributing another product to the project",()=>{
@@ -157,6 +161,28 @@ test("Studio export decodes with the web loader and preserves moving Blender par
   }
   for(const file of ["panels23.png","jersey23.jpg","scarf23.jpg"])assert.ok((await asset(file)).length>1000);
   assert.ok(scene.children.reduce((n,obj)=>n+obj.geometry.index.count/3,0)<150000);
+  const shirt=scene.getObjectByName("Jersey");
+  const jersey=shirt.geometry;
+  jersey.computeBoundingBox();
+  const {min,max}=jersey.boundingBox;
+  assert.ok(max.x-min.x<1.17 && max.x-min.x>1);
+  assert.ok(max.y-min.y>1 && max.z-min.z>.40);
+  // Probe the exported shirt alone. The chair rail should be visible through the neck.
+  shirt.updateWorldMatrix(true,false);
+  const hitsShirt=dx=>new Raycaster(new Vector3(.174+dx,2.35,1.778),
+    new Vector3(0,-1,0),0,.65).intersectObject(shirt,false).length>0;
+  for(const dx of [-.09,0,.09]) assert.equal(hitsShirt(dx),false,"Open neckline");
+  for(const dx of [-.265,.265]) assert.equal(hitsShirt(dx),true,"Intact shoulder");
+  // The shirt folds over one shoulder. Keep the slats clear on the seat side.
+  const shirtPositions=jersey.attributes.position;
+  let leftHem=Infinity,rightHem=Infinity;
+  for(let i=0;i<shirtPositions.count;i++){
+    const x=shirtPositions.getX(i),y=shirtPositions.getY(i),z=shirtPositions.getZ(i);
+    if(x<-.09 && x>-.22) leftHem=Math.min(leftHem,y);
+    if(x>.31 && x<.46) rightHem=Math.min(rightHem,y);
+    if(x>-.20 && x<.51 && z<1.78) assert.ok(y>1.89,"No hanging front flap");
+  }
+  assert.ok(Number.isFinite(rightHem) && rightHem-leftHem>.15,"Angled hem");
   const parts = { Memory: scene.getObjectByName("Memory"), Memento: scene.getObjectByName("Memento") };
   const board = experienceBoard(parts, () => () => {});
   const notes = parts.Memory.geometry.index;
@@ -435,6 +461,17 @@ test("Style preferences preserve the old comic switch and respect the jersey unl
   assert.equal(Object.keys(visualStyles).length,6);
   for(const preset of Object.values(visualStyles))assert.ok(builtInMusic.some(s=>s.id===preset.song));
 });
+test("Spider-Verse and Match Night select their own tracks without changing the other themes",()=>{
+  const tracks=Object.fromEntries(builtInMusic.map(song=>[song.id,song.url]));
+  const track=style=>tracks[visualStyles[style].song];
+  assert.equal(track("comic"),"/studio/sunflower.mp3");
+  assert.equal(track("match"),"/studio/cant-del-barca.mp3");
+  assert.equal(track("city"),"/studio/stay-at-your-house.mp3");
+  assert.equal(track("lumiere"),"/studio/lumiere.mp3");
+  assert.equal(track("original"),"/studio/jendela-sore.mp3");
+  assert.equal(track("quiet"),track("original"));
+});
+
 test("After Hours accepts bilingual edits, keeps other defaults and skips empty pages per language",()=>{
   const studio=studioSettings({afterHours:{football:{id:"",en:"New note"}}});
   assert.equal(notebookPages(studio,false).length,6);
@@ -560,12 +597,48 @@ test("A hidden Ranah project cannot leave its study displayed on the old studio 
   assert.deepEqual(includeDrafts(published,privateData).projects,[site,hidden]);
 });
 
+test("Music settings and invalid storage values cannot mute the navigation channel",()=>{
+  const first=studioMix(32);
+  assert.deepEqual(first,{effects:32,ambience:30,fxOn:true,roomOn:false});
+  assert.deepEqual(studioMix(32,{volume:0,fxOn:"false",effects:null,roomOn:"yes"}),first);
+  assert.deepEqual(studioMix(32,{effects:140,ambience:-4,fxOn:false,roomOn:true}),
+    {effects:100,ambience:0,fxOn:false,roomOn:true});
+  assert.deepEqual(studioMix(32,{effects:0,ambience:18,roomOn:true}),
+    {effects:0,ambience:18,fxOn:true,roomOn:true});
+});
+
+test("Explicit weather overrides every style and keeps visuals and ambience in sync",()=>{
+  assert.equal(savedWeather("unknown"),"auto");
+  assert.equal(savedWeather(null),"auto");
+  assert.equal(savedWeather("after"),"after");
+  assert.equal(studioAtmosphere("city","midnight","auto").weather,"rain");
+  assert.equal(studioAtmosphere("original","rain","auto").weather,"rain");
+  assert.equal(studioAtmosphere("original","golden","auto").weather,"clear");
+  for(const style of Object.keys(visualStyles)){
+    for(const mood of ["morning","rain","midnight","golden"]){
+      for(const weather of ["clear","after","rain","drizzle"]){
+        const view=studioAtmosphere(style,mood,weather);
+        assert.equal(view.weather,weather);
+        assert.equal(view.skyline,style==="city" || mood==="midnight");
+        if(weather==="drizzle" || weather==="rain")assert.equal(view.ambient,weather);
+        else assert.ok(!["rain","drizzle"].includes(view.ambient));
+      }
+    }
+  }
+});
+
+test("Local light uses device time and switches at 06:00, 14:00 and 18:00",()=>{
+  for(const [hour,expected] of [[0,"midnight"],[5,"midnight"],[6,"morning"],[13,"morning"],[14,"golden"],[17,"golden"],[18,"midnight"],[23,"midnight"]]){
+    assert.equal(timeMood("local",new Date(2026,4,10,hour)),expected);
+  }
+});
+
 test("Padang periods include the current local day and retain legacy counters only in all time",()=>{
   const now=new Date("2026-12-21T17:00Z");
   assert.equal(dayKey(now),"2026-12-22");
-  assert.equal(padangMood(now),"midnight");
-  assert.equal(padangMood(new Date("2026-12-21T23:00Z")),"morning");
-  assert.equal(padangMood(new Date("2026-12-22T07:00Z")),"golden");
+  assert.equal(timeMood("padang",now),"midnight");
+  assert.equal(timeMood("padang",new Date("2026-12-21T23:00Z")),"morning");
+  assert.equal(timeMood("padang",new Date("2026-12-22T07:00Z")),"golden");
   const rows={"project/test":3,"2026-12-15/project/test":6,"2026-12-16/project/test":4,"2026-12-22/project/test":1};
   assert.deepEqual(periodCounts(rows,7,now),{"project/test":5});
   assert.deepEqual(periodCounts(rows,30,now),{"project/test":11});
@@ -586,4 +659,209 @@ test("Link checker deduplicates published links and distinguishes inconclusive c
   for(const ip of ["127.0.0.1","192.168.0.1","172.16.0.1","169.254.169.254","0.0.0.0","10.1.1.1","::1","100.64.0.1","224.0.0.1"])assert.equal(publicAddress(ip),false);
   assert.equal(publicAddress("1.1.1.1"),true);
   assert.deepEqual([200,301,403,404,410,503,999,0].map(linkState),["ok","redirect","unknown","missing","missing","unknown","unknown","unknown"]);
+});
+
+test("Changing the portfolio focus keeps role URLs, CV downloads, project order and tour selection aligned",()=>{
+  const base=content(defaultPortfolioData);
+  const stops=itinerary(studioSettings(),base,"id");
+  for(const role of base.cv){
+    const decks=focusDecks(base,role);
+    const route=guidedStops(stops,decks,role);
+    const params=new URLSearchParams(focusQuery(true,role));
+    assert.equal(params.get("layer"),"hybrid");
+    assert.equal(params.get("focus"),role.role);
+    assert.equal(decks.cv[focusIndexFor("cv",decks,role)].url,role.url);
+    for(const cue of route.filter(s=>["skills","experience","certifications","cv"].includes(s.source))){
+      assert.equal(cue.index,focusIndexFor(cue.source,decks,role));
+    }
+    if(role.credential>=0)assert.ok(route.findIndex(c=>c.source==="certifications")<route.findIndex(c=>c.source==="portofolio"));
+    assert.deepEqual(decks.portofolio.slice(0,role.examples.length).map(c=>c.key),role.examples.map(c=>c.key));
+    assert.deepEqual(decks.models.map(c=>c.key),decks.portofolio.map(c=>c.key));
+  }
+  assert.equal(focusDecks(base,null),base);
+  assert.equal(focusQuery(false,null),"");
+  assert.equal(focusQuery(true,null),"?layer=hybrid");
+  assert.equal(focusIndexFor("cv",base,null),0);
+});
+
+test("Role focus follows visible CMS categories, including custom labels and positions without assigned projects",()=>{
+  const data=structuredClone(defaultPortfolioData);
+  data.profile.cvEdition=1;
+  data.profile.cvRoles=[
+    {...data.profile.cvRoles[0],id:"IT & QA",label:"Teknisi",label_en:"Technician",screen:"Alat kerja",screen_en:"Tooling",available:true},
+    {...data.profile.cvRoles[1],available:false}
+  ];
+  for(const lang of ["id","en"]){
+    const base=content(data,lang);
+    assert.equal(base.cv.length,1);
+    const role=base.cv[0];
+    assert.equal(role.title,lang==="id"?"Teknisi":"Technician");
+    assert.equal(new URLSearchParams(focusQuery(false,role)).get("focus"),"IT & QA");
+    assert.equal(monitorSample(role,lang==="en").heading,lang==="id"?"Alat kerja":"Tooling");
+    assert.deepEqual(focusDecks(base,role).portofolio,base.portofolio);
+  }
+  data.profile.cvRoles[0].available=false;
+  const empty=content(data);
+  assert.equal(empty.cv.length,0);
+  assert.ok(!itinerary(studioSettings(),empty,"id").some(stop=>stop.source==="cv"));
+});
+
+test("Clear Match Night cannot start a looped noise buffer, even after rain",()=>{
+  const param=()=>({setValueAtTime(){},setTargetAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+  let loops=0,hits=0;
+  const node=()=>({gain:param(),frequency:param(),connect(to){return to;},disconnect(){},start(){if(this.loop)loops++;else hits++;},stop(){if(this.loop)loops--;}});
+  const audio=createSoundscape({currentTime:0,state:"running",sampleRate:24,createGain:node,createBiquadFilter:node,
+    createBufferSource:node,createOscillator:node,createBuffer:()=>({getChannelData:()=>new Float32Array(72)})});
+  const previous=globalThis.document;
+  globalThis.document={hidden:false};
+  try{
+    for(const weather of ["rain","clear","drizzle","after","auto"]){
+      const stop=audio.ambient(studioAtmosphere("match","midnight",weather).ambient);
+      try{assert.equal(loops,["rain","drizzle"].includes(weather)?1:0);}
+      finally{stop();}
+      assert.equal(loops,0);
+    }
+    assert.equal(hits,6);
+  }finally{if(previous)globalThis.document=previous;else delete globalThis.document;}
+});
+
+test("Public links distinguish the legacy studio from Ranah in both languages",()=>{
+  const site={slug:"tourism-bi-platform",websiteUrl:"https://portfolio.example"};
+  const ranah={slug:"project-1789027087178",id:1789027087178};
+  assert.equal(projectSlug(site),"studio-imam");
+  assert.equal(projectSlug({...site,isRanah:true}),"ranah-insight");
+  assert.equal(studyUrl(ranah,"en","quality-assurance"),"/en/projects/ranah-insight?focus=quality-assurance");
+  assert.equal(studyUrl(site,"id","IT & QA"),"/projects/studio-imam?focus=IT%20%26%20QA");
+  assert.equal(projectSlug({slug:"kpr-housing-platform"}),"kpr-housing-platform");
+});
+
+test("A role can pick a lead, order by stable project ID and offer an English PDF without exposing a draft",()=>{
+  const data=structuredClone(defaultPortfolioData);
+  const row=data.profile.cvRoles[0];
+  const kpr=data.projects.find(p=>p.slug==="kpr-housing-platform");
+  const thesis=data.projects.find(p=>p.slug==="tourism-bi-platform");
+  Object.assign(row,{opening:"Bukti khusus",opening_en:"Evidence",path_en:"/cv/version-en.pdf",lead:"portofolio:"+kpr.id,
+    projectOrder:[thesis.id,kpr.id],proofImage:"/images/proof.webp"});
+  data.profile.cvEdition=1;
+  data.studio=studioSettings();
+  assert.ok(validatePortfolio(data).success);
+  for(const lang of ["id","en"]){
+    const base=content(data,lang);
+    const role=base.cv.find(c=>c.role===row.id);
+    assert.equal(role.opening,lang==="en"?"Evidence":"Bukti khusus");
+    assert.equal(role.url,lang==="en"?row.path_en:row.path);
+    assert.equal(role.examples[0].project.id,kpr.id);
+    assert.equal(roleEvidence(role,base)[0].card.project.id,kpr.id);
+    assert.equal(focusDecks(base,role).portofolio[0].text,role.opening);
+  }
+  kpr.draft=true;
+  const {published,privateData}=separateDrafts(data);
+  assert.equal(published.profile.cvRoles[0].lead,undefined);
+  assert.equal(published.profile.cvRoles[0].proofImage,undefined);
+  assert.deepEqual(published.profile.cvRoles[0].projectOrder,[thesis.id]);
+  assert.deepEqual(includeDrafts(published,privateData).profile.cvRoles,data.profile.cvRoles);
+});
+
+test("KPR certificate moves to attachments and user-supplied screenshots take precedence",()=>{
+  const src="/images/1789027037963_0lqj93.png";
+  for(const lang of ["id","en"]){
+    const p={slug:"kpr-housing-platform",images:[src]};
+    const first=normalizeProjects([p],[],lang)[0];
+    assert.equal(first.media[0].src,"/studio/mortgage-"+lang+".svg");
+    assert.equal(first.attachments[0].src,src);
+    p.images.push("/images/application.webp");
+    assert.equal(normalizeProjects([p],[],lang)[0].media[0].src,p.images[1]);
+  }
+});
+
+test("Structured test counts and aggregate counters follow edited content",async()=>{
+  const p={slug:"new-project",isRanah:true,proof:{tests:[7,8,9]},caseStudy:{process:"Changed"}};
+  assert.deepEqual(workSample(p,"quality-assurance",true).rows.map(r=>r[1]),["7","8","9"]);
+  const read=async()=>({...defaultPortfolioData,projects:[p]});
+  const target="portofolio";
+  for(const action of ["simulation","site","github"])
+    assert.equal(await eventKey({target,action,slug:p.slug},read),action+"/"+p.slug);
+  assert.equal(await eventKey({target,action:"tour"},read),"tour/portofolio");
+  assert.equal(await eventKey({target,action:"focus",slug:"programmer"},read),"focus/programmer");
+  assert.equal(await eventKey({target,action:"focus",slug:"unknown"},read),null);
+});
+
+test("The original-audio build keeps only the studio composition, even if the CMS lists songs",()=>{
+  const before=process.env.NEXT_PUBLIC_STUDIO_ORIGINAL_AUDIO_ONLY;
+  try{
+    process.env.NEXT_PUBLIC_STUDIO_ORIGINAL_AUDIO_ONLY="1";
+    const data={...defaultPortfolioData,studio:{playlist:[{id:"song",title:"Test song"}]}};
+    assert.deepEqual(content(data).music.map(s=>s.id),["studio"]);
+  }finally{
+    if(before===undefined)delete process.env.NEXT_PUBLIC_STUDIO_ORIGINAL_AUDIO_ONLY;
+    else process.env.NEXT_PUBLIC_STUDIO_ORIGINAL_AUDIO_ONLY=before;
+  }
+});
+
+test("Legacy tourism links follow the thesis, including reordered rows and hidden studies",()=>{
+  const old={slug:"tourism-bi-platform",githubUrl:"https://github.com/owner/web-profile"};
+  const ranah={slug:"project-1789027087178",isRanah:true};
+  for(const rows of [[old,ranah],[ranah,old]]){
+    assert.equal(resolvePublicProject(rows,"tourism-bi-platform"),ranah);
+    assert.equal(resolvePublicProject(rows,"studio-imam"),old);
+    assert.equal(resolvePublicProject(rows,ranah.slug),ranah);
+  }
+  assert.equal(resolvePublicProject([old],"tourism-bi-platform"),undefined);
+});
+
+test("Camera travel fits inside the 60-second route and preserves time to read",()=>{
+  const settings=studioSettings();
+  const steps=[5,7,8,7,10,4,4,7,8].map((s,i)=>({id:i,ms:s*1000,source:i?"monitor":"home"}));
+  settings.stops[4]={animation:false};
+  for(const travel of [0,350,850,1600]){
+    const plan=scheduleTour(steps,travel,settings);
+    assert.equal(plan[0].travel,0);
+    assert.equal(plan[4].travel,0);
+    assert.ok(plan.every(s=>s.ms>=3500));
+    assert.equal(plan.reduce((n,s)=>n+s.ms+s.travel,0),59500);
+  }
+});
+
+test("The projector explains KPR and Ranah in both languages without replacing CMS slides",async()=>{
+  for(const en of [true,false]){
+    for(const project of [{coursework:true,media:[{type:"image",src:"/studio/mortgage-id.svg"}]},
+      {isRanah:true,media:[{type:"image",src:"/images/projects/ranah-insight-comparison.webp"}]}]){
+      const frames=presentationFrames(project,en);
+      assert.equal(frames.length,3);
+      for(const f of frames){
+        assert.ok(f.alt);
+        assert.ok((await readFile("public"+f.src)).length>0);
+      }
+      const media=[{type:"image",src:"/my-project.webp"}];
+      assert.deepEqual(presentationFrames({...project,media},en),media);
+    }
+  }
+});
+
+test("Legacy aliases cannot mask another project and evidence links use valid URLs",()=>{
+  const data=structuredClone(defaultPortfolioData);
+  const p=data.projects[0];
+  p.aliases=["my-previous-project"];
+  const cv=data.profile.cvRoles[0];
+  cv.proofUrl="https://example.org/diagram.pdf";
+  assert.equal(resolvePublicProject(data.projects,p.aliases[0]),p);
+  assert.ok(validatePortfolio(data).success);
+  p.aliases.push(data.projects[1].slug);
+  assert.equal(validatePortfolio(data).success,false);
+  p.aliases=[];
+  cv.proofUrl="invalid";
+  assert.equal(validatePortfolio(data).success,false);
+});
+
+test("New projects can use a stable public name and retain role evidence after a CMS slug change",()=>{
+  const data=structuredClone(defaultPortfolioData);
+  const p=data.projects.find(p=>p.slug==="kpr-housing-platform");
+  const role=data.profile.cvRoles[0];
+  role.projectOrder=[p.id];
+  p.publicSlug="studi-pembiayaan";
+  p.slug="project-123456";
+  assert.equal(studyUrl(p,"id",role.id),"/projects/studi-pembiayaan?focus=programmer");
+  assert.deepEqual(content(data).cv[0].examples.map(c=>c.project.id),[p.id]);
+  p.publicSlug=data.projects.find(x=>x.id!==p.id).slug;
+  assert.equal(validatePortfolio(data).success,false);
 });

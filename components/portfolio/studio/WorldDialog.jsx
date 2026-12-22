@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { summaryUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
 import { roleEvidence, skillEvidence, proofSummary } from "@/lib/studioEvidence.mjs";
-import { visualStyles } from "@/lib/studioStyles.mjs";
+import { visualStyles, weatherOptions } from "@/lib/studioStyles.mjs";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { albumPhotos, collection, isIllustration } from "@/lib/studioCollection.mjs";
 import { Album, Newspaper } from "./StudioPrints";
-import { Playlist } from "./Player";
+import { Mixer, Playlist } from "./Player";
 import { FiCheck, FiLock, FiArrowLeft, FiArrowUpRight, FiArrowRight, FiX, FiDownload } from "react-icons/fi";
 import { projectCategories } from "@/lib/projectModel.mjs";
 import { stations, moods } from "@/lib/studioTour.mjs";
@@ -15,9 +16,9 @@ import ProjectFile from "./ProjectFile";
 
 const PortraitGallery=dynamic(()=>import("../hero/PortraitGallery"));
 
-function Archive({stop,deck,lang,navigate,quick}) {
-  const [query,setQuery]=useState("");
-  const [category,setCategory]=useState("");
+function Archive({stop,deck,lang,navigate,quick,archive}) {
+  const [query,setQuery]=useState(archive?.query || "");
+  const [category,setCategory]=useState(archive?.category || "");
   const en=lang==="en";
   const categories=Object.keys(projectCategories).filter(key=>deck.some(c=>c.project?.categories.includes(key)));
   const visible=deck.map((item,i)=>({item,i})).filter(({item})=>
@@ -34,9 +35,10 @@ function Archive({stop,deck,lang,navigate,quick}) {
     {stop.source==="cv" && <p className="cv-instruction">{en?"Choose a role to see related work, or download its PDF directly.":"Pilih posisi untuk melihat bukti kerja, atau langsung unduh PDF."}</p>}
     <div className="world-directory">
       {visible.map(({item,i})=>stop.source==="cv"?<div key={item.key} className="cv-choice">
-        <button onClick={()=>navigate(stop.id,i,"detail")}><span>{item.title}<small>{item.text}</small></span><FiArrowRight/></button>
+        <button onClick={()=>navigate(stop.id,i,"detail")}><span>{item.title}<small>{[item.fileInfo,en?"View evidence":"Lihat bukti"].filter(Boolean).join(" · ")}</small></span><FiArrowRight/></button>
         <a href={item.url} download data-role={item.role} aria-label={(en?"Download CV for ":"Unduh CV ")+item.title}><FiDownload/> PDF</a>
-      </div>:<button key={i} onClick={()=>navigate(stop.id,i,quick?"detail":"")}>
+      </div>:<button key={i} data-row={i} onClick={e=>navigate(stop.id,i,quick || item.project?"detail":"",false,
+        {query,category,index:i,scroll:e.currentTarget.closest("dialog").scrollTop})}>
         <span>{item.title}<small>{item.url?item.text:item.meta}</small></span><FiArrowRight/>
       </button>)}
       {!visible.length && <p>{en?"No matches. Try a different keyword.":"Tidak ada hasil. Coba kata lain."}</p>}
@@ -52,7 +54,8 @@ function Styles({controls,en}){
       return <button type="button" key={key} aria-pressed={styleId===key} disabled={locked}
         onClick={()=>chooseStyle(key)}>
         <span className="style-chip" style={{"--key":style.swatch[0],"--rim":style.swatch[1]}} aria-hidden="true"/>
-        <span>{style.name}<small>{locked?(en?"Find the No. 10 shirt on the chair":"Temukan jersey nomor 10 di kursi"):style[en?"en":"id"]}</small></span>
+        <span>{style.name}<small>{locked?(en?"Find the No. 10 shirt on the chair":"Temukan jersey nomor 10 di kursi"):style[en?"en":"id"]}</small>
+          {!locked && audio && <small>{controls.player.playlist.find(song=>song.id===style.song)?.title || "Jendela Sore"}</small>}</span>
         {locked?<FiLock/>:key===styleId?<FiCheck/>:<em>0{i+1}</em>}
       </button>;
     })}
@@ -94,22 +97,37 @@ function Notebook({en,controls}){
 }
 
 function Atmosphere({en,controls}) {
-  const {mood,lighting,reduced,paused,pauseMotion,audio,toggle,audioLabel,volume,setVolume}=controls;
+  const {mood,lighting,automatic,weatherChoice,weather,changeWeather,reduced,paused,pauseMotion,audio}=controls;
+  const locale=en?1:0;
   return <div className="world-preferences">
-    <fieldset><legend>{en?"Light outside":"Cahaya jendela"}</legend>
-      {Object.entries(moods).map(([key,labels])=><label key={key}>
-        <input type="radio" name="mood" checked={!controls.automatic && mood===key} onChange={()=>lighting(key)}/>{labels[en?1:0]}
-      </label>)}
-    </fieldset>
-    <label><input type="checkbox" checked={controls.automatic} onChange={e=>controls.toggleAutomatic(e.target.checked)}/>{en?"Follow Padang time (UTC+7)":"Ikuti waktu Padang (WIB)"}</label>
     {controls.roomStatus==="ready" && <button className="open-styles" onClick={()=>controls.openPanel("styles")}>
       <span>{en?"Visual style":"Gaya visual"}</span><strong>{visualStyles[controls.styleId].name}</strong><FiArrowRight/></button>}
+    <div className="studio-outside">
+      <label><span>{en?"Lighting":"Pencahayaan"}{automatic && " · "+moods[mood][locale]}</span>
+        <select value={automatic || mood} onChange={e=>lighting(e.target.value)}>
+          <option value="local">{en?"Local time":"Waktu setempat"}</option>
+          <option value="padang">{en?"Padang time (UTC+7)":"Waktu Padang (WIB)"}</option>
+          {Object.entries(moods).map(([key,labels])=><option key={key} value={key}>{labels[locale]}</option>)}
+        </select>
+      </label>
+      <label>{en?"Weather":"Cuaca"}
+        <select value={weatherChoice} onChange={e=>changeWeather(e.target.value)}>
+          {Object.entries(weatherOptions).map(([key,labels])=><option key={key} value={key}>
+            {labels[locale]}{key==="auto" && weatherChoice==="auto"?" · "+weatherOptions[weather][locale]:""}
+          </option>)}
+        </select>
+      </label>
+    </div>
     <label><input type="checkbox" checked={controls.lamp} onChange={()=>controls.setLamp(!controls.lamp)}/>{en?"Desk lamp":"Lampu meja"}</label>
-    <label>{en?"Render quality":"Kualitas tampilan"}<select value={controls.quality} onChange={e=>controls.changeQuality(e.target.value)}>
+    {audio && <label><input type="checkbox" checked={controls.player.muted} onChange={()=>controls.player.setMuted(!controls.player.muted)}/>
+      {en?"Mute all sounds":"Bisukan semua suara"} (M)</label>}
+    {audio && <Mixer {...{en,controls}}/>}
+    <label className="studio-quality">{en?"Render quality":"Kualitas tampilan"}<select value={controls.quality} onChange={e=>controls.changeQuality(e.target.value)}>
       <option value="auto">{en?"Automatic":"Otomatis"}</option><option value="low">{en?"Lightweight":"Ringan"}</option>
-      <option value="high">{en?"High":"Tinggi"}</option>
+      <option value="still">{en?"Still views":"Gambar studio"}</option><option value="high">{en?"High":"Tinggi"}</option>
     </select></label>
-    {controls.roomStatus==="fallback" && <p role="status">{en?"Using still views while WebGL is unavailable.":"Studio menampilkan gambar statis selama WebGL belum tersedia."}</p>}
+    {controls.roomStatus==="still" && <p>{en?"Still views are active. Choose Automatic to load 3D.":"Gambar studio aktif. Pilih Otomatis untuk memuat 3D."}</p>}
+    {controls.roomStatus==="fallback" && <p role="status">{en?"Using still views while WebGL is unavailable.":"Studio menampilkan gambar statis selama WebGL belum tersedia."} <button onClick={controls.retry}>{en?"Try again":"Coba lagi"}</button></p>}
     <div>
       <label><input type="checkbox" checked={reduced || paused} onChange={pauseMotion} disabled={reduced}
         aria-describedby={paused && !reduced?"motion-note":undefined}/>
@@ -117,8 +135,6 @@ function Atmosphere({en,controls}) {
       {paused && !reduced && <p id="motion-note">{en?"Scrolling jumps straight to each object. Uncheck to restore camera movement."
         :"Saat digulir, kamera langsung berpindah ke objek berikutnya. Hilangkan centang untuk mengembalikan gerakan kamera."}</p>}
     </div>
-    {audio && <><label className="world-volume">Volume<input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(e.target.valueAsNumber)}/><output>{volume}%</output></label>
-      <button className="world-cta" onClick={toggle}>{audioLabel}</button></>}
   </div>;
 }
 
@@ -126,12 +142,16 @@ function QuickAccess({stops,stop,en,navigate,decks,controls}) {
   function shortcut(source) {
     const target=stops.find(s=>s.source===source);
     if(!target)return null;
+    if(source==="cv" && controls.cvDownload)return <div className="focus-download" key="cv">{controls.cvDownload}</div>;
     const action=source==="music"?"playlist":source==="models"?"":source==="cv"?"quick":
       source==="connect" || decks[source].length===1?"detail":"quick";
-    return <button key={source} onClick={()=>navigate(target.id,0,action)}>{target.title}<FiArrowRight/></button>;
+    return <button key={source} onClick={()=>navigate(target.id,undefined,action)}>{target.title}<FiArrowRight/></button>;
   }
   return <>
+    {controls.roleButton}
+    {controls.role && controls.cvStop && <button className="role-contact" onClick={()=>navigate(controls.cvStop.id,decks.cv.indexOf(controls.role),"detail")}>{en?"View evidence":"Lihat bukti"} · {controls.role.title}<FiArrowRight/></button>}
     <nav className="world-directory" aria-label={en?"Portfolio":"Portofolio"}>
+      {!controls.preview && <a className="summary-shortcut" href={summaryUrl(en?"en":"id",controls.role?.role)}>{en?"Read summary":"Baca ringkasan"}<FiArrowRight/></a>}
       {["portofolio","experience","skills","education","certifications","cv","connect"].map(shortcut)}
     </nav>
     <details className="world-objects"><summary>Studio</summary>
@@ -159,15 +179,15 @@ function QuickAccess({stops,stop,en,navigate,decks,controls}) {
   </>;
 }
 
-function Evidence({links,stops,decks,navigate,role}) {
+function Evidence({links,stops,decks,navigate,role,en}) {
   return <div className="world-directory">
     {links.map(({source,card})=>{
       const stop=stops.find(s=>s.source===source);
       const i=decks[source].findIndex(c=>c.key===card.key);
       if(!stop || i<0)return null;
-      const description=proofSummary(card.project,role);
+      const description=proofSummary(card.project,role,en) || card.text || card.meta || card.tags?.slice(0,4).join(", ");
       return <button key={source+":"+i} onClick={()=>navigate(stop.id,i,"detail")}>
-        <span>{card.title}<small>{stop.title} · {description || card.meta || card.text}</small></span><FiArrowRight/>
+        <span>{card.title}<small>{[stop.title,description].filter(Boolean).join(" · ")}</small></span><FiArrowRight/>
       </button>;
     })}
   </div>;
@@ -202,10 +222,12 @@ function Skills({item,stops,decks,navigate,en}){
 
 function ExperiencePhoto({item,en}){
   const [large,setLarge]=useState(false);
+  const [failed,setFailed]=useState(false);
+  if(failed)return <p role="alert">{en?"Photo unavailable. ":"Foto belum bisa dimuat. "}<button className="underline" onClick={()=>setFailed(false)}>{en?"Try again":"Coba lagi"}</button></p>;
   return <figure className="experience-photo">
     <button type="button" aria-expanded={large} onClick={()=>setLarge(!large)}
       aria-label={large?(en?"Reduce photo":"Perkecil foto"):(en?"Enlarge photo":"Perbesar foto")}>
-      <Image unoptimized src={item.image} width={840} height={600} alt={item.title}/>
+      <Image unoptimized onError={()=>setFailed(true)} src={item.image} width={840} height={600} alt={item.title}/>
       <span>{large?(en?"Reduce":"Perkecil"):(en?"Enlarge":"Perbesar")}</span>
     </button>
     {isIllustration(item.image) && <figcaption>{en?"Illustration":"Ilustrasi"}</figcaption>}
@@ -222,22 +244,34 @@ function Document({role,portfolio,item,stop,lang,navigate,stops,decks}) {
   if(item.project) return <ProjectFile role={role} project={item.project} lang={lang} email={contact && profile.email}
     next={projects && decks.portofolio.length>1 && decks.portofolio[next]} onNext={()=>navigate(projects.id,next,"detail")}/>;
   return <article className="world-document">
-    <h2>{certificate?.name || item.title}</h2>
+    {certificate && certificate.name!==item.title && <h2>{certificate.name}</h2>}
     {item.meta && <strong>{item.meta}</strong>}
     {stop.source==="experience" && item.image && <ExperiencePhoto item={item} en={en}/>}
     {["about","monitor"].includes(stop.source) && <div className="cover-studio"><PortraitGallery name={profile.name} photo={profile.photo} lang={lang}/></div>}
     {stop.text && <p>{stop.text}</p>}
+    {item.internship && <h3>{en?"Team outcome":"Hasil tim"}</h3>}
     {(item.detail || item.text) && <p>{item.detail || item.text}</p>}
+    {item.exchangeKey!=null && stops.some(s=>s.source==="experience") && <button className="role-contact" onClick={()=>navigate(stops.find(s=>s.source==="experience").id,decks.experience.findIndex(c=>c.key===item.exchangeKey),"detail")}>{en?"Read about the exchange":"Baca pengalaman pertukaran"}<FiArrowRight/></button>}
+    {item.internship && <><h3>{en?"My contribution":"Kontribusi saya"}</h3>
+      <p>{en?"I led a team of three, designed the database in Lucidchart and integrated Midtrans. I tested the API in Postman and tracked issues in Trello.":"Saya memimpin tim tiga orang, merancang basis data di Lucidchart, dan mengintegrasikan Midtrans. Saya menguji API dengan Postman dan mencatat temuan di Trello."}</p>
+    </>}
+    {item.internship && <section className="studio-sample"><h3>{en?"How I checked access":"Cara saya menguji akses kelas"}</h3>
+      <ol>{(en?["Select a course and start checkout.","Complete payment through Midtrans.","Open the purchased materials using the buyer’s account."]:
+        ["Pilih kelas dan mulai pembelian.","Selesaikan pembayaran melalui Midtrans.","Buka materi kelas yang dibeli dari akun pembeli."]).map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>}
     {item.notes?.length>0 && <ul>{item.notes.map((note,i)=><li key={i}>{note}</li>)}</ul>}
     {!item.skills && item.tags?.length>0 && <p>{item.tags.join(" · ")}</p>}
     {item.skills && <Skills {...{item,stops,decks,navigate,en}}/>}
     {item.url && <>
+      {item.opening && item.opening!==item.text && <p>{item.opening}</p>}
+      {item.proofUrl && <a className="role-contact" href={item.proofUrl} target="_blank" rel="noreferrer">
+        {en?"Open supporting material":"Buka lampiran bukti"} · {item.title}<FiArrowRight/></a>}
+      {item.proofImage && <figure><Image unoptimized src={item.proofImage} alt={item.proofLabel || item.title} width={800} height={480}/><figcaption>{item.proofLabel}</figcaption></figure>}
       <div className="cv-actions">
         <a className="world-cta" href={item.url} download data-role={item.role}><FiDownload/>{en?"Download CV":"Unduh CV"}</a>
         <button onClick={()=>navigate(stop.id,0,"quick")}>{en?"Other roles":"Posisi lain"}</button>
       </div>
       {stops.some(s=>s.source==="monitor") && <button className="role-contact" onClick={()=>navigate(stops.find(s=>s.source==="monitor").id)}>{en?"Explore studio":"Jelajahi studio"} · {item.title}<FiArrowRight/></button>}
-      <Evidence role={item.focus ?? item.role} links={roleEvidence(item,decks)} {...{stops,decks,navigate}}/>
+      <Evidence en={en} role={item.focus ?? item.role} links={roleEvidence(item,decks)} {...{stops,decks,navigate}}/>
       {contact && <button className="role-contact" onClick={()=>navigate(contact.id)}>{en?"Contact":"Hubungi"} {profile.name}<FiArrowRight/></button>}
     </>}
     {certificate && <>
@@ -246,7 +280,7 @@ function Document({role,portfolio,item,stop,lang,navigate,stops,decks}) {
           <Image fill sizes="(max-width: 800px) 95vw, 780px" className="certificate-image" src={src} alt={item.title+(i?(en?" · Appendix":" · Lampiran"):"")}/>
         </CertificateZoom>)}
       {certificate.certificateUrl && <a className="world-cta" href={certificate.certificateUrl} target="_blank" rel="noreferrer">
-        {en?"Verify credential":"Verifikasi sertifikat"} <FiArrowUpRight/></a>}
+        {/\.pdf(?:\?|$)/i.test(certificate.certificateUrl)?(en?"Open certificate PDF":"Buka sertifikat PDF"):(en?"Verify with issuer":"Verifikasi di penerbit")} <FiArrowUpRight/></a>}
     </>}
     {stop.source==="connect" && <>
       <div className="world-actions"><a className="world-cta" href={"mailto:"+profile.email}>{en?"Send email":"Kirim email"}</a>
@@ -268,8 +302,12 @@ export default function WorldDialog({panel,stops,stop,deck,item,lang,portfolio,n
   useLayoutEffect(()=>{
     const node=dialog.current;
     node.showModal();
+    if(list && controls.archive){
+      node.querySelector('[data-row="'+controls.archive.index+'"]')?.focus({preventScroll:true});
+      node.scrollTop=controls.archive.scroll;
+    }
     return ()=>node.close();
-  },[]);
+  },[list,controls.archive]);
   function click(e) {
     if(e.target===dialog.current) return close();
     const href=e.target.closest("a")?.getAttribute("href");
@@ -284,16 +322,19 @@ export default function WorldDialog({panel,stops,stop,deck,item,lang,portfolio,n
   return <dialog ref={dialog} onCancel={e=>{e.preventDefault();close();}} onClick={click}
     className="world-dialog" data-print={photos?"album":news?"paper":undefined} data-case={!styles && !notes && !news && !!item.project && !list && !menu && !atmosphere && !playlist && !photos} aria-labelledby="sheet-title">
     <div className="world-file">
-      <header><h2 id="sheet-title">{styles?(en?"Visual style":"Gaya visual"):notes?"After Hours":news?"Daily Bugle":playlist?"Playlist":photos?(en?"Photo album":"Album foto"):menu?(en?"Portfolio":"Portofolio"):atmosphere?(en?"Studio settings":"Suasana studio"):stop.title}</h2>
+      <header><h2 id="sheet-title">{styles?(en?"Visual style":"Gaya visual"):notes?"After Hours":news?"Daily Bugle":playlist?"Playlist":photos?(en?"Photo album":"Album foto"):menu?(en?"Portfolio":"Portofolio"):atmosphere?(en?"Studio settings":"Suasana studio"):(list?stop.title:item.title)}</h2>
+        {(panel==="detail" || panel==="direct") && item.project && !controls.preview &&
+          <a className="study-language" href={studyUrl(item.project,en?"id":"en",controls.role?.role)} hrefLang={en?"id":"en"}>{en?"ID":"EN"}</a>}
         {panel==="detail" && controls.cvStop && decks.cv[controls.returnRole] &&
-          <button className="return-role" title={decks.cv[controls.returnRole].title} onClick={()=>navigate(controls.cvStop.id,controls.returnRole,"detail")}>
+          <button className="return-role" title={decks.cv[controls.returnRole].title} onClick={item.project?close:()=>navigate(controls.cvStop.id,controls.returnRole,"detail")}>
             <FiArrowLeft/><span>{en?"Back to CV":"Kembali ke CV"}</span>
           </button>}
         <button onClick={close} aria-label={en?"Close":"Tutup"}><FiX/></button></header>
+      {controls.downloadError && <p role="alert">{en?"CV unavailable. Try again or ":"CV belum tersedia. Coba lagi atau "}<a className="underline" href={"mailto:"+portfolio.profile.email}>{en?"contact Imam":"hubungi Imam"}</a>.</p>}
       {styles?<Styles {...{en,controls}}/>:notes?<Notebook {...{en,controls}}/>:playlist?<Playlist player={controls.player} en={en}/>:photos?<Album photos={album} removePhoto={controls.removePhoto} error={controls.photoError} en={en} instant={controls.instant} play={controls.player.play}/>:
         news?<Newspaper stories={controls.stories} en={en} navigate={navigate}/>:
         atmosphere?<Atmosphere {...{en,controls}}/>:menu?<QuickAccess {...{stops,stop,en,navigate,decks,controls}}/>:
-        list?<Archive {...{deck,stop,lang,navigate,quick}}/>:<Document role={controls.role} {...{portfolio,stop,item,lang,navigate,stops,decks}}/>}
+        list?<Archive archive={controls.archive} {...{deck,stop,lang,navigate,quick}}/>:<Document role={controls.role} {...{portfolio,stop,item,lang,navigate,stops,decks}}/>}
     </div>
   </dialog>;
 }

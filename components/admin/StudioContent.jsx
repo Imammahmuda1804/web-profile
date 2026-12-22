@@ -6,7 +6,7 @@ import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 import { projectWriting } from "@/lib/studioWriting.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { cvCategories } from "@/lib/cv.mjs";
-import { studioSettings, stations } from "@/lib/studioTour.mjs";
+import { builtInMusic, studioSettings, stations } from "@/lib/studioTour.mjs";
 
 export function StudioReport({portfolio,onRestore,revision,onBusy}) {
   const [report,setReport]=useState(null);
@@ -37,9 +37,9 @@ export function StudioReport({portfolio,onRestore,revision,onBusy}) {
   const categories=cvCategories(portfolio.profile);
   const contact={email:"Kirim email",linkedin:"LinkedIn",copy:"Salin email"};
   function label(group,key) {
-    if(group==="download")return categories.find(c=>String(c.id)===key)?.label || key;
+    if(group==="download" || group==="focus")return categories.find(c=>String(c.id)===key)?.label || key;
     if(group==="contact")return contact[key] || key;
-    if(group==="" || group==="exit")return settings.stops[key]?.title || stations[settings.stops[key]?.source || key]?.[1] || key;
+    if(group==="" || group==="tour" || group==="exit")return settings.stops[key]?.title || stations[settings.stops[key]?.source || key]?.[1] || key;
     const project=projects.find(p=>p.slug===key);
     return project?.isRanah?"Ranah Insight":project?.title || key;
   }
@@ -53,9 +53,9 @@ export function StudioReport({portfolio,onRestore,revision,onBusy}) {
         </select>
       </label>
       {days>0 && <p>Data lama tanpa tanggal hanya tersedia di Keseluruhan.</p>}
-      {counts?<><p>{localTraffic?"Data lokal. ":""}Hitungan mencakup tindakan berulang. Pratinjau editor dikecualikan. Klik unduh menunjukkan permintaan PDF.</p>
-        {[["project","Studi kasus dibuka"],["download","Klik unduh CV"],["demo","Klik demo dan situs proyek"],
-          ["github","Klik GitHub proyek"],["contact","Klik kontak"],["","Bagian dibuka"],["exit","Bagian terakhir saat halaman ditutup"]].map(([group,title])=>{
+      {counts?<><p>{localTraffic?"Data lokal. ":""}Hitungan mencakup tindakan berulang. Pratinjau editor dikecualikan. Klik unduh menunjukkan permintaan PDF. Klik kontak hanya mencatat tindakan membuka atau menyalin.</p>
+        {[["project","Studi kasus dibuka"],["download","Klik unduh CV"],["focus","Posisi dipilih"],["simulation","Klik simulasi"],["site","Klik situs proyek"],["tour","Tahap tur otomatis"],["demo","Demo dan situs sebelum pembaruan"],
+          ["github","Klik GitHub proyek"],["contact","Klik kontak"],["","Bagian dibuka secara manual"],["exit","Bagian terakhir saat halaman ditutup"]].map(([group,title])=>{
           const rows=Object.entries(counts).filter(([key])=>group?key.startsWith(group+"/"):!key.includes("/")).sort((a,b)=>b[1]-a[1]);
           return <section key={group} className="mt-5">
             <h3 className="font-semibold">{title}</h3>
@@ -106,7 +106,7 @@ export function StudioPlaylist({settings,change,onBusy}) {
   }
 
   return <>
-    <p>Unggahan tersedia untuk publik. Pilih musik yang boleh Anda bagikan. Lagu aktif paling atas dipilih saat kunjungan pertama. Jendela Sore, I Really Want to Stay at Your House, dan Lumière tersedia sebagai lagu bawaan.</p>
+    <p>Unggahan tersedia untuk publik. Pilih musik yang boleh Anda bagikan. Lagu aktif paling atas dipilih saat kunjungan pertama. Lagu bawaan meliputi {new Intl.ListFormat("id").format(builtInMusic.map(song=>song.title))}.</p>
     <label>Tambah MP3, maksimal 4 MB per lagu<input type="file" multiple accept="audio/mpeg" onChange={upload}/></label>
     {playlist.map((song,i)=>{
       function edit(patch){change("playlist",playlist.map(s=>s.id===song.id?{...s,...patch}:s));}

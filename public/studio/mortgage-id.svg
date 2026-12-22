@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img">
+  <title>Alur pengajuan KPR</title>
+  <rect width="960" height="600" fill="#fcf5e8"/>
+  <g fill="#29261f" font-family="Arial,sans-serif">
+    <text x="66" y="82" font-size="32" font-weight="bold" letter-spacing="3">ALUR PENGAJUAN KPR</text>
+    <path d="M68 115H892M105 200V477" stroke="#bd5936" stroke-width="4"/>
+    <path d="M705 267l90-76 92 76v95H705zm0 0h182m-115 95v-58h45v58m25-129v-35h24v56" stroke="#aa421d" stroke-width="8" fill="none" stroke-linejoin="round"/>
+    <g transform="translate(105 202)"><circle r="37" fill="#a83811"/><text text-anchor="middle" y="11" font-size="31" fill="#fff">01</text><text x="77" y="-3" font-size="40" font-weight="bold">Simulasi</text><text x="77" y="40" font-size="30">Hitung angsuran per bulan</text></g>
+    <g transform="translate(105 339)"><circle r="37" fill="#a83811"/><text text-anchor="middle" y="11" font-size="31" fill="#fff">02</text><text x="77" y="-3" font-size="40" font-weight="bold">Pengajuan</text><text x="77" y="40" font-size="30">Admin memeriksa berkas</text></g>
+    <g transform="translate(105 476)"><circle r="37" fill="#a83811"/><text text-anchor="middle" y="11" font-size="31" fill="#fff">03</text><text x="77" y="-3" font-size="40" font-weight="bold">Pembayaran</text><text x="77" y="40" font-size="30">Konfirmasi via webhook Midtrans</text></g>
+  </g>
+</svg>

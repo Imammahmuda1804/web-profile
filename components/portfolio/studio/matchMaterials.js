@@ -24,7 +24,7 @@ export function dressFootballProps(parts,base,request) {
   bumpMap.wrapS=THREE.RepeatWrapping;
   assign("Football","MATCH_LEATHER",{bumpMap,bumpScale:.0065,roughness:.46});
   assign("GoldenBall","MATCH_GOLD",{bumpMap,bumpScale:.0038,roughness:.2,metalness:.91});
-  assign("Jersey","MATCH_KIT",{map:texture("jersey23.jpg",true),roughness:.81});
+  assign("Jersey","MATCH_KIT",{map:texture("jersey23.jpg",true),roughness:.72});
   parts.Jersey.material.defines.STUDIO_JERSEY=1;
   assign("Scarf","MATCH_KIT",{map:texture("scarf23.jpg",true),roughness:.93});
   return ()=>{maps.forEach(m=>m.dispose());finishes.forEach(m=>m.dispose());};
@@ -36,7 +36,16 @@ export const matchPigment=`
     float tooth=fract(52.982*fract(dot(floor(vBumpMapUv*vec2(2670.,1335.)),vec2(.06711,.005837))));
     diffuseColor.rgb*=mix(vec3(.004,.007,.013),vec3(.95,.92,.88),pow(panel.g,1.63))*(.923+.154*tooth);
   #endif
-  #ifdef MATCH_KIT
+  #ifdef STUDIO_JERSEY
+    // Interlocking knit follows the shirt UVs. Blend to solid pigment before
+    // stitches fall below a pixel in the room view.
+    vec2 stitch=vMapUv*vec2(226.,340.);
+    vec2 footprint=fwidth(stitch);
+    float detail=1.-smoothstep(.23,.55,max(footprint.x,footprint.y));
+    float rib=cos(6.283185*stitch.x);
+    float knit=sin(6.283185*stitch.y+1.72*rib);
+    diffuseColor.rgb*=1.+detail*(.037*rib+.062*knit);
+  #elif defined(MATCH_KIT)
     vec2 thread=vMapUv*vec2(440.,665.);
     float fade=1.-smoothstep(.2,.63,max(fwidth(thread.x),fwidth(thread.y)));
     diffuseColor.rgb*=1.-.052*fade*(1.+sin(thread.x*6.283)*cos(thread.y*6.283));
@@ -46,6 +55,11 @@ export const matchPigment=`
 // Local reflections of the window, ceiling strips and warm floor. Analytic
 // lighting avoids a cube capture on each frame or an extra HDR download.
 export const trophyLight=`
+  #ifdef STUDIO_JERSEY
+    // Soft grazing reflection from the knit at the creases and cuff edges.
+    float nap=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+    outgoingLight+=nap*(.095*diffuseColor.rgb+vec3(.007,.007,.009));
+  #endif
   #ifdef MATCH_GOLD
     vec3 ref=inverseTransformDirection(reflect(vec3(0.,0.,-1.),normal),viewMatrix);
     vec3 plate=texture2D(bumpMap,vBumpMapUv).rgb;

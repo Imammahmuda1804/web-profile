@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState } from "react";
 import { FiChevronDown, FiExternalLink, FiPlus, FiSearch, FiStar, FiTrash2 } from "react-icons/fi";
+import { projectSlug } from "@/lib/portfolioRoutes.mjs";
+import { studyFigures } from "@/lib/roleProof.mjs";
 import { missingFields } from "@/lib/publication.mjs";
 import ProjectAttachments from "./ProjectAttachments";
 import ImageUpload from "./ImageUpload";
@@ -39,15 +41,43 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
   const selected = project.categories?.length ? project.categories : [project.category].filter(Boolean);
   const study = project.caseStudy || {};
   const missing=missingFields(project);
+  const figures=studyFigures({...project,isRanah:projectSlug(project)==="ranah-insight"});
+  function updateFigure(key,value){
+    update({...project,proof:{...figures,[key]:value}});
+  }
   return <article className="cms-project-fields" aria-labelledby="cms-edit-project-title">
     <div className="cms-project-fields-head">
       <h2 tabIndex={-1} ref={headingRef} id="cms-edit-project-title">{projectTitle(project)}</h2>
-      {published ? <a className="cms-inline-link" href={`/projects/${project.slug}`} target="_blank" rel="noreferrer">Buka halaman publik<FiExternalLink aria-hidden="true" /></a>
+      {published ? <a className="cms-inline-link" href={`/projects/${projectSlug(project)}`} target="_blank" rel="noreferrer">Buka halaman publik<FiExternalLink aria-hidden="true" /></a>
         : <p className="cms-project-unpublished">Belum dipublikasikan</p>}
       <button type="button" className="admin-button cms-feature-toggle" aria-label="Tandai sebagai proyek pilihan" aria-pressed={featured} onClick={toggle}>
         <FiStar aria-hidden="true" />{featured ? "Proyek pilihan" : "Jadikan pilihan"}
       </button>
     </div>
+    {!published && project.slug.startsWith("project-") && project.slug!=="project-1789027087178" &&
+      <Field label="Alamat publik proyek" hint="Pakai huruf kecil, angka, dan tanda hubung. Alamat dikunci setelah publikasi."
+        maxLength={100} value={project.publicSlug || ""} onChange={value=>update({...project,publicSlug:value.toLowerCase().replace(/[^a-z0-9-]+/g,"-")})}/>}
+    <details className="cms-project-group">
+      <summary>Pengalihan alamat lama{project.aliases?.length?" · "+project.aliases.length:""}</summary>
+      <p>Tujuan · /projects/{projectSlug(project)}. Berlaku juga untuk halaman Inggris.</p>
+      {projectSlug(project)==="ranah-insight" && <p>Otomatis dari tourism-bi-platform dan project-1789027087178.</p>}
+      <Field label="Alamat lama" hint="Tulis bagian setelah /projects/ dengan huruf kecil dan tanda hubung. Pisahkan dengan koma. Contoh: aplikasi-lama, aplikasi-2025"
+        value={project.aliases?.join(",") || ""} maxLength={1211} onChange={value=>update({...project,aliases:value?value.toLowerCase().replace(/\s+/g,"").split(","):[]})}/>
+    </details>
+    {projectSlug(project)==="ranah-insight" && <details className="cms-project-group">
+      <summary>Angka hasil dan pengujian</summary>
+      <div className="cms-project-group-body">
+        {["Situs wisatawan","Panel admin","Aplikasi seluler"].map((name,i)=><label key={name}>Skenario uji · {name}
+          <input type="number" min="0" step="1" value={figures.tests?.[i] ?? ""} onChange={e=>{
+            const counts=[...(figures.tests || [0,0,0])];
+            counts[i]=Number(e.target.value);
+            updateFigure("tests",counts);
+          }}/></label>)}
+        {Object.entries({reviews:"Jumlah ulasan",topics:"Jumlah topik",accuracy:"Akurasi sentimen (%)"}).map(([key,label])=><label key={key}>{label}
+          <input type="number" min={key==="accuracy"?0:1} max={key==="accuracy"?100:undefined} step={key==="accuracy"?0.01:1} value={figures[key] ?? ""} onChange={e=>updateFigure(key,e.target.value===""?undefined:Number(e.target.value))}/>
+        </label>)}
+      </div>
+    </details>}
     <div className="cms-readiness">
       <label><input type="checkbox" checked={!!project.draft} onChange={e=>update({...project,draft:e.target.checked})}/> Simpan sebagai draf</label>
       {project.draft && <p>Setelah publikasi, proyek ini hanya ada di CMS. Hapus centang dan publikasikan untuk menampilkannya.</p>}
@@ -122,13 +152,13 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
   </article>;
 }
 
-export default function ProjectEditor({ projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
+export default function ProjectEditor({ initialSlug, projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
   const searchId = useId();
   const heading = useRef(null);
   const searchInput = useRef(null);
   const [search, setSearch] = useState("");
   const [featuredOnly, setFeaturedOnly] = useState(false);
-  const [active, setActive] = useState(null);
+  const [active, setActive] = useState(initialSlug ?? null);
   const chosen = new Set(featuredSlugs);
   const query = search.trim().toLocaleLowerCase("id");
   const directory = featuredOnly ? featuredSlugs.map(slug => projects.find(p => p.slug === slug)).filter(Boolean) : projects;
@@ -143,7 +173,7 @@ export default function ProjectEditor({ projects, featuredSlugs, publishedProjec
   function create(copy) {
     const id = crypto.randomUUID();
     const slug = `project-${id}`;
-    const project = copy?.slug ? {...structuredClone(copy),id,slug,title:copy.title+" (salinan)",title_en:copy.title_en?copy.title_en+" (copy)":""} : { id, slug, title: "", description: "", images: [], categories: [], techBadges: [] };
+    const project = copy?.slug ? {...structuredClone(copy),id,slug,publicSlug:"",aliases:[],title:copy.title+" (salinan)",title_en:copy.title_en?copy.title_en+" (copy)":""} : { id, slug, title: "", description: "", images: [], categories: [], techBadges: [] };
     onChange([{...project,draft:true}, ...projects]);
     setSearch("");
     setFeaturedOnly(false);

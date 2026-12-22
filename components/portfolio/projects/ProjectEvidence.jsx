@@ -37,24 +37,20 @@ export function RanahMetrics({ result, lang }) {
   return values && <MetricList labels={resultLabels[lang]} values={values} className="project-metrics-strip" ambient />;
 }
 
-export default function ProjectEvidence({ slug, lang, result, isRanah = false, detailed = false }) {
+export default function ProjectEvidence({ slug, lang, result, figures, isRanah = false, detailed = false }) {
   const en = lang === "en";
   if (isRanah) {
-    const values = getResultValues(result, lang);
-    if (!values) return null;
+    const format=n=>n?.toLocaleString(en?"en-US":"id-ID");
+    const values=figures?.tests?[format(figures.reviews),figures.accuracy!=null?format(figures.accuracy)+"%":null,String(figures.tests.reduce((a,b)=>a+b,0))]:getResultValues(result,lang);
+    if(!values)return null;
     const labels=[...resultLabels[lang]];
-    const topics=result.match(/(\d+)\s+(?:valid )?(?:topik|topics)\b/i);
-    if(topics){
-      labels.push(en?"Review topics":"Topik ulasan");
-      values.push(topics[1]);
-    }
+    if(figures?.topics){labels.push(en?"Review topics":"Topik ulasan");values.push(String(figures.topics));}
+    const valid=values.map(Boolean);
     return (
       <div className="project-evidence">
         <p className="evidence-label">{en ? "Final project results" : "Hasil tugas akhir"}</p>
-        <MetricList labels={labels} values={values} className="evidence-metrics" />
-        {detailed && values[2] === "48" && <p className="evidence-result">{en
-          ? "I tested 22 scenarios on the traveler website, 20 in the admin panel and 6 in the mobile app."
-          : "Saya menguji 22 skenario di situs wisatawan, 20 di panel admin, dan 6 di aplikasi seluler."}</p>}
+        <MetricList labels={labels.filter((_,i)=>valid[i])} values={values.filter(Boolean)} className="evidence-metrics" />
+
       </div>
     );
   }

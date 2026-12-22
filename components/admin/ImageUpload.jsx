@@ -8,7 +8,7 @@ import { isPortfolioImage, MAX_IMAGE_BYTES } from "@/lib/portfolioImages.mjs";
 
 const Library=createContext([]);
 export function MediaLibrary({portfolio,children}){
-  const all=[portfolio.profile.photo,...studioImages(portfolio.studio),portfolio.studio?.seo?.image,
+  const all=[portfolio.profile.photo,...(portfolio.profile.cvRoles || []).map(r=>r.proofImage),...studioImages(portfolio.studio),portfolio.studio?.seo?.image,
     ...(portfolio.studio?.playlist || []).map(s=>s.cover),...portfolio.techStack.map(t=>t.image),...portfolio.socialLinks.map(s=>s.image),
     ...portfolio.experiences.map(e=>e.image),...portfolio.certifications.flatMap(c=>[c.image,c.appendixImage]),...portfolio.projects.flatMap(p=>[...(p.images || []),...(p.media || []).map(m=>m.type==="image"?m.src:m.poster)])];
   return <Library.Provider value={[...new Set(all.filter(src=>src && isPortfolioImage(src)))]}>{children}</Library.Provider>;

@@ -37,9 +37,7 @@ export default function RanahDemo({ lang }) {
   return <section id="ranah-demo" className="ranah-demo" aria-labelledby="ranah-demo-title">
     <div className="ranah-demo-head">
       <SectionTitle id="ranah-demo-title" reveal>{en ? "Explore Ranah Insight" : "Jelajahi Ranah Insight"}</SectionTitle>
-      <a className="editorial-arrow-link" href="https://www.ranahinsight.web.id/" target="_blank" rel="noreferrer">
-        {en ? "Open Ranah Insight" : "Buka Ranah Insight"}<FiArrowUpRight aria-hidden="true" />
-      </a>
+
     </div>
     <div className="ranah-desk">
       <div className="ranah-desk-controls" role="group" aria-label={en ? "Product screens" : "Layar aplikasi"}>

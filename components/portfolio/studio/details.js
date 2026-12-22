@@ -7,6 +7,27 @@ import { cinema } from "./cinema";
 export function dressStudio(scene,parts, request, signal, editorFont) {
   const planes = [];
   let disposed = false;
+  let scanFrame=0;
+  // Wipe only the monitor texture. Keep the camera and the surrounding room still.
+  function revealScreen(ctx,texture,frames){
+    const {width:w,height:h}=ctx.canvas;
+    const start=performance.now();
+    frames.getContext("2d").drawImage(ctx.canvas,0,h);
+    function draw(now){
+      const t=Math.min(1,(now-start)/340);
+      const y=Math.round(h*(1-(1-t)**2));
+      ctx.drawImage(frames,0,-h);
+      if(y<h){
+        ctx.drawImage(frames,0,y,w,h-y,0,y,w,h-y);
+        ctx.fillStyle="#94e8d991";
+        ctx.fillRect(0,y,w,3);
+        scanFrame=requestAnimationFrame(draw);
+      }else scanFrame=0;
+      texture.needsUpdate=true;
+      request();
+    }
+    draw(start);
+  }
   function panel(parent, width, height, x, y, z, horizontal = false,angle=0) {
     const surface = document.createElement("canvas");
     surface.width = width<.4?256:width<.65?512:768;
@@ -22,13 +43,21 @@ export function dressStudio(scene,parts, request, signal, editorFont) {
     parent.add(mesh);
     planes.push(mesh);
     let previous;
-    return (title,subtitle="",src="",dark=false,tint="",sample=null) => {
+    return (title,subtitle="",src="",dark=false,tint="",sample=null,switching=false) => {
       mesh.visible=!!title;
       if(!title) return;
       const key=JSON.stringify([title,subtitle,src,dark,tint,sample]);
-      if(key===previous) return;
+      const monitor=parent===parts.Monitor;
+      if(key===previous && !(monitor && scanFrame && latest.instant)) return;
+      if(monitor)cancelAnimationFrame(scanFrame);
       previous=key;
       const w=surface.width,h=surface.height;
+      let frames;
+      if(switching){
+        frames=document.createElement("canvas");
+        frames.width=w;frames.height=h*2;
+        frames.getContext("2d").drawImage(surface,0,0);
+      }
       ctx.fillStyle=tint || (dark?"#142429":"#fff2d7");
       ctx.fillRect(0,0,w,h);
       if(parent===parts.Tablet && title==="PLAYER 01"){
@@ -109,6 +138,7 @@ export function dressStudio(scene,parts, request, signal, editorFont) {
         sheen.addColorStop(1,"#ffffff04");
         ctx.fillStyle=sheen;
         ctx.fillRect(0,0,w,h);
+        if(frames)revealScreen(ctx,texture,frames);
         texture.needsUpdate=true;
         return;
       }
@@ -204,6 +234,8 @@ export function dressStudio(scene,parts, request, signal, editorFont) {
 
   function monitor(state) {
     const {id,profile,instant,intro,documentOpen}=state;
+    const switching=latest && latest.id===id && latest.screen!==state.screen && !instant &&
+      !state.inspect && !documentOpen && state.quality!=="low";
     latest=state;
     const key=JSON.stringify([state.effect,id,profile.name,state.field,instant,intro,documentOpen,state.screen,state.inspect,state.quality]);
     if(previous===key) return;
@@ -222,7 +254,7 @@ export function dressStudio(scene,parts, request, signal, editorFont) {
       typeGreeting();return;
     }
     const active=id==="monitor" || id==="home";
-    display(active?profile.name:"</>",active?state.field:"","",true,"",active?state.screen:null);
+    display(active?profile.name:"</>",active?state.field:"","",true,"",active?state.screen:null,active && switching);
     if(id!=="home" || instant || intro || documentOpen || state.screen || state.inspect || state.quality==="low") return;
     const code="<h1>"+profile.name+"</h1>";
     let count=0;
@@ -269,6 +301,7 @@ export function dressStudio(scene,parts, request, signal, editorFont) {
       memories.dispose();
       clearTimeout(typing);
       clearTimeout(saver);
+      cancelAnimationFrame(scanFrame);
       for(const mesh of planes) {
         mesh.material.map.dispose();
         mesh.material.dispose();

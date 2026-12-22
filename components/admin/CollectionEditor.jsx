@@ -19,7 +19,7 @@ const achievements = [
   { name: "description_en", label: "Deskripsi (English)", multiline: true },
 ];
 
-export default function CollectionEditor({ kind, portfolio, rows, onChange, onBusy }) {
+export default function CollectionEditor({ initialId, kind, portfolio, rows, onChange, onBusy }) {
   if (kind === "achievements") {
     return <Records title="Prestasi" rows={rows} fields={achievements} onChange={onChange}
       create={() => ({ id: crypto.randomUUID(), title: "", institution: "" })} />;
@@ -40,7 +40,7 @@ export default function CollectionEditor({ kind, portfolio, rows, onChange, onBu
   }
 
   if (kind === "experiences") {
-    return <ExperienceEditor {...{portfolio, rows, onChange, onBusy}} />;
+    return <ExperienceEditor {...{initialId, portfolio, rows, onChange, onBusy}} />;
   }
 
   if (kind === "skillCategories") {

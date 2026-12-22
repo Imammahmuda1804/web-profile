@@ -1,6 +1,6 @@
 # Studio Imam · progres
 
-Edit melalui MCP Blender Lab di jendela aktif. Periksa lokasi berkas dan suntingan pengguna sebelum melanjutkan. Ekspor CP-23 memakai `studio/Studio-Imam-23.blend`. Baca DESIGN-3D.md dan INTERACTIONS.md untuk arah desain.
+Edit melalui MCP Blender Lab di jendela aktif. Periksa lokasi berkas dan suntingan pengguna sebelum melanjutkan. Ekspor CP-26 memakai `studio/Studio-Imam-26.blend`. Baca DESIGN-3D.md dan INTERACTIONS.md untuk arah desain.
 
 - CP-00 · Hash salinan Blender cocok. Arsip kode dan aset awal disimpan di studio/checkpoints. Tahap berikutnya ialah komposisi, model dan ekspor dari sesi aktif.
 - CP-01 · Meja, jam, lanskap dan buku dipisahkan dari interior dalam sesi aktif. Backup komposisi tersimpan. Lanjut ke perangkat.
@@ -49,3 +49,9 @@ Kedua judul lama dipetakan ke R4 saat membaca data lama. Judul lain yang dimasuk
 - CP-23 · Cadangan sesi aktif ada di `studio/checkpoints/CP23-active.blend` dan `studio/checkpoints/CP23-first-pass.blend`. Keempat objek tetap memakai nama semula. Jersey dan syal memakai UV dari dua foto pengguna. Bola memakai bola UV 5.040 segitiga dan peta alur panel. Ballon d’Or memakai logam, ukiran, dudukan mineral dan refleksi cahaya studio. GLB akhir berisi 86 mesh dengan 149.736 segitiga jarak dekat dan 90.458 segitiga jarak jauh.
 
 - Papan pengalaman · Situs menata hingga lima bingkai dari mesh Memento sesuai urutan gambar di CMS. Daftar dan detail memakai seluruh pengalaman. Latar mode statis ada di `public/studio/experience-board.webp`. Berkas Blender dan GLB CP-23 tetap sama.
+
+- CP-24 · Perubahan jersey dikerjakan lewat MCP Blender Lab pada sesi CP-23. Sumber aktif sekarang `studio/Studio-Imam-24.blend`. Cadangan sebelum penyuntingan ada di `studio/checkpoints/CP24-before-jersey.blend`. `studio/drape24.py` mencatat perubahan titik kain pada mesh jersey yang sudah ada. Kain ditahan di bahu, dijatuhkan dalam 48 langkah relaksasi dengan batas permukaan kursi, lalu posisi akhirnya disimpan di mesh. Pratinjau dan hasil ekspor tidak menunjukkan perpotongan dengan Chair atau Lumbar pada pose istirahat. GLB berisi 86 mesh, 149.736 segitiga dekat dan 90.458 jauh. Hanya atribut Jersey yang berubah. Gambar siang dan malam telah dirender ulang.
+
+- CP-25 · Kerah jersey disunting di sesi MCP Blender Lab CP-24. Cadangan ada di `studio/checkpoints/CP25-jersey-before.blend`. Bukaan menembus dua lapis kain, dengan tepi kuning melengkung dan lapisan dalam biru tua. Tidak ada perpotongan dengan Chair dan Lumbar. Ekspor situs memuat 86 mesh, 149.940 segitiga jarak dekat dan 90.662 jarak jauh. Hanya Jersey yang berubah. Kamera koleksi melihatnya sedikit lebih tinggi agar bukaan terlihat.
+
+- CP-26 · Jersey disunting melalui MCP Blender Lab pada sesi CP-25. Cadangan ada di `studio/checkpoints/CP26-shirt-before.blend`. Kain ditata dengan 64 langkah relaksasi terhadap sandaran dan penyangga punggung. Sambungan lengan, lipatan bahu, bagian dalam dan tekstur rajut diperbaiki. GLB mempertahankan 86 mesh dengan 149.948 segitiga jarak dekat dan 90.670 jarak jauh. Hanya atribut Jersey yang berubah. Uji ekspor memeriksa bukaan leher, kedua bahu, ruang kosong di depan dan kemiringan ujung bawah.

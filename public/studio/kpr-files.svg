@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+ <rect width="960" height="540" fill="#fcf5e8"/>
+ <g font-family="Arial,sans-serif" font-size="32" font-weight="bold" fill="#29261f">
+   <text x="60" y="76">KPR</text><text x="775" y="76">02 / 03</text>
+ </g>
+ <path d="M60 111H900" stroke="#dbcdb7" stroke-width="6"/>
+ <path d="M340 111h280" stroke="#a83811" stroke-width="6"/>
+ <g fill="none" stroke="#97320e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M182 221v-56h238v57M222 285v-73h266v68M152 246h140l36 43h187l-27 129H173z"/>
+   <rect x="570" y="159" width="205" height="277" rx="14"/><path d="M614 214h118m-118 42h91M621 338l32 33 72-76"/>
+ </g>
+</svg>

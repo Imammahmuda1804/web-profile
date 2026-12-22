@@ -56,7 +56,7 @@ if globals().get('overview_only'):
 elif globals().get('pending_only'):
     queue=[job for job in queue if job[0] not in ('home','music')]
 def next_view():
-    if bpy.context.scene!=s or Path(bpy.data.filepath)!=root/'studio/Studio-Imam-23.blend':return None
+    if bpy.context.scene!=s or Path(bpy.data.filepath)!=root/'studio/Studio-Imam-26.blend':return None
     if bpy.app.is_job_running('RENDER'):return 1.
     try:
         capture(*queue.pop(0))

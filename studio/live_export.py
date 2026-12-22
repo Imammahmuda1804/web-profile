@@ -7,20 +7,20 @@ studio=bpy.data.collections["Studio Imam"]
 s=bpy.context.scene
 assert studio.get("remodel")==4
 objects={o.name:o for o in studio.all_objects if o.type=='MESH' and not o.get('print18')}
-def occlusion_sampler():
+def occlusion_sampler(include, samples=20, reach=.49, strength=.59):
     # Trace short rays against static surfaces. Exclude moving parts so
     # opening a drawer cannot leave a dark imprint on the other folders.
     vertices, faces = [], []
     for name, obj in objects.items():
-        if name not in ('Room','Lamp','Monitor','Phone','Cabinet','Printer','Server','Tray','Memory','Player','Desk','Laptop','Stand','Hills','Books','Clock','Photo','SpiderBot','Sneakers','Projector'):
+        if name not in include:
             continue
         start=len(vertices)
         vertices.extend(v.co.copy() for v in obj.data.vertices)
         faces.extend([[start+i for i in p.vertices] for p in obj.data.polygons])
     tree=BVHTree.FromPolygons(vertices,faces)
     directions=[]
-    for j in range(20):
-        z=1-2*(j+.5)/20
+    for j in range(samples):
+        z=1-2*(j+.5)/samples
         r=(1-z*z)**.5
         directions.append(Vector((r*cos(j*2.39996),r*sin(j*2.39996),z)))
     def sample(co,normal):
@@ -30,9 +30,9 @@ def occlusion_sampler():
             w=normal.dot(d)
             if w<=0:continue
             total+=w
-            dist=tree.ray_cast(origin,d,.49)[3]
-            if dist is not None:shade+=w*(1-dist/.49)
-        return 1-.59*shade/max(total,.01)
+            dist=tree.ray_cast(origin,d,reach)[3]
+            if dist is not None:shade+=w*(1-dist/reach)
+        return 1-strength*shade/max(total,.01)
     return sample
 
 view=bpy.context.view_layer
@@ -44,7 +44,10 @@ errors={}
 triangles=0
 try:
     bpy.ops.object.select_all(action='DESELECT')
-    sample=occlusion_sampler()
+    sample=occlusion_sampler(('Room','Lamp','Monitor','Phone','Cabinet','Printer','Server','Tray','Memory','Player','Desk','Laptop','Stand','Hills','Books','Clock','Photo','SpiderBot','Sneakers','Projector'))
+    # The shirt and chair pivot together. Only bake their short-range contact
+    # into the shirt, leaving the room unchanged when the chair slides away.
+    fold=occlusion_sampler(('Jersey','Chair','Lumbar'),samples=96,reach=.23,strength=.85)
     for name,original in objects.items():
         mesh=original.data.copy()
         obj=bpy.data.objects.new("SM_Web_"+name,mesh)
@@ -82,6 +85,8 @@ try:
         bm.free()
         color=mesh.color_attributes.new(name='Color',type='BYTE_COLOR',domain='CORNER')
         factors=[sample(v.co,v.normal) for v in mesh.vertices]
+        if name=='Jersey':
+            factors=[a*fold(v.co,v.normal) for a,v in zip(factors,mesh.vertices)]
         for p in mesh.polygons:
             base=mesh.materials[p.material_index].diffuse_color
             for j in p.loop_indices:

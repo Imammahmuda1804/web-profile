@@ -1,5 +1,40 @@
 import {useEffect,useState,useRef} from "react";
-import {FiSkipBack,FiSkipForward,FiPlay,FiPause,FiShuffle,FiRepeat,FiX,FiMusic,FiList} from "react-icons/fi";
+import {FiSkipBack,FiSkipForward,FiPlay,FiPause,FiShuffle,FiRepeat,FiX,FiMusic,FiList,FiVolume2,FiVolumeX} from "react-icons/fi";
+
+function MixChannel({en,label,level,change,active,toggle,action,children}){
+  const muted=!active && !action;
+  const name=label==="Lingkungan"?"suara lingkungan":label.toLowerCase();
+  const hint=action || ((active?(en?"Mute ":"Matikan "):(en?"Enable ":"Aktifkan "))+name);
+  return <div className="mix-channel" data-muted={muted}>
+    <label className="world-volume"><span>{label}</span>
+      <input aria-label={en?label+" volume":"Volume "+name} type="range" min="0" max="100" value={level}
+        aria-valuetext={level+"%"} onChange={e=>change(e.target.valueAsNumber)}/>
+      <output>{muted?(en?"Off":"Mati"):level+"%"}</output>
+    </label>
+    <button type="button" title={hint} aria-label={hint} data-active={active} onClick={toggle}>
+      {children || (active?<FiVolume2/>:<FiVolumeX/>)}
+    </button>
+  </div>;
+}
+
+export function Mixer({en,controls}){
+  const {player,volume,setVolume,audioLabel,settings}=controls;
+  const {mix,changeMix,sound}=player;
+  function channel(label,key,flag){
+    const active=mix[flag] && mix[key]>0;
+    return <MixChannel {...{en,label,active}} level={mix[key]}
+      change={value=>changeMix({[key]:value,[flag]:value>0})}
+      toggle={()=>changeMix({[flag]:!active,[key]:mix[key] || 30})}/>;
+  }
+  return <fieldset className="studio-mix">
+    <legend>{en?"Audio":"Suara"}</legend>
+    <MixChannel en={en} label={en?"Music":"Musik"} level={volume} change={setVolume} active={sound}
+      toggle={player.toggle} action={audioLabel}>{sound?<FiPause/>:<FiPlay/>}</MixChannel>
+    {channel(en?"Sound effects":"Efek suara","effects","fxOn")}
+    {settings.ambience && channel(en?"Ambience":"Lingkungan","ambience","roomOn")}
+    <p>{en?"The pause button only pauses music.":"Tombol jeda hanya berlaku untuk musik."}</p>
+  </fieldset>;
+}
 
 function Meter({player}){
   const canvas=useRef(null);

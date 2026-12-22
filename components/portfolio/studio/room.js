@@ -8,7 +8,7 @@ import { paperObjects } from "./paper";
 import { collection } from "@/lib/studioCollection.mjs";
 import { dressCollection } from "./collection";
 import { dressStudio } from "./details";
-import { finishSurfaces, windowRain } from "./surfaces";
+import { finishSurfaces, windowWeather } from "./surfaces";
 import { createCameraTravel } from "./cameraTravel.mjs";
 
 // Three coordinates are Blender X, Z, -Y. Each shot shares the same physical room.
@@ -59,7 +59,7 @@ async function loadModel(response,canvas){
 
 export async function createRoom(canvas, onSelect, onLost, signal) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const response = await fetch("/studio/studio.glb?v=23", { signal, cache:"no-cache" });
+  const response = await fetch("/studio/studio.glb?v=26", { signal, cache:"no-cache" });
   if (!response.ok) throw Error("Studio unavailable");
   const editorFont=getComputedStyle(canvas).getPropertyValue("--font-editor").trim() || "monospace";
   const [{ scene,parser }]=await Promise.all([
@@ -105,12 +105,18 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
   screenLight.position.set(-.58,2.25,-.65);
   const tubeLight=new THREE.PointLight(0xff6922,0,1.25);
   tubeLight.position.set(2.545,3.83,-1.82);
-  scene.add(sky,sun,rim,desk,screenLight,tubeLight);
+  // A small warm pool on the actual board, drawer or certificate. Coordinates
+  // are in the same room space as the surfaces, independent of the camera.
+  const evidenceLight=new THREE.PointLight(0xffdc9c,0,1.68,1.5);
+  const evidencePositions={
+    experience:[1.58,3.10,-1.39],portofolio:[2.36,1.94,.82],certifications:[2.71,3.34,-1.19],
+  };
+  scene.add(sky,sun,rim,desk,screenLight,tubeLight,evidenceLight);
   const disposeFootball=dressFootballProps(parts,material,request);
   const disposeSurfaces=finishSurfaces(parts,material);
-  const rain=windowRain(scene);
+  const glass=windowWeather(scene);
   // Project soft strips of window light through the blinds in world space.
-  const uniforms={wind:{value:0},ballContact:{value:new THREE.Vector2()},edition:{value:0},pulse:{value:0},clockTime:{value:0}};
+  const uniforms={wind:{value:0},clothLag:{value:0},ballContact:{value:new THREE.Vector2()},edition:{value:0},pulse:{value:0},clockTime:{value:0}};
   const sunPatch={value:0},webFocus={value:0};
   for(const finish of new Set(Object.values(parts).map(o=>o.material))){
     finish.onBeforeCompile=shader=>{
@@ -120,9 +126,11 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
       shader.vertexShader="varying vec3 studioPos;\n"+shader.vertexShader.replace("#include <worldpos_vertex>",
         "#include <worldpos_vertex>\n studioPos=(modelMatrix*vec4(transformed,1.0)).xyz;");
       if(finish===parts.Jersey.material){
-        shader.vertexShader="uniform float wind;\n"+shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+        shader.vertexShader="uniform float wind,clothLag;\n"+shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
           float hem=1.-smoothstep(1.02,1.85,position.y);
-          transformed.z+=wind*hem*hem*sin(position.x*8.7+position.y*1.6);`);
+          float loose=hem*hem;
+          transformed.x+=clothLag*loose;
+          transformed.z+=loose*(wind*sin(position.x*8.7+position.y*1.6)+abs(clothLag)*.27);`);
       }
       shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+matchPigment);
       shader.fragmentShader="varying vec3 studioPos; uniform float studioSun,webFocus,pulse,clockTime; uniform int edition; uniform vec2 ballContact;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
@@ -203,10 +211,12 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
     }
     const portrait=w/h<=1.03;
     const overview=id==="home";
-    const size=overview ? height*h/(portrait?(h<=700?Math.min(w*1.08,h*.55):Math.min(w*1.1,h*.58)):Math.min(w*.8,h*1.045)) :
+    const size=overview ? height*h/(portrait?(h<=600?Math.min(w*.98,h*.45):Math.min(w*1.06,h*.51)):Math.min(w*.72,h*1.045)) :
       height*100/stop.zoom*(portrait?Math.max(1.88,h/w*1.18):Math.max(1,h/w*1.48));
-    const cx=overview?(portrait?.5:.61):portrait?.5:left?.68:.32;
-    const cy=overview?(portrait?(h<=700?.54:.535):.5):portrait?.30:.48;
+    // Keep the left room wall clear of the role picker on landscape tablets.
+    const overviewX=portrait?.5:h<=480?.65:clamp(.335+.4536*h/w,.61,.65);
+    const cx=overview?overviewX:portrait?.5:left?.68:.32;
+    const cy=overview?(portrait?(h<=600?.58:.57):.5):portrait?.30:.48;
     const low=id==="portofolio"?state.drawer:0;
     return [x,y-.09*low,z,size,yaw+degToRad(stop.angle)+low*.135,clamp(pitch+degToRad(stop.pitch)+low*.045,.025,1.48),state.cinematic?.5:cx,state.cinematic?.5:cy];
   }
@@ -258,7 +268,7 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
     move(cameraOffset,"distance",close && t>.53?close:16);
     camera.position.copy(focus).addScaledVector(direction,cameraOffset.distance);
     camera.lookAt(focus);
-    uniforms.wind.value=idle && !lighten && id==="home"?.012*Math.sin(seconds*1.46)+.004*Math.sin(seconds*2.1):0;
+    uniforms.wind.value=idle && !lighten && id==="home"?.004*Math.sin(seconds*1.46)+.0015*Math.sin(seconds*2.1):0;
     const breeze=idle?Math.sin(seconds*1.3)+.45*Math.sin(seconds*2.1):0;
     rotate("Leaves","z",breeze*.045);
     rotate("Grove","x",breeze*.033);
@@ -271,7 +281,7 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
     move(scarfSlide,"z",state.inspect==="Scarf"?-.186:0);
     parts.Scarf.position.z+=scarfSlide.z;
     move(parts.GoldenBall.position,"z",state.inspect==="GoldenBall"?.044:0);
-    rain.draw(mood==="rain" || state.styleId==="city",idle?seconds:0);
+    glass.draw(state,seconds,idle,lighten);
     move(webFocus,"value",state.inspect==="Earth42" && t>.5?1:0);
     objects.draw(seconds,idle,(mood==="golden" || ["quiet","lumiere"].includes(state.styleId)) && !lighten,state,move,webFocus.value,hover);
     papers.draw(state,move,seconds);
@@ -284,7 +294,12 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
     parts.Lumbar.position.x+=chairOffset.x;
     parts.Jersey.position.copy(parts.Chair.position);
     parts.Jersey.quaternion.copy(parts.Chair.quaternion);
-    if(angle) changed=true;
+    // The shoulder seam follows the chair. The free hem trails a swivel
+    // briefly, then settles. Sample by elapsed time so slow frames stay stable.
+    const behind=age-.135;
+    const lagAngle=!instant && behind>0 && behind<1.25?.18*Math.sin(behind*5)*Math.exp(-behind*3):0;
+    uniforms.clothLag.value=.55*(lagAngle-angle);
+    if(angle || lagAngle) changed=true;
     move(parts.Dial.rotation,"z",2.2-state.volume*.044);
     rotate("Dial","z",parts.Dial.rotation.z);
     move(parts.Lid.rotation,"x",id==="laptop"?-.15:0);
@@ -346,6 +361,10 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
     const [sunColor,skyColor,rimColor,lampColor]=palettes[state.styleId]||[sunTint,skyTint,0xfff1eb,0xffb355];
     const intensity=settings.brightness/100*(.24+.76*Math.min(1,intro*2));
     move(sunPatch,"value",mood==="golden"?.38*intensity:mood==="morning"?.24*intensity:0);
+    const spot=evidencePositions[state.evidence];
+    const highlight=spot && !state.inspect && (id==="home" || id===state.evidence);
+    if(highlight)evidenceLight.position.set(...spot);
+    move(evidenceLight,"intensity",highlight?(id==="home"?1.35:.62)*intensity:0);
     move(sky,"intensity",fill*intensity);
     move(sun,"intensity",key*intensity);
     move(rim,"intensity",edge*intensity*(["city","match","lumiere"].includes(state.styleId)?3.1:1));
@@ -419,7 +438,7 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
     }
     if(changed) request();
     else if(idle || (!instant && !state.documentOpen && state.inspect==="Coffee" && !lighten) || (!instant && !state.documentOpen && spin>.003 && id==="connect"))
-      idleTimer=setTimeout(request,lighten || (economical && state.quality!=="high")?110:spin>.003 || mood==="rain"?42:70);
+      idleTimer=setTimeout(request,lighten || (economical && state.quality!=="high")?110:spin>.003 || state.weather==="rain"?42:70);
   }
   function pick(e) {
     const box=canvas.getBoundingClientRect();
@@ -569,7 +588,7 @@ export async function createRoom(canvas, onSelect, onLost, signal) {
       papers.dispose();
       objects.dispose();
       details.dispose();
-      rain.dispose();
+      glass.dispose();
       disposeFootball();
       disposeSurfaces();
       Object.values(parts).forEach(o=>o.geometry.dispose());

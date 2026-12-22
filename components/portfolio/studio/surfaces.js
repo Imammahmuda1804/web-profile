@@ -56,29 +56,92 @@ export function finishSurfaces(parts,base) {
   return ()=>finishes.forEach(m=>{m.map?.dispose();m.dispose();});
 }
 
-export function windowRain(scene) {
-  const geometry=new THREE.BufferGeometry();
-  const strokes=new THREE.BufferAttribute(new Float32Array(82*6),3);
-  geometry.setAttribute("position",strokes);
-  const mist=new THREE.LineBasicMaterial({color:0xe8f5ff,transparent:true,opacity:.68,depthWrite:false});
-  const drops=new THREE.Points(geometry,new THREE.PointsMaterial({color:0xdbefff,size:.014,transparent:true,opacity:.45,depthWrite:false}));
-  drops.frustumCulled=false;
-  scene.add(drops);
-  const rain=new THREE.LineSegments(geometry,mist);
-  rain.frustumCulled=false;
-  scene.add(rain);
-  return {
-    draw(visible,time){
-      drops.visible=rain.visible=visible;
-      if(!visible) return;
-      for(let i=0;i<strokes.count/2;i++) {
-        const y=3.82-(i*.724+time*(.83+i%7*.15))%2.27;
-        const z=-.99+(i*1.295)%2.62;
-        strokes.setXYZ(i*2,-2.975,y,z);
-        strokes.setXYZ(i*2+1,-2.975,y-.055-.015*(i%4),z+.009);
+// Render only the glass. The frame, blinds, plants and curtain occlude it
+// naturally. No screen overlay, per-frame canvas upload or extra render loop.
+export function windowWeather(scene) {
+  const uniforms={time:{value:0},rain:{value:0},wet:{value:false},night:{value:false},traffic:{value:false}};
+  const material=new THREE.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`
+      varying vec2 pane;
+      void main(){
+        pane=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 pane;
+      uniform float time,rain;
+      uniform bool wet,night,traffic;
+      float hash(vec2 p){
+        vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
       }
-      strokes.needsUpdate=true;
+      float streaks(vec2 uv){
+        // Each column has its own fall speed. Drizzle has fewer, shorter trails.
+        vec2 grid=vec2(uv.x+.082*uv.y,uv.y)*vec2(mix(16.,26.,rain),8.);
+        float speed=.72+hash(vec2(floor(grid.x),.7))*.65;
+        grid.y+=time*speed*mix(1.1,4.5,rain);
+        float seed=hash(floor(grid));
+        vec2 p=fract(grid)-vec2(.18+.64*seed,.5);
+        float width=max(.045,.56*fwidth(grid.x));
+        float line=1.-smoothstep(.0,width,abs(p.x));
+        float tail=1.-smoothstep(.014,mix(.09,.28,rain),abs(p.y));
+        return line*tail*step(.48,seed)*(.44+.45*rain);
+      }
+      vec3 damp(vec2 uv){
+        vec2 grid=uv*vec2(16.,14.);
+        float seed=hash(floor(grid));
+        vec2 p=fract(grid)-vec2(.2+.6*seed,.25+.48*fract(29.*seed));
+        // Residual beads stay attached to the pane and catch light at the rim.
+        p.y*=.74;
+        float d=length(p);
+        float edge=max(.018,.35*fwidth(grid.y));
+        float bead=(1.-smoothstep(.058,.105+edge,d))*step(.58,seed);
+        float glint=.5+.5*cos(time*.61+seed*82.);
+        vec3 light=vec3(.72,.9,1.)*bead*(.22+.5*glint)*(.75-.6*smoothstep(-.07,.07,p.y));
+        float warp=.005*sin(uv.y*98.+sin(uv.y*19.));
+        float cyan=exp(-18.*abs(uv.x+warp-.31));
+        float pink=exp(-21.*abs(uv.x-warp-.72));
+        vec3 reflected=night?vec3(.03,.78,1.)*cyan+vec3(1.,.045,.46)*pink:vec3(.94,.82,.56)*(cyan+pink)*.44;
+        return light+reflected*(.12+.36*(1.-smoothstep(.1,.69,uv.y)));
+      }
+      vec3 passing(vec2 uv){
+        // Two distant headlights, alternating directions with quiet gaps.
+        float phase=mod(time,18.);
+        bool tail=phase>9.;
+        float x=mod(phase,9.)*.32-.26;
+        vec2 p=uv-vec2(tail?1.-x:x,tail?.31:.255);
+        vec3 tint=tail?vec3(1.,.085,.045):vec3(1.,.86,.61);
+        float lamp=length(vec2(abs(p.x)-.032,p.y));
+        float halo=exp(-length(p*vec2(9.,19.)));
+        float gleam=exp(-abs(p.x)*23.-abs(p.y+.067)*11.);
+        return tint*(1.05*(1.-smoothstep(.006,.023,lamp))+.31*halo+(wet?.22:.035)*gleam);
+      }
+      void main(){
+        vec3 light=vec3(0.);
+        if(rain>0.)light+=vec3(.66,.86,1.)*streaks(pane);
+        if(wet)light+=damp(pane);
+        if(traffic)light+=passing(pane);
+        vec2 border=smoothstep(vec2(0.),vec2(.045),min(pane,1.-pane));
+        gl_FragColor=vec4(light*border.x*border.y,1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const pane=new THREE.Mesh(new THREE.PlaneGeometry(2.62,2.32),material);
+  pane.position.set(-2.975,2.66,.32);
+  pane.rotation.y=Math.PI/2;
+  pane.renderOrder=1;
+  scene.add(pane);
+  return {
+    draw({weather,skyline},time,animate,lightweight){
+      uniforms.rain.value=weather==="rain"?1:weather==="drizzle"?.28:0;
+      uniforms.wet.value=weather==="after";
+      uniforms.night.value=skyline;
+      uniforms.traffic.value=skyline && animate && !lightweight;
+      uniforms.time.value=animate?time:0;
+      pane.visible=weather!=="clear" || uniforms.traffic.value;
     },
-    dispose(){geometry.dispose();mist.dispose();drops.material.dispose();},
+    dispose(){pane.removeFromParent();pane.geometry.dispose();material.dispose();},
   };
 }

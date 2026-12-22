@@ -23,7 +23,7 @@ export function CaseHero({ project, introduction, contribution, lang, t }) {
       {contribution && <div className="case-contribution"><strong>{en?"My role":"Peran saya"}</strong>
         <p>{contribution}</p></div>}
       {hasActions && <div className="case-actions">
-        {project.isRanah && <a className="portfolio-button portfolio-primary" href="#ranah-demo">{en ? "Explore the demo" : "Coba demo"}</a>}
+        {project.isRanah && <a className="portfolio-button portfolio-primary" href="#ranah-demo">{en ? "View simulation" : "Lihat simulasi"}</a>}
         <ProjectActions project={project} t={t.projects} />
       </div>}
     </div>

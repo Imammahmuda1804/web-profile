@@ -53,9 +53,9 @@ export const translations = {
         "ui-ux": "UI/UX",
       },
       viewCaseStudy: "Lihat Studi Kasus",
-      visitWeb: "Kunjungi Web",
+      visitWeb: "Buka situs",
       viewFigma: "Lihat di Figma",
-      viewGithub: "GitHub",
+      viewGithub: "Kode di GitHub",
       brief: { label: "Pratinjau proyek", overview: "Ringkasan", role: "Peran", result: "Hasil" },
       caseStudyLabels: {
         context: "Konteks",
@@ -146,9 +146,9 @@ export const translations = {
         "ui-ux": "UI/UX",
       },
       viewCaseStudy: "View Case Study",
-      visitWeb: "Visit Website",
+      visitWeb: "Open website",
       viewFigma: "View in Figma",
-      viewGithub: "GitHub",
+      viewGithub: "Code on GitHub",
       brief: { label: "Project preview", overview: "Overview", role: "Role", result: "Outcome" },
       caseStudyLabels: {
         context: "Context",
@@ -214,7 +214,7 @@ export function getLocalizedData(data, lang) {
       cvRoles: (data.profile?.cvRoles || []).map((r) => ({
         ...r,
         label: pick(r, "label"),
-        screen: pick(r, "screen"),
+        screen: pick(r, "screen"), opening:pick(r,"opening"), proofLabel:pick(r,"proofLabel"),
         summary: isEn ? (r.summary_en ?? r.summary) : r.summary,
       })),
     },

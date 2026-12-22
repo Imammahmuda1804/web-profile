@@ -12,7 +12,7 @@ export async function GET(request, { params }) {
   if (!client) return new Response("Penyimpanan CV belum dikonfigurasi.", { status: 503 });
   try {
     const { portfolio: { profile,projects } } = await loadPortfolio(client);
-    const role = visibleCvs(profile).find(row => row.path === path);
+    const role = visibleCvs(profile).find(row => row.path === path || row.path_en === path);
     // A signed-in editor can download a replacement to verify it before publishing.
     const attachment=projects.filter(p=>!p.draft).flatMap(p=>p.attachments || []).find(a=>a.src===path);
     if (!role && !attachment && !(await verifyAdminToken(request.cookies.get(ADMIN_COOKIE_NAME)?.value))) return missing();

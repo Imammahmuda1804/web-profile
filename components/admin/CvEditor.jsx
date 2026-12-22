@@ -7,26 +7,38 @@ import { cvCategories, maxCvBytes, withCvCategories } from "@/lib/cv.mjs";
 import { projectMapping, skillsByRole, studioSettings } from "@/lib/studioTour.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
-import { siteUrl } from "@/lib/portfolioRoutes.mjs";
+import { rolePresentation } from "@/lib/roleProof.mjs";
+import ImageUpload from "./ImageUpload";
+import { siteUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
 import { roleHash } from "@/lib/studioEvidence.mjs";
 import { Field } from "./EditorFields";
 
-function CopyRole({id}){
+function CopyRole({id,projects}){
   const [message,setMessage]=useState("");
-  async function copy(en){
-    const url=new URL((en?"/en":"/")+"#"+roleHash(id),siteUrl).href;
+  async function copy(path){
+    const url=new URL(path,siteUrl).href;
     try{await navigator.clipboard.writeText(url);setMessage("Tautan disalin. "+url);}
     catch{setMessage(url);}
   }
-  return <div className="flex gap-2 flex-wrap">
-    <button type="button" className="admin-button" onClick={()=>copy(false)}>Salin tautan ID</button>
-    <button type="button" className="admin-button" onClick={()=>copy(true)}>Salin tautan EN</button>
-    {message && <small className="break-all" role="status">{message}</small>}
-  </div>;
+  return <details className="cms-project-group"><summary>Tautan lamaran</summary>
+    {["id","en"].map(lang=>{
+      const root=lang==="en"?"/en":"/";
+      const paths=[["beranda posisi",root+"?focus="+encodeURIComponent(id)],["bukti dan CV",root+"#"+roleHash(id)],
+        ...projects.map(p=>["studi kasus · "+p.title,studyUrl(p,lang,id)])];
+      return <section key={lang} className="cms-project-group-body">
+        <strong>{lang==="id"?"Indonesia":"English"}</strong>
+        {paths.map(([label,path])=><div className="flex gap-2 items-center" key={path}>
+          <button className="admin-button" type="button" onClick={()=>copy(path)}>Salin {label}</button>
+          <a href={path} target="_blank" rel="noreferrer" className="underline">Buka</a>
+        </div>)}
+      </section>;
+    })}
+    <small className="break-all" role="status">{message}</small>
+  </details>;
 }
 
-export default function CvEditor({ portfolio, onChange, onBusy }) {
-  const [selectedId, select] = useState(null);
+export default function CvEditor({ portfolio, onChange, onBusy, initialId }) {
+  const [selectedId, select] = useState(initialId ?? null);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const input = useRef(null);
@@ -38,9 +50,28 @@ export default function CvEditor({ portfolio, onChange, onBusy }) {
   const main = rows.find(row => row.available && row.path);
   const studio = studioSettings(portfolio.studio);
   const projects = normalizeProjects(withRanahPresentation(portfolio.projects), portfolio.featuredProjectSlugs, "id");
-  const evidence = projects.map(project => ({ project, mapping: projectMapping(project, studio.assignments) }));
+  const evidence=projects.map(project=>{
+    const mapping=projectMapping(project,studio.assignments);
+    if(!selected?.projectOrder)return {project,mapping};
+    const roles=new Set(mapping.roles);
+    if(selected.projectOrder.some(id=>String(id)===String(project.id)))roles.add(selected.id);
+    else roles.delete(selected.id);
+    return {project,mapping:{...mapping,roles:[...roles]}};
+  });
   const summary = Object.hasOwn(skillsByRole, selected?.id) ? skillsByRole[selected.id] : undefined;
 
+  const related=evidence.filter(e=>e.mapping.roles.includes(selected?.id)).map(({project})=>project);
+  const preview=selected && rolePresentation(selected,related.filter(p=>!p.draft).map(project=>({key:project.slug,project,roles:[selected.id]})),
+    portfolio.experiences.map(e=>({key:e.id,text:e.description,meta:e.subtitle})),portfolio.certifications,false);
+  const ordered=selected?.projectOrder
+    ? selected.projectOrder.map(id=>related.find(p=>String(p.id)===String(id))).filter(Boolean)
+    : (preview?.examples || []).map(card=>card.project);
+  for(const p of related)if(!ordered.includes(p))ordered.push(p);
+  function reorder(i,delta){
+    const next=ordered.map(p=>p.id);
+    next.splice(i+delta,0,...next.splice(i,1));
+    edit({projectOrder:next});
+  }
   function status(row) {
     if (!row.path) return "Tanpa PDF";
     if (!row.available) return "Disembunyikan";
@@ -78,10 +109,14 @@ export default function CvEditor({ portfolio, onChange, onBusy }) {
   }
   function linkProject(slug, mapping, checked) {
     const roles = checked ? [...mapping.roles, selected.id] : mapping.roles.filter(id => id !== selected.id);
-    const assignments = { ...studio.assignments, [slug]: { ...mapping, roles } };
-    setRows(rows, { ...studio, assignments });
+    const assignments = { ...studio.assignments, [slug]: { ...mapping, roles,curated:true } };
+    const project=projects.find(p=>p.slug===slug);
+    const projectOrder=ordered.filter(p=>p!==project).map(p=>p.id);
+    if(checked)projectOrder.push(project.id);
+    const lead=!checked && selected.lead==="portofolio:"+project.id?"":selected.lead;
+    setRows(rows.map(r=>r===selected?{...r,lead,projectOrder}:r), { ...studio, assignments });
   }
-  async function replaceFile(event) {
+  async function replaceFile(event,english=false) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -91,7 +126,9 @@ export default function CvEditor({ portfolio, onChange, onBusy }) {
     onBusy(true);
     try {
       const { path, fileName } = await uploadCv(file);
-      edit({ path, fileName, available: selected.path ? selected.available : true });
+      const date=new Date().toISOString().slice(0,10);
+      if(english)edit({path_en:path,bytes_en:file.size,revised_en:date});
+      else edit({ path, fileName,bytes:file.size,revised:date,language:selected.language ?? "", available: selected.path ? selected.available : true });
     } catch (cause) {
       setError(cause.message);
     } finally {
@@ -144,6 +181,12 @@ export default function CvEditor({ portfolio, onChange, onBusy }) {
           </button>
           {selected.path && <a className="admin-button" href={selected.path} download><FiDownload aria-hidden/>Unduh PDF</a>}
         </div>
+        <label>Bahasa PDF utama<select value={selected.language ?? (selected.path?.startsWith("/cv/imam-mahmuda-")?"en":"")} onChange={e=>edit({language:e.target.value})}>
+          <option value="">Belum ditentukan</option><option value="id">Indonesia</option><option value="en">English</option>
+        </select></label>
+        <label>PDF khusus halaman Inggris (opsional)<input type="file" accept="application/pdf,.pdf" onChange={event=>replaceFile(event,true)}/></label>
+        {selected.path_en && <div className="flex flex-wrap gap-2"><a className="admin-button" href={selected.path_en} download>Unduh PDF EN</a>
+          <button type="button" className="admin-button" onClick={()=>edit({path_en:"",bytes_en:undefined,revised_en:""})}>Lepas PDF EN</button></div>}
         {error && <p role="alert">{error}</p>}
       </div>
       <label className="cms-cv-switch">
@@ -155,7 +198,29 @@ export default function CvEditor({ portfolio, onChange, onBusy }) {
         <a className="underline" href={"/#"+roleHash(selected.id)} target="_blank" rel="noreferrer">/#{roleHash(selected.id)}</a>
         {" · "}<a className="underline" href={"/en#"+roleHash(selected.id)} target="_blank" rel="noreferrer">English</a>
       </p>}
-      {selected.available && selected.path && <CopyRole key={selected.id} id={selected.id}/>}
+      {selected.available && selected.path && <CopyRole key={selected.id} id={selected.id} projects={related.filter(p=>!p.draft)}/>}
+      <label>Bukti utama
+        <select value={selected.lead || ""} onChange={e=>edit({lead:e.target.value})}>
+          <option value="">Otomatis</option>
+          {related.map(p=><option key={p.id} value={"portofolio:"+p.id}>Proyek · {p.title}{p.draft?" (draf)":""}</option>)}
+          {portfolio.experiences.map(e=><option key={e.id} value={"experience:"+e.id}>Pengalaman · {e.title}</option>)}
+          {portfolio.certifications.map(c=><option key={c.id} value={"certifications:"+c.id}>Sertifikat · {c.name}</option>)}
+        </select>
+      </label>
+      <Field label="Kalimat pembuka" value={selected.opening} onChange={opening=>edit({opening})} multiline maxLength={180}/>
+      <Field label="Kalimat pembuka (English)" value={selected.opening_en} onChange={opening_en=>edit({opening_en})} multiline maxLength={180}/>
+      <Field label="Tautan lampiran bukti" hint="Opsional. Tautkan dokumen, diagram, atau repositori publik yang aman dibagikan."
+        value={selected.proofUrl || ""} maxLength={2048} onChange={proofUrl=>edit({proofUrl})}/>
+      <ImageUpload label="Gambar bukti posisi" value={selected.proofImage || ""} onChange={proofImage=>edit({proofImage})} onRemove={()=>edit({proofImage:""})} onBusy={onBusy}/>
+      {selected.proofImage && <>
+        <Field label="Keterangan bukti" value={selected.proofLabel} onChange={proofLabel=>edit({proofLabel})}/>
+        <Field label="Keterangan bukti (English)" value={selected.proofLabel_en} onChange={proofLabel_en=>edit({proofLabel_en})}/>
+      </>}
+      <section className="cms-readiness"><strong>Pratinjau · {selected.label}</strong>
+        <p>{preview.opening || "Belum ada bukti."}</p><p>{preview.fileInfo}</p>
+        <p>{preview.examples.map(c=>c.project.title).join(" → ")}</p>
+        {/^https?:\/\//i.test(preview.proofUrl) && <a target="_blank" rel="noreferrer" className="underline" href={preview.proofUrl}>Periksa lampiran</a>}
+      </section>
       <label>Fokus monitor studio
         <select value={selected.focus??(summary?selected.id:"")} onChange={e=>edit({focus:e.target.value})}>
           <option value="">Profil umum</option>
@@ -176,6 +241,12 @@ export default function CvEditor({ portfolio, onChange, onBusy }) {
       {evidence.length>0 && <details className="cms-project-group">
         <summary>Proyek terkait ({evidence.filter(entry => entry.mapping.roles.includes(selected.id)).length})<FiChevronDown aria-hidden/></summary>
         <div className="cms-project-group-body">
+          {ordered.length>1 && <><p>Urutan khusus posisi ini. Proyek yang dipilih sebagai bukti utama selalu tampil pertama.</p>
+            {ordered.map((p,i)=><div key={p.slug} className="flex flex-wrap gap-2 items-center">
+              <span>{i+1}. {p.title}</span>
+              <button type="button" className="admin-button" disabled={!i} onClick={()=>reorder(i,-1)}>Naik</button>
+              <button type="button" className="admin-button" disabled={i===ordered.length-1} onClick={()=>reorder(i,1)}>Turun</button>
+            </div>)}</>}
           {evidence.map(({project, mapping}) => <label key={project.slug} className="cms-cv-switch">
             <input type="checkbox" checked={mapping.roles.includes(selected.id)} onChange={e=>linkProject(project.slug, mapping, e.target.checked)}/>
             {project.title}
