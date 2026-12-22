@@ -2,17 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { defaultPortfolioData } from "../data/portfolio.js";
 import { normalizeProjects, projectFilters, projectFilterQuery } from "../lib/projectModel.mjs";
+import { migrateProjectContent } from "../lib/legacyProjects.mjs";
 import { validatePortfolio } from "../lib/portfolioSchema.mjs";
 
 test("the portfolio preview follows the repository, never the shared legacy slug", () => {
   const project = { slug: "tourism-bi-platform", githubUrl: "https://github.com/Imammahmuda1804/web-profile" };
-  const normalize = (data) => normalizeProjects([data], [], "id")[0];
+  const normalize = (data) => normalizeProjects(migrateProjectContent({projects:[data]}).projects, [], "id")[0];
   assert.deepEqual(normalize(project).media.map(item=>item.src), ["/studio/overview-live.jpg","/studio/overview-still.jpg"]);
   assert.equal(normalize({ ...project, images: ["/images/new.webp"] }).media[0].src, "/images/new.webp");
-  assert.equal(normalize({ slug: project.slug }).media.length, 0);
+  assert.equal(normalize({ slug: project.slug, contentVersion:1 }).media.length, 0);
   const thesis = normalize({ ...project, isRanah: true, tags: ["nextjs", "Next.js", "flutter", "API"] });
   assert.deepEqual(thesis.tags, ["Next.js", "Flutter", "API"]);
-  assert.deepEqual(thesis.media.map(({ src }) => src), ["/images/projects/ranah-insight-comparison.webp"]);
+  assert.equal(thesis.media.filter(item=>item.demo).length,3);
+  assert.deepEqual(thesis.media.filter(m=>m.gallery!==false).map(({ src }) => src), ["/images/projects/ranah-insight-comparison.webp"]);
 });
 
 test("category links carry only supported filters and never a return URL", () => {

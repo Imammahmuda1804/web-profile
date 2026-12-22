@@ -10,7 +10,8 @@ const Library=createContext([]);
 export function MediaLibrary({portfolio,children}){
   const all=[portfolio.profile.photo,...(portfolio.profile.cvRoles || []).map(r=>r.proofImage),...studioImages(portfolio.studio),portfolio.studio?.seo?.image,
     ...(portfolio.studio?.playlist || []).map(s=>s.cover),...portfolio.techStack.map(t=>t.image),...portfolio.socialLinks.map(s=>s.image),
-    ...portfolio.experiences.map(e=>e.image),...portfolio.certifications.flatMap(c=>[c.image,c.appendixImage]),...portfolio.projects.flatMap(p=>[...(p.images || []),...(p.media || []).map(m=>m.type==="image"?m.src:m.poster)])];
+    ...portfolio.experiences.map(e=>e.image),...portfolio.certifications.flatMap(c=>[c.image,c.appendixImage]),...portfolio.projects.flatMap(p=>[...(p.images || []),...(p.media || []).flatMap(m=>[m.type==="image"?m.src:m.poster,m.src_en,m.shareImage,m.shareImage_en]),
+      ...(p.sections || []).flatMap(s=>[s.image,s.image_en])])];
   return <Library.Provider value={[...new Set(all.filter(src=>src && isPortfolioImage(src)))]}>{children}</Library.Provider>;
 }
 export default function ImageUpload({ label = "Gambar", value, onChange, onRemove, onBusy }) {

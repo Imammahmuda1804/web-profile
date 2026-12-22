@@ -1,80 +1,60 @@
-﻿import { FiCheckCircle, FiCreditCard, FiLayers } from "react-icons/fi";
+"use client";
 
-import AmbientMotion from "@/components/portfolio/art/AmbientMotion";
-import IdleInk from "@/components/portfolio/art/IdleInk";
+import { useState } from "react";
+import Image from "next/image";
+import PipelineArt from "./PipelineArt";
 
-const resultLabels = {
-  id: ["Ulasan Google Maps", "Akurasi sentimen pada data uji", "Skenario uji black box"],
-  en: ["Google Maps reviews", "Sentiment accuracy on test data", "Black-box tests"],
-};
-
-const resultPatterns = {
-  id: [/(\d[\d.,]*)\s+ulasan\b/i, /\bakurasi\s+(\d+(?:[.,]\d+)?\s*%)/i, /(\d+)\s+skenario\s+(?:uji\s+)?black[- ]box\b/i],
-  en: [/(\d[\d.,]*)\s+reviews\b/i, /(\d+(?:[.,]\d+)?\s*%)\s+accuracy\b/i, /(\d+)\s+black[- ]box\s+(?:test\s+)?scenarios\b/i],
-};
-
-function getResultValues(result, lang) {
-  // The CMS stores results as prose, so only display numbers with a matching label.
-  const values = resultPatterns[lang].map((pattern) => result?.match(pattern)?.[1]);
-  return values.every(Boolean) ? values : null;
-}
-
-function MetricList({ labels, values, className, ambient = false }) {
-  const metrics = labels.map((label, index) => (
-    <div key={label}>
-      <dt className="evidence-label">{label}</dt>
-      <dd><strong>{ambient ? <IdleInk text={values[index]} /> : values[index]}</strong></dd>
+function Flow({section,lang}){
+  const [selected,setSelected]=useState(0);
+  const index=Math.min(selected,section.rows.length-1);
+  return <section className="review-pipeline">
+    <div className="pipeline-intro">
+      <h2>{section.title}</h2>
+      {section.summary && <p>{section.summary}</p>}
+      {section.body && <p className="editorial-lede">{section.body}</p>}
     </div>
-  ));
-
-  return ambient
-    ? <AmbientMotion as="dl" className={className}>{metrics}</AmbientMotion>
-    : <dl className={className}>{metrics}</dl>;
+    {section.rows.length>0 && <div className="pipeline-board" data-stage={index} data-instant="false">
+      {section.rows.length===3 && <div className="pipeline-visual" data-parallax="diagram"><PipelineArt/></div>}
+      <div className="pipeline-body">
+        <div className="pipeline-controls" role="group" aria-label={section.title}>
+          {section.rows.map(([label],i)=><button key={i} type="button" aria-pressed={i===index} onClick={()=>setSelected(i)}>
+            {i+1}. {label}
+          </button>)}
+        </div>
+        <p aria-live="polite">{section.rows[index][1]}</p>
+      </div>
+    </div>}
+    <Illustration section={section} lang={lang}/>
+  </section>;
 }
 
-export function RanahMetrics({ result, lang }) {
-  const values = getResultValues(result, lang);
-  return values && <MetricList labels={resultLabels[lang]} values={values} className="project-metrics-strip" ambient />;
+function Illustration({section,lang}){
+  return <>
+    {section.image && <a href={section.image} target="_blank" rel="noreferrer" className="my-4 block">
+      <Image src={section.image} alt={section.title} width={800} height={600} unoptimized
+        style={{width:"100%",height:"auto",maxWidth:560,marginInline:"auto"}}/>
+      <span className="underline">{lang==="en"?"Enlarge image":"Perbesar gambar"}</span>
+    </a>}
+    {section.source && <small>{section.source}</small>}
+  </>;
 }
 
-export default function ProjectEvidence({ slug, lang, result, figures, isRanah = false, detailed = false }) {
-  const en = lang === "en";
-  if (isRanah) {
-    const format=n=>n?.toLocaleString(en?"en-US":"id-ID");
-    const values=figures?.tests?[format(figures.reviews),figures.accuracy!=null?format(figures.accuracy)+"%":null,String(figures.tests.reduce((a,b)=>a+b,0))]:getResultValues(result,lang);
-    if(!values)return null;
-    const labels=[...resultLabels[lang]];
-    if(figures?.topics){labels.push(en?"Review topics":"Topik ulasan");values.push(String(figures.topics));}
-    const valid=values.map(Boolean);
-    return (
-      <div className="project-evidence">
-        <p className="evidence-label">{en ? "Final project results" : "Hasil tugas akhir"}</p>
-        <MetricList labels={labels.filter((_,i)=>valid[i])} values={values.filter(Boolean)} className="evidence-metrics" />
-
-      </div>
-    );
-  }
-
-  if (slug === "lms-pt-inovindo") {
-    const steps = [
-      [FiLayers, en ? "Select a course" : "Pilih kelas"],
-      [FiCreditCard, en ? "Pay via Midtrans" : "Bayar lewat Midtrans"],
-      [FiCheckCircle, en ? "Access learning content" : "Akses materi belajar"],
-    ];
-    return (
-      <div className="project-evidence">
-        <p className="evidence-label">{en ? "LMS purchase flow" : "Alur pembelian kelas LMS"}</p>
-        <ol className="evidence-pipeline">
-          {steps.map(([Icon, step]) => <li key={step}>
-            <Icon aria-hidden="true" />
-            <span>{step}</span>
-          </li>)}
-        </ol>
-        {detailed && <p className="evidence-result">{en
-          ? "I led a three-person team, designed the database in Lucidchart, and tested the payment flow, REST APIs, and regressions."
-          : "Saya memimpin tim tiga orang, merancang basis data di Lucidchart, serta menguji alur pembayaran, API, dan regresi."}</p>}
-      </div>
-    );
-  }
-  return null;
+export default function ProjectEvidence({sections,focus,lang}){
+  return sections.map((section,i)=>{
+    const {kind,rows,title,body,summary}=section;
+    if(kind==="flow")return <Flow key={i} section={section} lang={lang}/>;
+    const active=!!focus && focus===section.focus;
+    const content=<>
+      {summary && <p>{summary}</p>}
+      {body && <p className="whitespace-pre-line">{body}</p>}
+      {!!rows.length && <dl>{rows.map(([label,value],j)=><div key={j}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      <Illustration section={section} lang={lang}/>
+    </>;
+    if(kind==="sample" && (active || !section.focus))return <section className="studio-sample" key={i}>
+      <h2>{title}</h2>{content}
+    </section>;
+    return <section className="ranah-proof" key={i}>
+      <details open={active}><summary>{title}</summary>{content}</details>
+    </section>;
+  });
 }

@@ -6,7 +6,6 @@ import { uploadCv } from "@/lib/adminApi";
 import { cvCategories, maxCvBytes, withCvCategories } from "@/lib/cv.mjs";
 import { projectMapping, skillsByRole, studioSettings } from "@/lib/studioTour.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
-import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 import { rolePresentation } from "@/lib/roleProof.mjs";
 import ImageUpload from "./ImageUpload";
 import { siteUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
@@ -49,7 +48,7 @@ export default function CvEditor({ portfolio, onChange, onBusy, initialId }) {
   const index = rows.indexOf(selected);
   const main = rows.find(row => row.available && row.path);
   const studio = studioSettings(portfolio.studio);
-  const projects = normalizeProjects(withRanahPresentation(portfolio.projects), portfolio.featuredProjectSlugs, "id");
+  const projects = normalizeProjects(portfolio.projects, portfolio.featuredProjectSlugs, "id");
   const evidence=projects.map(project=>{
     const mapping=projectMapping(project,studio.assignments);
     if(!selected?.projectOrder)return {project,mapping};

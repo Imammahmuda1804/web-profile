@@ -56,6 +56,8 @@ export const translations = {
       visitWeb: "Buka situs",
       viewFigma: "Lihat di Figma",
       viewGithub: "Kode di GitHub",
+      viewFrontend: "Kode frontend",
+      viewBackend: "Kode backend",
       brief: { label: "Pratinjau proyek", overview: "Ringkasan", role: "Peran", result: "Hasil" },
       caseStudyLabels: {
         context: "Konteks",
@@ -149,6 +151,8 @@ export const translations = {
       visitWeb: "Open website",
       viewFigma: "View in Figma",
       viewGithub: "Code on GitHub",
+      viewFrontend: "Frontend code",
+      viewBackend: "Backend code",
       brief: { label: "Project preview", overview: "Overview", role: "Role", result: "Outcome" },
       caseStudyLabels: {
         context: "Context",

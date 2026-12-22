@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiAward, FiBookmark, FiBox, FiBriefcase, FiChevronDown, FiCode, FiExternalLink, FiFolder, FiFileText, FiLogOut, FiSettings, FiUser } from "react-icons/fi";
 import { loadAdminPortfolio, logoutAdmin, writeAdminPortfolio } from "@/lib/adminApi";
+import { migrateProjectContent } from "@/lib/legacyProjects.mjs";
 import { migrateExperiencePhotos } from "@/lib/studioCollection.mjs";
 import { featuredProjects } from "@/lib/featuredProjects.mjs";
 import { MediaLibrary } from "@/components/admin/ImageUpload";
@@ -210,7 +211,7 @@ export default function AdminPage() {
         {data && recovery && <div className="draft-recovery">
           <p>Draf lokal dari {new Date(recovery.at).toLocaleString("id-ID")}. {recovery.revision!==editor.revision?"Publikasi sudah berubah. Periksa perbedaannya sebelum menyimpan.":""}</p>
           <div className="flex gap-2">
-            <button className="admin-button" onClick={()=>{setEditor({...editor,portfolio:migrateExperiencePhotos(recovery.portfolio)});setRecovery(null);}}>Pulihkan draf</button>
+            <button className="admin-button" onClick={()=>{setEditor({...editor,portfolio:migrateProjectContent(migrateExperiencePhotos(recovery.portfolio))});setRecovery(null);}}>Pulihkan draf</button>
             <button className="admin-button" onClick={()=>{clearDraft();setRecovery(null);}}>Abaikan draf</button>
           </div>
         </div>}

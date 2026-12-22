@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { FiArrowUpRight, FiCheckSquare } from "react-icons/fi";
-import { projectCategories, projectFilterQuery, projectStatuses } from "@/lib/projectModel.mjs";
-import { localizedPath } from "@/lib/portfolioRoutes.mjs";
+import { projectCategories, projectCover, projectFilterQuery, projectStatuses } from "@/lib/projectModel.mjs";
+import { localizedPath, projectSlug } from "@/lib/portfolioRoutes.mjs";
 import ProjectGallery from "./ProjectGallery";
 import ProjectActions from "./ProjectActions";
-import ProjectEvidence, { RanahMetrics } from "./ProjectEvidence";
 import ProjectMetrics from "./ProjectMetrics";
 import { MediaPlaceholder, ProjectVideoPreview } from "./ProjectMedia";
 
 function CardVisual({ project, lang, modal }) {
   const { template, media, metrics, slug, title } = project;
-  const images = media.filter(({ type }) => type === "image");
-  if (project.isRanah) {
-    const comparison = images.findIndex(({ src }) => src === "/images/projects/ranah-insight-comparison.webp");
-    if (comparison > 0) images.unshift(...images.splice(comparison, 1));
+  const images = media.filter(({type,gallery})=>type==="image" && gallery!==false);
+  const cover=projectCover(project);
+  if(cover?.type==="image" && cover.cover){
+    const others=images.filter(item=>item!==cover);
+    return <ProjectGallery images={[cover,...others]} title={title} lang={lang} t={modal} layout={template} />;
   }
+  if(cover?.type==="video" && cover.cover)return <ProjectVideoPreview media={cover} title={title} lang={lang} id={`card-video-${slug}`} />;
   const video = media.find(({ type }) => type === "video");
   const en = lang === "en";
 
@@ -26,13 +27,12 @@ function CardVisual({ project, lang, modal }) {
     {!metrics.length && !project.tags.length && <p>{en ? "Test evidence is available in the case study when published." : "Bukti pengujian tersedia di studi kasus saat diterbitkan."}</p>}
   </div>;
   if (images.length > 0) return <ProjectGallery images={images} title={title} lang={lang} t={modal} layout={template} />;
-  if (slug === "lms-pt-inovindo") return <ProjectEvidence slug={slug} lang={lang} />;
   return <MediaPlaceholder lang={lang} video={template === "video"} />;
 }
 
 export default function ProjectCard({ project, lang, t, modal, filter, lead = false }) {
   const en = lang === "en";
-  const heading = project.isRanah ? "Ranah Insight" : (lead && project.featuredTitle?.trim()) || project.title;
+  const heading = project.title;
   const category = Object.hasOwn(projectCategories, project.category) ? projectCategories[project.category][lang] : project.category;
   const status = project.status ? projectStatuses[project.status][lang] : null;
   const showSummary = project.template !== "graphic" && project.summary;
@@ -49,19 +49,15 @@ export default function ProjectCard({ project, lang, t, modal, filter, lead = fa
         card.style.setProperty("--cursor-y", `${event.clientY - bounds.top + 12}px`);
       }
     }} onPointerLeave={(event) => event.currentTarget.removeAttribute("data-cursor")}>
-    <div className="project-card-media" data-ranah={project.isRanah || undefined}><CardVisual project={project} lang={lang} modal={modal} /></div>
+    <div className="project-card-media" ><CardVisual project={project} lang={lang} modal={modal} /></div>
     <div className="project-card-body">
       {(category || status || project.year) && <div className="project-card-meta">
         {category && <span>{category}</span>}{status && <span className="project-card-status">{status}</span>}{project.year && <span>{project.year}</span>}
       </div>}
-      <h3><Link className="project-card-title" href={localizedPath(`/projects/${project.slug}`, lang) + projectFilterQuery(filter)}>
+      <h3><Link className="project-card-title" href={localizedPath(`/projects/${projectSlug(project)}`, lang) + projectFilterQuery(filter)}>
         {heading}<FiArrowUpRight aria-hidden="true" />
       </Link></h3>
-      {showSummary && <p className="project-card-summary">{project.isRanah && project.summary === project.description
-        ? (en ? "Travelers can compare two destinations side by side, from visitor sentiment to the topics people mention most."
-          : "Wisatawan bisa membandingkan dua destinasi berdampingan, dari sentimen pengunjung hingga topik yang paling sering dibahas.")
-        : project.summary}</p>}
-      {project.isRanah && <RanahMetrics result={project.caseStudy?.result} lang={lang} />}
+      {showSummary && <p className="project-card-summary">{project.summary}</p>}
       {project.template !== "graphic" && project.template !== "qa" && project.tags.length > 0 && <ul className="project-card-tags" aria-label={t.caseStudyLabels.tech}>
         {project.tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
       </ul>}

@@ -2,8 +2,6 @@ import { periodCounts } from "@/lib/publication.mjs";
 import ImageUpload from "./ImageUpload";
 import {useState,useEffect} from "react";
 import { loadStudioReport, loadStudioVersion, uploadStudioTrack } from "@/lib/adminApi";
-import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
-import { projectWriting } from "@/lib/studioWriting.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { cvCategories } from "@/lib/cv.mjs";
 import { builtInMusic, studioSettings, stations } from "@/lib/studioTour.mjs";
@@ -12,8 +10,7 @@ export function StudioReport({portfolio,onRestore,revision,onBusy}) {
   const [report,setReport]=useState(null);
   const [error,setError]=useState("");
   const [working,setWorking]=useState(false);
-  const projects=normalizeProjects(withRanahPresentation(portfolio.projects),portfolio.featuredProjectSlugs,"id")
-    .map(project=>projectWriting(project,false));
+  const projects=normalizeProjects(portfolio.projects,portfolio.featuredProjectSlugs,"id");
   useEffect(()=>{
     let current=true;
     loadStudioReport().then(r=>{if(current)setReport(r);}).catch(()=>{if(current)setError("Riwayat dan statistik belum bisa dimuat.");});
@@ -41,7 +38,7 @@ export function StudioReport({portfolio,onRestore,revision,onBusy}) {
     if(group==="contact")return contact[key] || key;
     if(group==="" || group==="tour" || group==="exit")return settings.stops[key]?.title || stations[settings.stops[key]?.source || key]?.[1] || key;
     const project=projects.find(p=>p.slug===key);
-    return project?.isRanah?"Ranah Insight":project?.title || key;
+    return project?.title || key;
   }
   return <>
     {working && <p role="status">Memuat versi…</p>}

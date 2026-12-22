@@ -7,7 +7,6 @@ import { useVisits } from "./useVisits";
 import { roleHash, monitorSample } from "@/lib/studioEvidence.mjs";
 import { FiCamera, FiDownload, FiMail, FiArrowLeft, FiArrowRight, FiGrid, FiHome, FiMoon, FiSun, FiMusic, FiPause, FiX, FiMapPin, FiChevronsDown, FiMaximize, FiPlay } from "react-icons/fi";
 import { getLocalizedData } from "@/data/translations";
-import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 import { localizedPath, projectSlug, studyUrl, summaryUrl } from "@/lib/portfolioRoutes.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { studioSettings, makeDecks, itinerary, moods } from "@/lib/studioTour.mjs";
@@ -73,7 +72,7 @@ function InteractiveStudio({data,lang,initialProject,initialFocus="",preview,onE
   const settings=useMemo(()=>studioSettings(data.studio),[data.studio]);
   const portfolio=useMemo(()=>{
     const local=getLocalizedData(data,lang);
-    return {...local,projects:normalizeProjects(withRanahPresentation(local.projects),local.featuredProjectSlugs,lang)};
+    return {...local,projects:normalizeProjects(local.projects,local.featuredProjectSlugs,lang)};
   },[data,lang]);
   const {profile}=portfolio;
   const [focus,setFocus]=useState(initialFocus);

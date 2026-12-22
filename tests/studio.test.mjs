@@ -18,7 +18,7 @@ import { mergePortfolio, validatePortfolio } from "../lib/portfolioSchema.mjs";
 import { defaultPortfolioData } from "../data/portfolio.js";
 import { getLocalizedData } from "../data/translations.js";
 import { normalizeProjects } from "../lib/projectModel.mjs";
-import { withRanahPresentation } from "../lib/ranahPresentation.mjs";
+import { migrateProjectContent } from "../lib/legacyProjects.mjs";
 import { isStudioMP3 } from "../lib/studioMusic.mjs";
 import { resolvePublicProject,projectSlug,studyUrl } from "../lib/portfolioRoutes.mjs";
 import { createSoundscape,studioMix } from "../components/portfolio/studio/soundscape.js";
@@ -271,8 +271,8 @@ test("All chapters and the projector have a WebP fallback", async () => {
 });
 
 function content(data,lang="id") {
-  const local=getLocalizedData(data,lang);
-  local.projects=normalizeProjects(withRanahPresentation(local.projects),local.featuredProjectSlugs,lang);
+  const local=getLocalizedData(migrateProjectContent(data),lang);
+  local.projects=normalizeProjects(local.projects,local.featuredProjectSlugs,lang);
   return makeDecks(local,lang);
 }
 
@@ -288,9 +288,9 @@ test("Studio separates the portfolio story from the thesis and respects later CM
     assert.equal(personal.title,"Studio Imam");
     assert.match(personal.text,/Blender/);
     assert.match(personal.project.caseStudy.solution,/Three\.js/);
-    assert.match(decks.portofolio.find(c=>c.project.isRanah).project.caseStudy.result,/48 /);
+    assert.match(decks.portofolio.find(c=>projectSlug(c.project)==="ranah-insight").project.caseStudy.result,/48 /);
     assert.equal(decks.skills.length,5);
-    assert.ok(decks.skills.find(c=>c.key==="data-ai").example.project.isRanah);
+    assert.equal(projectSlug(decks.skills.find(c=>c.key==="data-ai").example.project),"ranah-insight");
   }
   const custom="Saya membuat situs dwibahasa untuk pameran baru.";
   data.projects[0].summary=custom;
@@ -762,20 +762,26 @@ test("A role can pick a lead, order by stable project ID and offer an English PD
   assert.deepEqual(includeDrafts(published,privateData).profile.cvRoles,data.profile.cvRoles);
 });
 
+function upgradedProject(p,lang){
+  return normalizeProjects(migrateProjectContent({projects:[p]}).projects,[],lang)[0];
+}
+
 test("KPR certificate moves to attachments and user-supplied screenshots take precedence",()=>{
   const src="/images/1789027037963_0lqj93.png";
   for(const lang of ["id","en"]){
     const p={slug:"kpr-housing-platform",images:[src]};
-    const first=normalizeProjects([p],[],lang)[0];
+    const first=upgradedProject(p,lang);
     assert.equal(first.media[0].src,"/studio/mortgage-"+lang+".svg");
     assert.equal(first.attachments[0].src,src);
     p.images.push("/images/application.webp");
-    assert.equal(normalizeProjects([p],[],lang)[0].media[0].src,p.images[1]);
+    assert.equal(upgradedProject(p,lang).media[0].src,p.images[1]);
   }
 });
 
 test("Structured test counts and aggregate counters follow edited content",async()=>{
-  const p={slug:"new-project",isRanah:true,proof:{tests:[7,8,9]},caseStudy:{process:"Changed"}};
+  const old=upgradedProject({slug:"ranah-insight",proof:{tests:[7,8,9]},caseStudy:{process:"Changed"}},"en");
+  const p={...old,slug:"new-project"};
+  assert.equal(p.proof,undefined);
   assert.deepEqual(workSample(p,"quality-assurance",true).rows.map(r=>r[1]),["7","8","9"]);
   const read=async()=>({...defaultPortfolioData,projects:[p]});
   const target="portofolio";
@@ -824,9 +830,10 @@ test("Camera travel fits inside the 60-second route and preserves time to read",
 
 test("The projector explains KPR and Ranah in both languages without replacing CMS slides",async()=>{
   for(const en of [true,false]){
-    for(const project of [{coursework:true,media:[{type:"image",src:"/studio/mortgage-id.svg"}]},
-      {isRanah:true,media:[{type:"image",src:"/images/projects/ranah-insight-comparison.webp"}]}]){
-      const frames=presentationFrames(project,en);
+    for(const original of [{slug:"kpr-housing-platform",images:["/images/1789027037963_0lqj93.png"]},
+      {slug:"ranah-insight",images:[]}]){
+      const project=upgradedProject(original,en?"en":"id");
+      const frames=presentationFrames(project);
       assert.equal(frames.length,3);
       for(const f of frames){
         assert.ok(f.alt);

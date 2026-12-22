@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 596" font-family="Arial,sans-serif" font-size="14" fill="#29261f">
+  <title>Pengolahan ulasan dan hubungan topik</title>
+  <rect width="432" height="596" rx="8" fill="#faf7f0"/>
+  <g transform="translate(20 15)">
+    <text y="18" font-weight="700">UML · Pengolahan ulasan</text>
+    <g transform="translate(0 32)">
+      <g transform="translate(49 0)">
+        <rect x="-46" y="3" width="92" height="34" fill="none" stroke="#29261f" rx="3"/>
+        <text y="25" text-anchor="middle">Panel</text>
+        <path d="M0 37V280" fill="none" stroke="#29261f" opacity=".4" stroke-dasharray="4 5"/>
+      </g>
+      <g transform="translate(147 0)">
+        <rect x="-46" y="3" width="92" height="34" fill="none" stroke="#29261f" rx="3"/>
+        <text y="25" text-anchor="middle">NestJS</text>
+        <path d="M0 37V280" fill="none" stroke="#29261f" opacity=".4" stroke-dasharray="4 5"/>
+      </g>
+      <g transform="translate(245 0)">
+        <rect x="-46" y="3" width="92" height="34" fill="none" stroke="#29261f" rx="3"/>
+        <text y="25" text-anchor="middle">FastAPI</text>
+        <path d="M0 37V280" fill="none" stroke="#29261f" opacity=".4" stroke-dasharray="4 5"/>
+      </g>
+      <g transform="translate(343 0)">
+        <rect x="-46" y="3" width="92" height="34" fill="none" stroke="#29261f" rx="3"/>
+        <text y="25" text-anchor="middle">PostgreSQL</text>
+        <path d="M0 37V280" fill="none" stroke="#29261f" opacity=".4" stroke-dasharray="4 5"/>
+      </g>
+      <g transform="translate(0 77)">
+        <text x="54" y="-9" text-anchor="start">Berkas ulasan</text>
+        <path stroke="#d4450e" stroke-width="2" d="M49 0H147" />
+        <path transform="translate(147 0) scale(1 1)" d="M0 0l-9-5v10Z" fill="#d4450e"/>
+      </g>
+      <g transform="translate(0 124)">
+        <text x="152" y="-9" text-anchor="start">Analisis</text>
+        <path stroke="#d4450e" stroke-width="2" d="M147 0H245" />
+        <path transform="translate(245 0) scale(1 1)" d="M0 0l-9-5v10Z" fill="#d4450e"/>
+      </g>
+      <g transform="translate(0 171)">
+        <text x="240" y="-9" text-anchor="end">Topik dan sentimen</text>
+        <path stroke="#d4450e" stroke-width="2" d="M245 0H147" stroke-dasharray="5 3"/>
+        <path transform="translate(147 0) scale(-1 1)" d="M0 0l-9-5v10Z" fill="#d4450e"/>
+      </g>
+      <g transform="translate(0 218)">
+        <text x="152" y="-9" text-anchor="start">Simpan hasil</text>
+        <path stroke="#d4450e" stroke-width="2" d="M147 0H343" />
+        <path transform="translate(343 0) scale(1 1)" d="M0 0l-9-5v10Z" fill="#d4450e"/>
+      </g>
+      <g transform="translate(0 265)">
+        <text x="142" y="-9" text-anchor="end">Grafik</text>
+        <path stroke="#d4450e" stroke-width="2" d="M147 0H49" stroke-dasharray="5 3"/>
+        <path transform="translate(49 0) scale(-1 1)" d="M0 0l-9-5v10Z" fill="#d4450e"/>
+      </g>
+    </g>
+    <text y="346" font-weight="700">ERD · Hubungan ulasan dan topik</text>
+    <g transform="translate(0 358)">
+      <g transform="translate(3 4)">
+        <rect width="168" height="70" stroke="#29261f" fill="none" rx="3"/>
+        <path d="M0 34H168" stroke="#29261f" opacity=".45"/>
+        <text x="84" y="23" font-weight="700" text-anchor="middle">destinations</text>
+        <text x="84" y="57" text-anchor="middle">id</text>
+      </g>
+      <g transform="translate(221 4)">
+        <rect width="168" height="70" stroke="#29261f" fill="none" rx="3"/>
+        <path d="M0 34H168" stroke="#29261f" opacity=".45"/>
+        <text x="84" y="23" font-weight="700" text-anchor="middle">reviews</text>
+        <text x="84" y="57" text-anchor="middle">id · destination_id</text>
+      </g>
+      <g transform="translate(3 142)">
+        <rect width="168" height="70" stroke="#29261f" fill="none" rx="3"/>
+        <path d="M0 34H168" stroke="#29261f" opacity=".45"/>
+        <text x="84" y="23" font-weight="700" text-anchor="middle">topics</text>
+        <text x="84" y="57" text-anchor="middle">id</text>
+      </g>
+      <g transform="translate(221 142)">
+        <rect width="168" height="70" stroke="#29261f" fill="none" rx="3"/>
+        <path d="M0 34H168" stroke="#29261f" opacity=".45"/>
+        <text x="84" y="23" font-weight="700" text-anchor="middle">review_topics</text>
+        <text x="84" y="57" text-anchor="middle">review_id · topic_id</text>
+      </g>
+      <path stroke="#d4450e" stroke-width="2" fill="none" d="M171 39h50m-40-7v14m40-14-12 7 12 7M171 177h50m-40-7v14m40-14-12 7 12 7M305 74v68m-8-56h16m-16 56 8-13 8 13"/>
+    </g>
+  </g>
+</svg>

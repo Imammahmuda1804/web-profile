@@ -1,5 +1,4 @@
 import { getLocalizedData } from "@/data/translations";
-import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { makeDecks,studioSettings,itinerary } from "@/lib/studioTour.mjs";
 import { focusDecks,focusQuery } from "@/lib/guidedTour.mjs";
@@ -10,7 +9,7 @@ export default function Summary({data,lang,focus,initialProject}){
   const en=lang==="en",other=en?"id":"en";
   const localized=getLocalizedData(data,lang);
   const {profile,featuredProjectSlugs}=localized;
-  const projects=normalizeProjects(withRanahPresentation(localized.projects),featuredProjectSlugs,lang);
+  const projects=normalizeProjects(localized.projects,featuredProjectSlugs,lang);
   const base=makeDecks({...localized,projects},lang);
   const stops=itinerary(studioSettings(data.studio),base,lang);
   const visible=key=>stops.some(s=>s.source===key);
@@ -32,8 +31,10 @@ export default function Summary({data,lang,focus,initialProject}){
       {visible("connect") && <a href={"mailto:"+profile.email}>{profile.email}</a>}
     </header>
     {current?<section><h2>{current.title}</h2><p>{current.project.summary}</p>
+      {current.project.role && current.project.role!==current.project.caseStudy?.role && <strong>{current.project.role}</strong>}
       {["role","solution","result"].map(k=>current.project.caseStudy?.[k] && <p key={k}>{current.project.caseStudy[k]}</p>)}
-      {current.project.links.repo && <a href={current.project.links.repo}>GitHub</a>}
+      {current.project.links.repo && <a href={current.project.links.repo}>{current.project.links.backend?"Frontend":"GitHub"}</a>}
+      {current.project.links.backend && <a href={current.project.links.backend}>Backend</a>}
       {current.project.links.demo && <a href={current.project.links.demo}>{en?"Open website":"Buka situs"}</a>}
       <a href={summaryUrl(lang,role?.role)}>{en?"All work":"Semua proyek"}</a>
     </section>:<>

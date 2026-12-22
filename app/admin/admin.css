@@ -256,6 +256,11 @@
 .cms-project-group[open] > summary svg { rotate: 180deg; }
 .cms-project-group-body { display: grid; gap: .8rem; padding-block: .3rem 1.15rem; }
 .cms-project-group-body > button, .cms-project-fields > .cms-danger { justify-self: start; }
+.cms-project-item { min-width: 0; padding: .9rem; border: 1px solid var(--border); border-radius: .65rem; }
+.cms-project-item > legend, .cms-project-item > summary { font-weight: 650; font-size: .9rem; overflow-wrap: anywhere; }
+.cms-project-item > summary { cursor: pointer; }
+.cms-project-item > * + * { margin-top: .85rem; }
+.cms-project-item select, .cms-project-item input[type=number] { display: block; padding: .55rem; border: 1px solid var(--border); border-radius: .5rem; margin-top: .35rem; }
 .cms-records { display: grid; }
 .cms-records > .cms-list-head { margin-bottom: .78rem; }
 .cms-records .cms-project-group-body { background: var(--surface-alt); padding: .9rem; margin-bottom: .67rem; border-radius: .55rem; }

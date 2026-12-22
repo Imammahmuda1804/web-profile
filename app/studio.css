@@ -376,7 +376,11 @@
 .studio-loading{pointer-events:none;white-space:nowrap}
 .world:has(.studio-loading,.record-mini) .world-instruction{display:none}
 .world[data-instant=false] .studio-loading path{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--load,5));transition:stroke-dashoffset .18s linear}
+.studio-sample {overflow-wrap:anywhere}
 .studio-sample h2 {font-weight:700;font-size:1.2rem}
+.studio-sample p, .ranah-proof p {margin-block:.6em;max-width:72ch}
+.studio-sample dl>div>* {min-width:0}
+.world-file .pipeline-controls button, .world-file .ranah-desk-controls button {white-space:normal;overflow-wrap:anywhere;height:auto;min-height:44px}
 .studio-sample dl>div {display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--stroke)}
 .studio-sample dd {font-weight:650;text-align:right}
 .world-available{display:block;color:var(--accent);margin-top:6px}

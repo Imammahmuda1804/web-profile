@@ -1,13 +1,12 @@
 import { useRef } from "react";
 import { missingFields } from "@/lib/publication.mjs";
 import { projectMapping } from "@/lib/studioTour.mjs";
-import { withRanahPresentation } from "@/lib/ranahPresentation.mjs";
 import { cvCategories } from "@/lib/cv.mjs";
 
 function inspect(data,saved){
   const warnings=[];
   const warn=(section,key,message)=>warnings.push({section,key,message});
-  const projects=withRanahPresentation(data.projects.filter(p=>!p.draft));
+  const projects=data.projects.filter(p=>!p.draft);
   for(const p of projects){
     const missing=missingFields(p);
     if((p.media || []).some(m=>!m.alt?.trim() || !m.alt_en?.trim()) ||

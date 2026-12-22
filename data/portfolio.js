@@ -2,6 +2,7 @@
 // SINGLE SOURCE OF TRUTH for static fallback & Supabase seed data.
 // Grounded strictly in verified CV & project facts.
 
+import { academy, mortgage } from "./repositoryProjects.mjs";
 import { defaultPortrait, portraitEdition } from "../lib/portfolioPortraits.mjs";
 
 export const profile = {
@@ -364,93 +365,8 @@ export const projects = [
       diagrams: [],
     },
   },
-  {
-    id: 2,
-    slug: "lms-pt-inovindo",
-    featuredTitle: "Dari katalog kelas ke ruang belajar",
-    featuredTitle_en: "From course catalog to classroom",
-    summary: "Saya memimpin tim magang tiga orang, merancang basis data LMS, dan menguji alur pembelian kelas melalui Midtrans.",
-    summary_en: "I led a three-person internship team, designed the LMS database, and tested the Midtrans course-purchase flow.",
-    category: "web-development",
-    categories: ["web-development", "system-analysis"],
-    title: "Learning Management System (Proyek Magang)",
-    title_en: "Learning Management System (Internship Project)",
-    description:
-      "Platform kelas daring yang menghubungkan pemilihan kelas, pembayaran Midtrans, dan akses ke materi belajar. Saya memimpin tim magang tiga orang dan merancang skema basis datanya.",
-    description_en:
-      "An online learning platform that connects course selection, Midtrans payments, and access to course materials. I led a three-person internship team and designed the database schema.",
-    images: [],
-    isPlaceholderImage: true,
-    websiteUrl: "",
-    figmaUrl: "",
-    githubUrl: "",
-    techIcons: ["laravel", "filament", "nextjs"],
-    techBadges: ["Laravel", "Filament", "Next.js", "MySQL", "Midtrans", "Lucidchart", "Postman", "Trello"],
-    caseStudy: {
-      context:
-        "Dikembangkan selama magang di PT Inovindo Digital Media (Agustus–Desember 2025) sebagai platform pembelajaran daring terintegrasi pembayaran.",
-      context_en:
-        "Developed during my internship at PT Inovindo Digital Media (Aug–Dec 2025) as an online learning platform with integrated payment processing.",
-      role: "Team Leader (tim 3 orang) & Web Developer — memimpin koordinasi tim, perancangan basis data, pengembangan fitur, dan pengujian.",
-      role_en:
-        "Team Leader (3-person team) & Web Developer — led team coordination, database design, feature implementation, and testing.",
-      process:
-        "Merancang skema database menggunakan ERD di Lucidchart, mengikuti sesi evaluasi rutin hampir setiap minggu di mana mentor menguji setiap fitur sebagai end user, serta mencatat bug dan revisi di Trello.",
-      process_en:
-        "Designed the database schema with an ERD in Lucidchart, participated in roughly weekly evaluation sessions where the mentor tested each feature as the end user, and tracked bugs and revisions in Trello.",
-      solution:
-        "Arsitektur LMS berbasis Laravel, panel admin Filament, frontend Next.js, dan database MySQL yang terhubung dengan payment gateway Midtrans.",
-      solution_en:
-        "LMS architecture powered by Laravel, Filament admin panel, Next.js frontend, and MySQL database connected to the Midtrans payment gateway.",
-      result:
-        "Seluruh fitur termasuk alur pembayaran teruji secara menyeluruh, disertai pengujian API dengan Postman dan regression testing sebelum serah terima.",
-      result_en:
-        "All features including the payment flow were thoroughly tested, alongside API testing with Postman and regression testing.",
-      diagrams: [],
-    },
-  },
-  {
-    id: 3,
-    slug: "kpr-housing-platform",
-    summary: "Saya membangun alur pengajuan KPR yang menghubungkan simulasi angsuran, pemeriksaan dokumen oleh admin, dan pembayaran lewat Midtrans.",
-    summary_en: "I built a mortgage application flow that connects installment estimates, document review, and Midtrans payments.",
-    category: "web-development",
-    categories: ["web-development", "system-analysis"],
-    title: "Platform Pengajuan & Pembayaran KPR Rumah",
-    title_en: "Housing Mortgage (KPR) Application & Payment Platform",
-    description:
-      "Aplikasi pengajuan KPR dengan kalkulator simulasi angsuran, approval berkas, panel admin Laravel Filament, dan pembayaran otomatis Midtrans Snap & Webhook.",
-    description_en:
-      "Housing mortgage (KPR) application featuring an installment simulation calculator, document approval workflow, Laravel Filament admin panel, and Midtrans Snap & Webhook payments.",
-    images: ["/images/proyek-3.webp"],
-    websiteUrl: "",
-    figmaUrl: "",
-    githubUrl: "https://github.com/Imammahmuda1804/kpr_rumah_Imam",
-    techIcons: ["laravel", "filament"],
-    techBadges: ["Laravel", "Filament", "Midtrans Snap & Webhook", "MySQL"],
-    caseStudy: {
-      context:
-        "Aplikasi web untuk mendigitalisasi proses pengajuan kredit pemilikan rumah (KPR), simulasi cicilan, dan verifikasi dokumen.",
-      context_en:
-        "Web application built to digitize housing mortgage (KPR) applications, installment simulations, and document verification.",
-      role: "Saya membuat kalkulator angsuran, formulir pengajuan dan panel admin, lalu menghubungkan pembayaran ke Midtrans.",
-      role_en:
-        "I built the installment calculator, application form and admin panel, then connected the payment flow to Midtrans.",
-      process:
-        "Memodelkan alur pengajuan dan status persetujuan berkas, mengonfigurasi back-office Laravel Filament, serta menghubungkan callback Midtrans Webhook.",
-      process_en:
-        "Modeled application and document approval states, configured the Laravel Filament back-office, and connected Midtrans Webhook callbacks.",
-      solution:
-        "Sistem KPR end-to-end dengan kalkulator angsuran, manajemen approval dokumen di Filament, dan pembayaran via Midtrans Snap.",
-      solution_en:
-        "End-to-end KPR system with installment simulator, document approval management in Filament, and Midtrans Snap payment flow.",
-      result:
-        "Kode sumber tersedia publik di GitHub dengan alur simulasi, approval berkas, dan webhook pembayaran yang terintegrasi.",
-      result_en:
-        "Source code is publicly available on GitHub with integrated simulation, document approval, and payment webhook flows.",
-      diagrams: [],
-    },
-  },
+  academy,
+  mortgage,
   {
     id: 4,
     slug: "thesis-guidance-system",
