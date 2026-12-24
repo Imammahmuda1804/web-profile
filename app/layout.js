@@ -19,6 +19,8 @@ const jetbrains = localFont({ src: "./fonts/jetbrains-mono-latin-500.woff2", wei
 const spaceGrotesk = localFont({ src: "./fonts/space-grotesk-latin-700.woff2", weight: "700", variable: "--font-space-grotesk", display: "swap", preload: false });
 
 
+export const viewport = { themeColor: "#faf9f6" };
+
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: "Portofolio",

@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Script from "next/script";
-import { FiArrowDown, FiArrowRight, FiArrowUp, FiArrowUpRight, FiBox, FiCheck, FiDownload, FiFileText, FiMapPin, FiMenu, FiPlus, FiSliders } from "react-icons/fi";
+import { FiArrowDown, FiArrowRight, FiArrowUp, FiArrowUpRight, FiBox, FiCheck, FiDownload, FiFileText, FiMapPin, FiPlus, FiSliders } from "react-icons/fi";
 import { professionalUrl, studioUrl, studyUrl, summaryUrl } from "@/lib/portfolioRoutes.mjs";
 import { readingView } from "@/lib/readingView.mjs";
 import { projectCover } from "@/lib/projectModel.mjs";
 import { projectProof } from "@/lib/roleProof.mjs";
-import { Disclosure, ReadingPage, WithPreview } from "./ReadingControls";
-import { Wordmark, Language, Name, Socials } from "./ViewLinks";
+import { Disclosure, ReadingPage, SectionNavigation, WithPreview } from "./ReadingControls";
+import { Wordmark, Language, Mark, Name, SkipLink, Socials } from "./ViewLinks";
 import ProjectFile from "../studio/ProjectFile";
 
 function FocusPicker({roles,role,lang}){
@@ -49,7 +49,7 @@ function Hero({model,lang,roles}){
         {role.proofLabel || (en?"Supporting document":"Dokumen pendukung")} <FiArrowUpRight/></a>}
     </div>
     <div className="pro-portrait">
-      <div><Image src={profile.photo || "/images/portraits/imam-cream.webp"} alt={profile.name} fill sizes="(max-width:720px) 90vw, 608px" loading="eager" fetchPriority="high"/></div>
+      <div>{profile.photo?<Image src={profile.photo} alt={profile.name} fill sizes="(max-width:720px) 90vw, 608px" loading="eager" fetchPriority="high"/>:<Mark/>}</div>
       <div className="pro-meta">
         {profile.location && <span><FiMapPin/>{profile.location}</span>}
         {localized.studio?.available && <span className="pro-open">{en?"Open to work":"Terbuka untuk peluang kerja"}</span>}
@@ -68,7 +68,7 @@ function Work({work,lang,role}){
   });
   return <section className="pro-section" id="projects">
     <div className="wrap folio-wrap">
-      <h2>{en?"Projects":"Proyek"}<sup aria-hidden="true">{String(work.length).padStart(2,"0")}</sup></h2>
+      <h2>{en?"Projects":"Proyek"} <sup aria-hidden="true">{String(work.length).padStart(2,"0")}</sup></h2>
       <WithPreview examples={examples}>
         {work.map(({project,key,title,image},i)=>{
           const proof=role && projectProof(project,role.focus,en);
@@ -189,26 +189,29 @@ export default function Professional({data,lang,focus,initialProject}){
   const certificates=visible("certifications")?decks.certifications:[];
   const next=work.length>1 && current && work[(work.indexOf(current)+1)%work.length];
   const nav=[[work.length,"projects",en?"Projects":"Proyek"],[experience.length,"experience",en?"Experience":"Pengalaman"],
-    [skills.length,"skills",en?"Skills":"Keahlian"],[roles.length,"cv","CV"],[visible("connect"),"contact",en?"Contact":"Kontak"]]
-    .filter(([show])=>show).map(([,id,title])=><a key={id} href={(current?home:"")+"#"+id}>{title}</a>);
+    [skills.length,"skills",en?"Skills":"Keahlian"],
+    [education.length || certificates.length,"credentials",education.length?(en?"Education":"Pendidikan"):(en?"Certifications":"Sertifikasi")],
+    [roles.length,"cv","CV"],[visible("connect"),"contact",en?"Contact":"Kontak"]]
+    .filter(([show])=>show).map(([,id,title])=>({id,title}));
   const {slug,links}=current?.project || {};
   const selectedRole=role?{role:role.role,title:role.title,focus:role.focus,url:role.url}:null;
   return <ReadingPage project={current && {slug,links}}>
+    <SkipLink lang={lang} id={current?"case-content":"profile"}/>
     <header className="pro-head nav">
       <div className="wrap folio-wrap folio-header">
         <Wordmark name={profile.name} lang={lang}/>
-        <nav aria-label={en?"Sections":"Bagian"}>{nav}</nav>
+        <SectionNavigation items={nav} home={current?home:""} lang={lang}>
         <Language lang={lang} href={professionalUrl(other,role?.role,current?.project)}/>
         <a className="folio-button" href={studio}><FiBox/>{en?"3D Studio":"Studio 3D"}</a>
-        <Disclosure label="Menu" icon={<FiMenu/>} className="pro-menu">{nav}</Disclosure>
+        </SectionNavigation>
       </div>
     </header>
-    {current?<main className="folio-wrap world-file pro-file">
+    {current?<main id="case-content" tabIndex={-1} className="folio-wrap world-file pro-file">
       <a className="pro-inline" href={home+"#projects"}><FiArrowRight className="rotate-180"/>{en?"All projects":"Semua proyek"}</a>
       <ProjectFile professional project={current.project} role={selectedRole} lang={lang} cvHref={roles.length?home+"#cv":undefined}
         email={visible("connect")?profile.email:undefined} next={next && {title:next.title}}
         nextHref={next && professionalUrl(lang,role?.role,next.project)}/>
-    </main>:<main id="profile">
+    </main>:<main id="profile" tabIndex={-1}>
       <Hero {...{model,lang,roles}}/>
       {!!work.length && <Work {...{work,lang,role}}/>}
       {!!experience.length && <Experience items={experience} lang={lang}/>}

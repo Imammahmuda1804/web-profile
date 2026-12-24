@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { FiArrowUpRight, FiMapPin } from "react-icons/fi";
 import { professionalUrl, studioUrl } from "@/lib/portfolioRoutes.mjs";
-import { Language, Mark, Name, Socials, Wordmark } from "./ViewLinks";
+import { Language, Mark, Name, SkipLink, Socials, Wordmark } from "./ViewLinks";
 import LegacyFragment from "./LegacyFragment";
 
 function PagePreview({profile,en}){
@@ -15,7 +15,7 @@ function PagePreview({profile,en}){
         <span>{en?"View projects":"Lihat proyek"} <FiArrowUpRight/></span>
       </div>
       <div className="mode-photo">
-        <Image src={profile.photo || "/images/portraits/imam-cream.webp"} fill sizes="(max-width:700px) 34vw, 210px" alt="" loading="eager"/>
+        {profile.photo?<Image src={profile.photo} fill sizes="(max-width:700px) 34vw, 210px" alt="" loading="eager"/>:<Mark/>}
       </div>
     </div>
   </div>;
@@ -24,13 +24,14 @@ function PagePreview({profile,en}){
 export default function ViewChoice({lang,profile,socialLinks,contact}){
   const en=lang==="en";
   return <div className="folio entry">
+    <SkipLink lang={lang} id="choose"/>
     <LegacyFragment/>
     <header className="folio-wrap folio-header">
       <Wordmark name={profile.name} lang={lang}/>
       <Language lang={lang}/>
       {contact && profile.email && <a href={"mailto:"+profile.email} className="folio-button">{en?"Contact me":"Hubungi saya"} <FiArrowUpRight/></a>}
     </header>
-    <main className="folio-wrap entry-main" id="choose" data-enter="">
+    <main className="folio-wrap entry-main" id="choose" tabIndex={-1} data-enter="">
       <h1>{en?"Choose your ":"Pilih "}<em>{en?"view":"tampilan"}</em><span className="folio-period">.</span></h1>
       <div className="entry-options">
         <a href={professionalUrl(lang)} className="mode-card mode-work">

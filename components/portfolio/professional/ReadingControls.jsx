@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { FiChevronDown } from "react-icons/fi";
+import { FiChevronDown, FiMenu } from "react-icons/fi";
 import { useVisits } from "../studio/useVisits";
 
 // Native links stay functional when scripts are unavailable.
@@ -33,6 +33,42 @@ export function Disclosure({label,icon,children,className=""}){
     <summary>{icon}{label}<FiChevronDown/></summary>
     <div onClick={event=>{if(event.target.closest("a"))panel.current.open=false;}}>{children}</div>
   </details>;
+}
+
+export function SectionNavigation({items,home,lang,children}){
+  const [active,setActive]=useState("");
+  useEffect(()=>{
+    if(home)return;
+    const sections=items.map(({id})=>document.getElementById(id)).filter(Boolean);
+    let frame;
+    function measure(){
+      frame=undefined;
+      const line=window.innerHeight*.36;
+      const last=sections.findLast(el=>el.getBoundingClientRect().top<=line);
+      const bottom=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+      // CV and contact can both be visible at the end of the page.
+      const target=bottom && sections.find(el=>"#"+el.id===location.hash && el.getBoundingClientRect().top>=0);
+      setActive((target || (bottom && sections.at(-1)) || last)?.id || "");
+    }
+    function schedule(){frame??=requestAnimationFrame(measure);}
+    schedule();
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",schedule);
+    window.addEventListener("hashchange",schedule);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+      window.removeEventListener("hashchange",schedule);
+    };
+  },[home,items]);
+  const links=items.map(({id,title})=><a key={id} href={home+"#"+id}
+    aria-current={(home?id==="projects":id===active)?"location":undefined}>{title}</a>);
+  return <>
+    <nav aria-label={lang==="en"?"Sections":"Bagian"}>{links}</nav>
+    {children}
+    {!!links.length && <Disclosure label="Menu" icon={<FiMenu/>} className="pro-menu">{links}</Disclosure>}
+  </>;
 }
 
 export function WithPreview({examples,children}){

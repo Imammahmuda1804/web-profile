@@ -1,6 +1,10 @@
 import { FiGithub, FiInstagram, FiLinkedin, FiMail, FiArrowUpRight, FiGlobe } from "react-icons/fi";
 import { localizedPath } from "@/lib/portfolioRoutes.mjs";
 
+export function SkipLink({lang,id}){
+  return <a className="folio-skip" href={"#"+id}>{lang==="en"?"Skip to content":"Langsung ke isi"}</a>;
+}
+
 export function Mark(){
   return <svg className="folio-mark" aria-hidden="true" viewBox="0 0 34 36" fill="currentColor">
     <path d="M1 10 8 6v18l8 4.5V36L1 27zM11 4l6-3.5L33 10l-6.5 3.8z"/>

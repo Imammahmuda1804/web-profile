@@ -30,6 +30,10 @@ html:has(.folio) {
 .folio-wrap { width:min(calc(100% - 2 * var(--edge)),1160px); margin-inline:auto }
 .folio :is(a,button,summary){ -webkit-tap-highlight-color:transparent; touch-action:manipulation }
 .folio :is(button,summary){cursor:pointer}
+.folio-skip {position:fixed;z-index:60;left:12px;top:12px;transform:translateY(-160%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:8px}
+.folio-skip:focus {transform:none}
+.folio main[tabindex="-1"]:focus {outline:none}
+.folio :is(.mode-photo,.pro-portrait>div:first-child)>.folio-mark {position:absolute;inset:0;margin:auto;width:32%;height:auto}
 .folio :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .folio :is(a,summary,button) svg {flex-shrink:0}
 .folio-header, .entry-foot, .pro-end-nav {display:flex; align-items:center; gap:clamp(14px,2vw,32px)}
@@ -159,6 +163,7 @@ html:has(.folio) {
 .pro .folio-header {height:80px}
 .pro .folio-header>nav {display:flex;align-items:center; gap:clamp(18px,2.3vw,38px);margin-right:auto}
 .pro .folio-header>nav a {display:grid;align-items:center;min-height:44px}
+.pro .folio-header>nav a[aria-current] {color:var(--accent);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .folio-disclosure {position:relative;z-index:4;max-width:100%;width:max-content;font-size:14px;font-weight:570}
 .folio-disclosure summary {list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;line-height:1.35}
 .folio-disclosure summary::-webkit-details-marker,.pro-skill summary::-webkit-details-marker {display:none}
@@ -174,7 +179,7 @@ html:has(.folio) {
 .folio-disclosure>div a[aria-current] {color:var(--accent)}
 .pro-menu {display:none}
 .pro-menu>div {left:auto;right:0}
-.pro-menu summary {font-size:0;gap:0;width:36px;justify-content:end}
+.pro-menu summary {font-size:0;gap:0;width:44px;justify-content:end}
 .pro-menu summary svg:first-child {width:24px;height:24px;color:var(--ink)}
 .pro-menu summary svg:last-child {display:none}
 .pro-hero {padding-top:81px}
@@ -337,7 +342,7 @@ html:has(.folio) {
   .pro .folio-header .folio-button {padding-inline:11px;white-space:nowrap}
   .pro .folio-lang {min-width:34px}
   .pro .folio-lang svg {display:none}
-  .pro .pro-menu summary {width:30px}
+  .pro .pro-menu summary {width:40px}
   .pro-actions {gap:8px}
   .pro-actions .folio-button {padding-inline:15px;gap:7px}
 }
@@ -375,7 +380,7 @@ html:has(.folio) {
   .folio-button:active,.mode-card:active {transform:scale(.987)}
 }
 @media print {
-  .pro .pro-head,.pro .pro-end-nav,.pro .pro-focus,.pro-actions,.pro-file .study-share,.pro-file .case-next {display:none}
+  .folio-skip,.pro .pro-head,.pro .pro-end-nav,.pro .pro-focus,.pro-actions,.pro-file .study-share,.pro-file .case-next {display:none}
   .folio.pro {--edge:0; --paper:white;--ink:black;font-size:11pt}
   .pro .pro-hero {padding-top:0}
   .pro .pro-hero>.wrap {min-height:0;padding-block:10pt;grid-template-columns:2fr 1fr}
