@@ -1,84 +1,86 @@
-import { isFigmaEmbed, projectStatuses, projectCover } from "@/lib/projectModel.mjs";
+import { useState } from "react";
+import { isFigmaEmbed, projectStatuses } from "@/lib/projectModel.mjs";
 import CaseIntro from "./CaseIntro";
 import ProjectActions from "./ProjectActions";
-import ProjectGallery from "./ProjectGallery";
-import { ProjectImage, ProjectVideoPlayer } from "./ProjectMedia";
+import ProjectDemo from "./ProjectDemo";
+import ProjectEvidence from "./ProjectEvidence";
+import SystemDiagrams from "./SystemDiagrams";
+import ProjectMetrics from "./ProjectMetrics";
+import { FiArrowUpRight } from "react-icons/fi";
 
-export function CaseHero({ project, introduction, lang, t, hasDemo }) {
-  const en = lang === "en";
-  const status = project.status && projectStatuses[project.status][lang];
-  const shortRole=project.role;
-  const facts = [[en ? "Role" : "Peran",shortRole],[en ? "Year" : "Tahun", !project.duration?.includes(String(project.year)) && project.year], [en ? "Duration" : "Durasi", project.duration], ["Status", status]].filter(([, value]) => value);
-  const hasActions = hasDemo || project.links.demo || project.links.repo || project.links.backend || project.links.figma;
-  const cover = projectCover(project);
-  const showDemo = hasDemo && (cover?.demo || cover?.gallery===false);
-  const coverImage = cover?.type === "image" ? cover : cover?.poster ? { src: cover.poster, alt: cover.alt } : null;
-
-  return <header className="case-overview" data-with-visual={Boolean(coverImage)}>
+export function CaseHero({project,lang,t,children}) {
+  const en=lang==="en";
+  const facts=[
+    [en?"Role":"Peran",project.shortRole],
+    [en?"Year":"Tahun",!project.duration?.includes(String(project.year)) && project.year],
+    [en?"Duration":"Durasi",project.duration],
+    ["Status",projectStatuses[project.status]?.[lang]],
+  ].filter(([,value])=>value);
+  return <header className="case-overview" data-with-visual={!!children}>
     <div className="case-hero-copy">
       <h1 className="editorial-heading">{project.title}</h1>
-      {facts.length > 0 && <dl className="case-facts">
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      {facts.length>0 && <dl className="case-facts">
+        {facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>}
-      {introduction && <CaseIntro description={introduction} />}
-      {hasActions && <div className="case-actions">
-        {hasDemo && <a className="portfolio-button portfolio-primary" href="#case-demo">{en ? "View screenshots" : "Lihat tangkapan layar"}</a>}
-        <ProjectActions project={project} t={t.projects} />
-      </div>}
+      {project.summary && <CaseIntro description={project.summary}/>}
+      <div className="case-actions"><ProjectActions project={project} t={t.projects}/></div>
     </div>
-    {coverImage && <a href={showDemo?"#case-demo":cover.gallery===false?coverImage.src:"#case-media-heading"} className="case-hero-image case-project-cover" aria-label={en ? "Explore project media" : "Lihat media proyek"}>
-      <ProjectImage cover item={coverImage} title={project.title} lang={lang} sizes="(max-width: 760px) 92vw, 47vw" className="object-contain" />
-    </a>}
+    {children}
   </header>;
 }
 
-export function CaseMedia({ project, lang, modal }) {
-  const en = lang === "en";
-  const images = project.media.filter(({ type,gallery }) => type === "image" && gallery!==false);
-  const videos = project.media.filter(({ type }) => type === "video");
-  let embed;
-  if (isFigmaEmbed(project.links.figmaEmbed)) {
-    embed = new URL(project.links.figmaEmbed);
-    if (!embed.searchParams.has("embed-host")) embed.searchParams.set("embed-host", "imam-portfolio");
-  }
-  if (!images.length && !videos.length && !embed) return null;
-
-  return <section className="case-media-block" aria-labelledby="case-media-heading">
-    <h2 id="case-media-heading">{en ? "Project media" : "Media proyek"}</h2>
-    {videos.map((media, index) => <ProjectVideoPlayer key={media.src} media={media} title={project.title} lang={lang} id={`case-video-${index}`} />)}
-    {images.length > 0 && <div className="overflow-clip rounded-xl border border-border">
-      <ProjectGallery images={images} title={project.title} lang={lang} t={modal} cover />
-    </div>}
-    {embed && <details className="reading-more">
-      <summary>{en ? "Open embedded Figma prototype" : "Buka prototipe Figma"}</summary>
-      <iframe className="case-embed" src={embed.href} loading="lazy" allowFullScreen title={`${en ? "Figma prototype" : "Prototipe Figma"} · ${project.title}`} />
-    </details>}
-  </section>;
-}
-
-export function CaseStory({ project, study, lang, labels }) {
+function CaseMedia({project,block,lang}){
   const en=lang==="en";
-  const sections=["context","process","solution","testing","lessons"].filter(k=>study[k]);
-  const description=project.description && ![project.summary,...sections.map(k=>study[k])].includes(project.description);
-  if(!sections.length && !description && !project.processSteps.length)return null;
-  return <section className="study-story study-chapter" id="case-story">
-    <h2>{en?"How I built it":"Cara saya mengerjakannya"}</h2>
-    {description && <p>{project.description}</p>}
-    {sections.map(key=><div className="study-row" id={"case-"+key} key={key}>
-      <h3>{labels[key]}</h3><p>{study[key]}</p>
-    </div>)}
-    {project.processSteps.length>0 && <div className="study-row" id="case-timeline">
-      <h3>{en?"Project timeline":"Linimasa proses"}</h3>
-      <ol>{project.processSteps.map((step,index)=><li key={index}>{step}</li>)}</ol>
-    </div>}
-  </section>;
+  const href=project.links.figmaEmbed;
+  const embed=isFigmaEmbed(href)?new URL(href):null;
+  if(embed && !embed.searchParams.has("embed-host"))embed.searchParams.set("embed-host","portfolio");
+  return <div className="case-media-block">
+    <ProjectDemo screens={block.value} title={block.title} lang={lang} showTitle={block.inline}/>
+    {embed && <details className="reading-more">
+      <summary>{en?"Open Figma prototype":"Buka prototipe Figma"}</summary>
+      <iframe className="case-embed" loading="lazy" src={embed.href} title={project.title+" · Figma"}/>
+    </details>}
+  </div>;
 }
 
-export function CaseTools({ tags, label }) {
-  if (!tags.length) return null;
-  return <section className="space-y-3">
-    <h2 className="font-display text-xl font-bold">{label}</h2>
-    <ul className="flex flex-wrap gap-2">{tags.map((tag) =>
-      <li key={tag} className="rounded-full border border-border px-3 py-1 text-sm text-muted">{tag}</li>)}</ul>
+function Figures({items,lang}){
+  const [all,show]=useState(false);
+  const en=lang==="en";
+  return <>
+    <div className="case-figures" data-short={!all && items.length>=3}><ProjectMetrics metrics={items} lang={lang}/></div>
+    {items.length>3 && <button type="button" className="metric-more" aria-expanded={all} onClick={()=>show(!all)}>
+      {all?(en?"Show fewer figures":"Ringkas metrik"):(en?"Show all figures":"Lihat semua metrik")+" ("+items.length+")"}
+    </button>}
+  </>;
+}
+
+function BlockBody({block,project,lang}){
+  const {key,value,custom}=block;
+  if(custom)return <ProjectEvidence section={value} lang={lang}/>;
+  switch(key){
+    case "media":return <CaseMedia {...{project,block,lang}}/>;
+    case "metrics":return <Figures items={value} lang={lang}/>;
+    case "timeline":return <div className="study-story"><ol>{value.map((step,i)=><li key={i}>{step}</li>)}</ol></div>;
+    case "design":return <SystemDiagrams diagrams={value}/>;
+    case "files":return <div className="study-files">{value.map((a,i)=>
+      <a key={i} href={a.src} target="_blank" rel="noreferrer">
+        {lang==="en" && a.name_en || a.name}<FiArrowUpRight aria-hidden="true"/>
+      </a>)}</div>;
+    case "tools":return <ul className="study-tools">{value.map(tag=><li key={tag}>{tag}</li>)}</ul>;
+    default:return <p>{value}</p>;
+  }
+}
+
+export function CaseBlock({block,project,lang,roleTitle}){
+  const {key,title,inline,open,primary}=block;
+  const content=<div className="block-content"><BlockBody {...{block,project,lang}}/></div>;
+  const heading=<>{primary && roleTitle && <small className="block-role">{roleTitle}</small>}{title}</>;
+  const props={id:"case-"+key,"data-block":key,"data-priority":!!primary};
+  if(!inline)return <details {...props} className="case-fold" open={open} suppressHydrationWarning>
+    <summary><span>{heading}</span></summary>{content}
+  </details>;
+  return <section {...props} className="case-highlight">
+    {key!=="media" && <h2 className={key==="metrics" && !primary && !block.named?"sr-only":undefined}>{heading}</h2>}
+    {content}
   </section>;
 }

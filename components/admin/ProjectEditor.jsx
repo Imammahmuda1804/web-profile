@@ -5,12 +5,9 @@ import { useId, useRef, useState } from "react";
 import { FiChevronDown, FiExternalLink, FiPlus, FiSearch, FiStar, FiTrash2 } from "react-icons/fi";
 import { projectSlug } from "@/lib/portfolioRoutes.mjs";
 import { missingFields } from "@/lib/publication.mjs";
-import ProjectAttachments from "./ProjectAttachments";
-import ProjectSections from "./ProjectSections";
-import { ProcessTimeline, SystemDiagrams } from "./ProjectDesign";
-import ProjectMediaFields from "./ProjectMediaFields";
+import ProjectBlocksEditor from "./ProjectBlocksEditor";
 import { Field, RecordFields } from "./EditorFields";
-import { newProject, projectCategories, projectStatuses } from "@/lib/projectModel.mjs";
+import { newProject, projectCategories, projectFocus, projectStatuses } from "@/lib/projectModel.mjs";
 
 const ProjectPreview = dynamic(() => import("./ProjectPreview"), { ssr:false });
 
@@ -18,13 +15,11 @@ const Indonesian = [
   { name: "title", label: "Judul proyek" },
   { name: "role", label: "Peran singkat" },
   { name: "summary", label: "Ringkasan", multiline: true },
-  { name: "description", label: "Deskripsi", multiline: true },
 ];
 const English = [
   { name: "title_en", label: "Judul proyek (English)" },
   { name: "role_en", label: "Peran singkat (English)" },
   { name: "summary_en", label: "Ringkasan (English)", multiline: true },
-  { name: "description_en", label: "Deskripsi (English)", multiline: true },
 ];
 const links = [
   { name: "demo", label: "URL website", type: "url" },
@@ -32,7 +27,6 @@ const links = [
   { name: "backend", label: "URL GitHub backend (opsional)", type: "url" },
   { name: "figma", label: "URL Figma", type: "url" },
 ];
-const caseFields = [["context", "Masalah"], ["role", "Kontribusi dalam proyek"], ["process", "Proses"], ["solution", "Solusi"], ["testing", "Pengujian"], ["result", "Hasil"], ["lessons", "Tantangan dan pembelajaran"]];
 const projectTitle = (project) => project.title?.trim() || "Proyek tanpa judul";
 
 function ProjectGroup({ title, children }) {
@@ -42,16 +36,15 @@ function ProjectGroup({ title, children }) {
   </details>;
 }
 
-function ProjectFields({ project, featured, published, update, toggle, remove, headingRef, onBusy }) {
+function ProjectFields({ project, positions, featured, published, update, toggle, remove, headingRef, onBusy }) {
   const selected = project.categories?.length ? project.categories : [project.category].filter(Boolean);
   const [preview,setPreview]=useState(false);
-  const study = project.caseStudy || {};
   const missing=missingFields(project);
   return <article className="cms-project-fields" aria-labelledby="cms-edit-project-title">
     <div className="cms-project-fields-head">
       <h2 tabIndex={-1} ref={headingRef} id="cms-edit-project-title">{projectTitle(project)}</h2>
       <button type="button" className="admin-button" onClick={()=>setPreview(true)}>Pratinjau proyek</button>
-      {preview && <ProjectPreview record={project} close={()=>setPreview(false)}/>}
+      {preview && <ProjectPreview positions={positions} record={project} close={()=>setPreview(false)}/>}
       {published ? <a className="cms-inline-link" href={`/projects/${projectSlug(project)}`} target="_blank" rel="noreferrer">Buka halaman publik<FiExternalLink aria-hidden="true" /></a>
         : <p className="cms-project-unpublished">Belum dipublikasikan</p>}
       <button type="button" className="admin-button cms-feature-toggle" aria-label="Tandai sebagai proyek pilihan" aria-pressed={featured} onClick={toggle}>
@@ -70,13 +63,13 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
     <div className="cms-readiness">
       <label><input type="checkbox" checked={!!project.draft} onChange={e=>update({...project,draft:e.target.checked})}/> Simpan sebagai draf</label>
       {project.draft && <p>Setelah publikasi, proyek ini hanya ada di CMS. Hapus centang dan publikasikan untuk menampilkannya.</p>}
-      <p>{missing.length?"Lengkapi "+missing.join(", ")+".":"Ringkasan, bukti, dan terjemahan tersedia."}</p>
+      <p>{missing.length?"Saran kelengkapan • "+missing.join(", "):"Isi dan terjemahan siap ditinjau."}</p>
     </div>
     <div className="cms-project-form-grid"><RecordFields record={project} fields={Indonesian} onChange={update} /></div>
     <ProjectGroup title="Terjemahan bahasa Inggris">
       <div className="cms-project-form-grid"><RecordFields record={project} fields={English} onChange={update} /></div>
     </ProjectGroup>
-    <ProjectGroup title="Kategori, teknologi, dan tautan">
+    <ProjectGroup title="Kategori dan tautan">
       <fieldset className="cms-project-categories">
         <legend>Kategori</legend>
         {Object.entries(projectCategories).map(([key, label]) => <label key={key}>
@@ -105,36 +98,19 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
         <Field label="URL embed Figma" hint="Pakai alamat iframe embed.figma.com." value={project.links?.figmaEmbed}
           onChange={(figmaEmbed) => update({ ...project, links: { ...project.links, figmaEmbed } })} />
       </div>
-      <Field label="Teknologi, satu per baris" multiline
-        value={(project.tags || project.techBadges || project.techIcons || []).join("\n")}
-        onChange={(value) => update({ ...project, tags: value.split("\n") })} />
       <div className="cms-project-form-grid"><RecordFields
         record={{ demo: project.websiteUrl, repo: project.githubUrl, figma: project.figmaUrl, ...project.links }} fields={links}
         onChange={(next) => update({ ...project, links: next })} /></div>
     </ProjectGroup>
-    <ProjectMediaFields project={project} update={update} onBusy={onBusy} />
-    <ProjectGroup title={"Lampiran proyek ("+(project.attachments?.length || 0)+")"}>
-      <ProjectAttachments items={project.attachments} onBusy={onBusy} onChange={attachments=>update({...project,attachments})}/>
-    </ProjectGroup>
-    <ProjectGroup title="Studi kasus">
-      <p>Jelaskan masalah pengguna, keputusan yang Anda ambil, dan cara memeriksa hasilnya. Untuk proyek tim, pisahkan hasil bersama dari tugas yang Anda kerjakan sendiri.</p>
-      <div className="cms-project-form-grid">
-        {caseFields.flatMap(([key, label]) => [
-          <Field key={key} label={label} multiline value={study[key]} onChange={(value) => update({ ...project, caseStudy: { ...study, [key]: value } })} />,
-          <Field key={`${key}_en`} label={`${label} (English)`} multiline value={study[`${key}_en`]} onChange={(value) => update({ ...project, caseStudy: { ...study, [`${key}_en`]: value } })} />,
-        ])}
-      </div>
-    </ProjectGroup>
-    <ProcessTimeline project={project} update={update}/>
-    <SystemDiagrams diagrams={study.diagrams || []} onChange={diagrams=>update({...project,caseStudy:{...study,diagrams}})}/>
-    <ProjectSections project={project} update={update} onBusy={onBusy} />
+    <ProjectBlocksEditor {...{project,update,onBusy,positions}}/>
     <button type="button" className="admin-button cms-danger" aria-label={`Hapus ${projectTitle(project)} dari draf`} onClick={remove}>
       <FiTrash2 aria-hidden="true" />Hapus dari draf
     </button>
   </article>;
 }
 
-export default function ProjectEditor({ initialSlug, projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
+export default function ProjectEditor({ cvRoles=[], initialSlug, projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
+  const positions={...projectFocus,...Object.fromEntries(cvRoles.map(row=>[row.id,row.label]))};
   const searchId = useId();
   const heading = useRef(null);
   const searchInput = useRef(null);
@@ -213,7 +189,7 @@ export default function ProjectEditor({ initialSlug, projects, featuredSlugs, pu
       {selected && !(selected.summary || selected.description) && <p>Tambahkan ringkasan agar isi kartu proyek lebih jelas.</p>}
       {selected && !selected.media?.some(m=>m.projector!==false && (m.type==="image"?m.src:m.poster)) && <p>Tanpa gambar, proyektor menampilkan judul proyek.</p>}
     </section>
-    {selected && <ProjectFields key={selected.slug} project={selected} featured={chosen.has(selected.slug)} onBusy={onBusy}
+    {selected && <ProjectFields positions={positions} key={selected.slug} project={selected} featured={chosen.has(selected.slug)} onBusy={onBusy}
       published={publishedProjects.some(({ slug,draft }) => !draft && slug === selected.slug)}
       headingRef={heading} update={update} remove={remove} toggle={() => {
         onToggleFeatured(selected.slug);

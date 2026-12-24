@@ -1,8 +1,9 @@
 "use client";
 
+import { ProjectVideoPlayer } from "./ProjectMedia";
 import Image from "next/image";
-import { useState } from "react";
-import { FiArrowUpRight, FiZoomIn, FiZoomOut } from "react-icons/fi";
+import { useRef, useState } from "react";
+import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiZoomIn, FiZoomOut } from "react-icons/fi";
 
 
 // Highlights are percentages of the source image. Keep the crop within its edges.
@@ -25,7 +26,7 @@ function Screen({item,lang}){
     {failed?<p>{en?"Preview unavailable":"Pratinjau belum tersedia"}</p>:
       <div className="ranah-screen-capture" style={{"--ratio":ratio || 1.6}}>
         <div className="ranah-screen-content" style={{transform:zoomed?focus:undefined}}>
-          <Image src={item.src} alt={item.alt || item.label || ""} fill sizes="(max-width: 760px) 100vw, 75vw" unoptimized={!!focus}
+          <Image src={item.src} alt={item.alt || item.label || ""} fill loading="eager" sizes="(max-width: 760px) 100vw, 75vw" unoptimized={!!focus}
             onLoad={({currentTarget:img})=>setRatio(img.naturalWidth/img.naturalHeight)}
             onError={()=>setFailed(true)} style={{objectFit:"contain"}} />
           {ratio && !!w && !!h && !zoomed && <span className="ranah-screen-highlight" aria-hidden="true"
@@ -44,25 +45,54 @@ function Screen({item,lang}){
   </div>;
 }
 
-export default function ProjectDemo({screens,title,lang}){
+export default function ProjectDemo({screens,title,lang,showTitle=true}){
   const [selected,select]=useState(0);
-  const active=Math.min(selected,screens.length-1);
+  const pointer=useRef(null);
+  const count=screens.length;
+  const active=Math.min(selected,count-1);
   const current=screens[active];
   const en=lang==="en";
   if(!current)return null;
-  return <section id="case-demo" className="ranah-demo" aria-labelledby="project-demo-title">
-    <div className="ranah-demo-head">
-      <h2 id="project-demo-title">{en?"Inside ":"Tampilan "}{title}</h2>
-      <span className="ranah-screen-count">{active+1} / {screens.length}</span>
+  const step=delta=>select(i=>(i+count+delta)%count);
+  const video=current.type==="video";
+  function startSwipe(event){
+    if(count>1 && !video && event.pointerType==="touch" && event.isPrimary && !event.target.closest("a,button"))
+      pointer.current={id:event.pointerId,x:event.clientX,y:event.clientY};
+  }
+  function finishSwipe(event){
+    const start=pointer.current;
+    pointer.current=null;
+    if(!start || start.id!==event.pointerId)return;
+    const dx=event.clientX-start.x;
+    if(Math.abs(dx)>Math.max(42,1.6*Math.abs(event.clientY-start.y)))step(dx<0?1:-1);
+  }
+  function arrows(event){
+    if(event.key==="ArrowRight" || event.key==="ArrowLeft"){
+      event.preventDefault();
+      event.stopPropagation();
+      step(event.key==="ArrowRight"?1:-1);
+    }
+  }
+  return <div id="case-demo" className="study-demo" role="group" aria-label={title}>
+    <div className="demo-heading">
+      <span>{showTitle && title}</span>
+      {count>1 && <div onKeyDown={arrows}>
+        <button type="button" aria-label={en?"Previous slide":"Media sebelumnya"} onClick={()=>step(-1)}><FiChevronLeft/></button>
+        <span>{active+1} / {count}</span>
+        <button type="button" aria-label={en?"Next slide":"Media berikutnya"} onClick={()=>step(1)}><FiChevronRight/></button>
+      </div>}
     </div>
-    <div className="ranah-desk">
-      <div className="ranah-desk-controls" role="group" aria-label={en?"Product screens":"Layar aplikasi"}>
-        {screens.map((item,i)=><button type="button" key={i} aria-pressed={i===active} onClick={()=>select(i)}>
-          {item.label || item.alt || (en?"Screen ":"Layar ")+(i+1)}
-        </button>)}
-      </div>
-      {current.description && <p className="ranah-screen-note" aria-live="polite">{current.description}</p>}
-      <div className="ranah-screen"><Screen key={active+":"+current.src} item={current} lang={lang}/></div>
+    <div className="demo-frame" key={active+":"+current.src} onPointerDown={startSwipe}
+      onPointerUp={finishSwipe} onPointerCancel={()=>{pointer.current=null;}}>
+      {video?<ProjectVideoPlayer id="study-video" media={current} title={title} lang={lang}/>:
+        <div className="ranah-screen"><Screen item={current} lang={lang}/></div>}
     </div>
-  </section>;
+    {count>1 && <noscript><ul>{screens.slice(1).map((item,i)=>
+      <li key={i}><a href={item.src}>{item.label || item.alt || "Media "+(i+2)}</a></li>)}</ul></noscript>}
+    <div aria-live="polite" aria-atomic="true" className="demo-caption">
+      {current.label && <strong>{current.label}</strong>}
+      {!video && current.description && <p>{current.description}</p>}
+      {!current.label && !current.description && <span>{current.alt || "Media "+(active+1)}</span>}
+    </div>
+  </div>;
 }

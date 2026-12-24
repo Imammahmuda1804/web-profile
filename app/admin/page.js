@@ -131,6 +131,12 @@ export default function AdminPage() {
       setMessage({ error: "Isi nama kategori CV yang kosong atau hapus kategori tersebut dari draf." });
       return;
     }
+    const incomplete=data.projects.find(p=>!p.draft && (!p.title?.trim() || !(p.summary?.trim() || p.description?.trim())));
+    if(incomplete){
+      openSection("projects",incomplete.slug);
+      setMessage({error:"Lengkapi judul dan ringkasan proyek atau simpan sebagai draf."});
+      return;
+    }
     setPending("save");
     setMessage(null);
     try {
@@ -218,7 +224,7 @@ export default function AdminPage() {
               settings={studioSettings(data.studio)} change={(key,value)=>update("studio",{...studioSettings(data.studio),[key]:value})} />
             <details className="cms-fold"><summary>Tautan sosial</summary>{collection("socialLinks")}</details>
           </>}
-          {active === "projects" && <ProjectEditor key={target} initialSlug={target} projects={data.projects} featuredSlugs={data.featuredProjectSlugs}
+          {active === "projects" && <ProjectEditor cvRoles={data.profile.cvRoles} key={target} initialSlug={target} projects={data.projects} featuredSlugs={data.featuredProjectSlugs}
             publishedProjects={saved.projects} onChange={value=>update("projects",value)} onToggleFeatured={toggleFeatured}
             onOrderFeatured={slugs=>update("featuredProjectSlugs",slugs)} onBusy={setUploading} />}
           {active === "cv" && <CvEditor key={target} initialId={target} portfolio={data} onChange={portfolio=>setEditor(current=>({...current,portfolio}))} onBusy={setUploading} />}

@@ -33,6 +33,7 @@ export function useVisits(preview,id,panel,item,guiding) {
     else if(control.matches(".contact-copy"))send(id,"copy");
     else if(href?.startsWith("mailto:"))send(id,"email");
     else if(href && /^https?:\/\/(?:[\w-]+\.)?linkedin\.com\//i.test(href))send(id,"linkedin");
+    else if(project && control.closest(".demo-heading"))send(id,"simulation",project);
     else if(project && href){
       if(href===item.project.links.repo || href===item.project.links.backend)send(id,"github",project);
       else if(href==="#case-demo")send(id,"simulation",project);

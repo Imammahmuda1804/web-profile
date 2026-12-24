@@ -22,14 +22,13 @@ function Relations({edges}){
       <code>{to}</code>{message && <span className="columns">{message}</span>}</li>)}</ul>;
 }
 
-export default function SystemDiagrams({diagrams,lang}){
-  return <section id="case-design" className="study-design study-chapter">
-    <h2>{lang==="en"?"System design":"Rancangan sistem"}</h2>
+export default function SystemDiagrams({diagrams}){
+  return <div className="study-design">
     {diagrams.map(({label,description,source,edges,type,status},i)=>
       <figure key={i}>
         <figcaption><h3>{label}</h3>{(description || status) && <p>{description || status}</p>}</figcaption>
         {!!edges?.length && (type==="erd"?<Relations edges={edges}/>:<Sequence edges={edges}/>)}
         {source && <small>{source}</small>}
       </figure>)}
-  </section>;
+  </div>;
 }

@@ -12,8 +12,7 @@ export function ProcessTimeline({project,update}){
     const lines=lang=>rows.map(row=>row[lang]).join("\n");
     update({...project,processSteps:lines("id"),processSteps_en:lines("en")});
   }
-  return <details className="cms-project-group">
-    <summary>Linimasa proses ({steps.length})</summary>
+  return <>
     <div className="cms-project-group-body">
       <p>Susun tahapan sesuai urutan pengerjaan. Kedua bahasa akan berpindah bersama. Hapus semua tahapan untuk menyembunyikan linimasa.</p>
       {steps.map((step,index)=><fieldset className="cms-project-item" key={index}>
@@ -25,7 +24,7 @@ export function ProcessTimeline({project,update}){
       </fieldset>)}
       <button type="button" className="admin-button" onClick={()=>setSteps([...steps,{id:"",en:""}])}>Tambah tahap</button>
     </div>
-  </details>;
+  </>;
 }
 
 function pair(name,label,multiline=false){
@@ -68,10 +67,9 @@ function Diagram({diagram,update}){
 }
 
 export function SystemDiagrams({diagrams,onChange}){
-  return <details className="cms-project-group">
-    <summary>Diagram UML dan ERD ({diagrams.length})</summary>
+  return <>
     <div className="cms-project-group-body">
-      <p>Setiap pesan atau relasi menjadi satu baris diagram di kedua tampilan. Gunakan nama tabel dan komponen yang konsisten. Untuk diagram berbentuk gambar, gunakan menu Bukti dan alur interaktif.</p>
+      <p>Setiap pesan atau relasi menjadi satu baris diagram di kedua tampilan. Gunakan nama tabel dan komponen yang konsisten. Untuk diagram berbentuk gambar, gunakan blok Catatan dan bukti.</p>
       {diagrams.map((diagram,index)=><details key={index} className="cms-project-item">
         <summary>{index+1}. {diagram.label || "Diagram baru"}</summary>
         <Diagram diagram={diagram} update={next=>onChange(replace(diagrams,index,next))}/>
@@ -80,5 +78,5 @@ export function SystemDiagrams({diagrams,onChange}){
       <button type="button" className="admin-button" disabled={diagrams.length>=200}
         onClick={()=>onChange([...diagrams,{type:"sequence",label:"",edges:[]}])}>Tambah diagram</button>
     </div>
-  </details>;
+  </>;
 }

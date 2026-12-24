@@ -35,17 +35,15 @@ function ScreenSettings({item,change,onBusy}) {
   </>;
 }
 
-export default function ProjectMediaFields({ project, update, onBusy }) {
+export default function ProjectMediaFields({ field, project, update, onBusy }) {
   const media = project.media || [];
   const metrics = project.metrics || [];
   const replace = (key, rows, index, item) => update({ ...project, [key]: rows.map((row, position) => position === index ? item : row) });
   const append = (key, rows, item) => update({ ...project, [key]: [...rows, item] });
 
-  return <>
-    <details className="cms-project-group">
-      <summary>Media, proyektor, dan simulasi ({media.length})</summary>
+  return field==="media" ? (
       <div className="cms-project-group-body">
-        <p>Urutan media berlaku di galeri, proyektor, dan simulasi. Jika sampul belum dipilih, kartu memakai gambar atau poster pertama di galeri.</p>
+        <p>Galeri mendahulukan gambar simulasi. Urutan proyektor mengikuti daftar ini. Jika sampul belum dipilih, kartu memakai gambar atau poster pertama di galeri.</p>
         {media.map((item, index) => {
           const change = (next) => replace("media", media, index, next);
           return <fieldset key={index} className="cms-project-item">
@@ -83,9 +81,7 @@ export default function ProjectMediaFields({ project, update, onBusy }) {
           <button type="button" className="admin-button" onClick={() => append("media", media, { type: "video", src: "" })}><FiPlus aria-hidden="true" />Tambah video</button>
         </div>
       </div>
-    </details>
-    <details className="cms-project-group">
-      <summary>Metrik proyek</summary>
+  ) : (
       <div className="cms-project-group-body">
         {metrics.map((item, index) => {
           const change = (next) => replace("metrics", metrics, index, next);
@@ -102,6 +98,5 @@ export default function ProjectMediaFields({ project, update, onBusy }) {
         })}
         <button type="button" className="admin-button" onClick={() => append("metrics", metrics, { label: "", value: null })}><FiPlus aria-hidden="true" />Tambah metrik</button>
       </div>
-    </details>
-  </>;
+  );
 }

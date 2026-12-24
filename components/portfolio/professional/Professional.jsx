@@ -9,13 +9,13 @@ import { Disclosure, ReadingPage, SectionNavigation, WithPreview } from "./Readi
 import { Wordmark, Language, Mark, Name, SkipLink, Socials } from "./ViewLinks";
 import ProjectFile from "../studio/ProjectFile";
 
-function FocusPicker({roles,role,lang}){
+function FocusPicker({roles,role,lang,project}){
   const en=lang==="en";
   if(!roles.length)return null;
   return <Disclosure className="pro-focus" icon={<FiSliders/>}
     label={role ? (en?"Focus · ":"Fokus · ")+role.title : en?"Choose a role":"Pilih fokus posisi"}>
-    <a href={professionalUrl(lang)} aria-current={!role?"page":undefined}>{en?"All roles":"Semua posisi"}{!role && <FiCheck/>}</a>
-    {roles.map(item=><a key={item.key} href={professionalUrl(lang,item.role)} data-focus-id={item.role}
+    <a href={professionalUrl(lang,null,project)} aria-current={!role?"page":undefined}>{en?"All roles":"Semua posisi"}{!role && <FiCheck/>}</a>
+    {roles.map(item=><a key={item.key} href={professionalUrl(lang,item.role,project)} data-focus-id={item.role}
       aria-current={role===item?"page":undefined}>{item.title}{role===item && <FiCheck/>}</a>)}
   </Disclosure>;
 }
@@ -71,7 +71,7 @@ function Work({work,lang,role}){
       <h2>{en?"Projects":"Proyek"} <sup aria-hidden="true">{String(work.length).padStart(2,"0")}</sup></h2>
       <WithPreview examples={examples}>
         {work.map(({project,key,title,image},i)=>{
-          const proof=role && projectProof(project,role.focus,en);
+          const proof=role && projectProof(project,role.focus,en,"professional");
           return <a key={key} data-example={i} className="pro-work" href={examples[i].href}>
             {image && <div className="pro-cover"><Image src={image} alt={examples[i].alt || ""} fill sizes="(max-width:720px) 92vw, 1px"/></div>}
             <div className="pro-work-name"><strong>{title}</strong><FiArrowUpRight/></div>
@@ -205,10 +205,14 @@ export default function Professional({data,lang,focus,initialProject}){
         <a className="folio-button" href={studio}><FiBox/>{en?"3D Studio":"Studio 3D"}</a>
         </SectionNavigation>
       </div>
+      {current && <span className="reading-progress" aria-hidden="true"/>}
     </header>
     {current?<main id="case-content" tabIndex={-1} className="folio-wrap world-file pro-file">
-      <a className="pro-inline" href={home+"#projects"}><FiArrowRight className="rotate-180"/>{en?"All projects":"Semua proyek"}</a>
-      <ProjectFile professional project={current.project} role={selectedRole} lang={lang} cvHref={roles.length?home+"#cv":undefined}
+      <div className="case-topline">
+        <a className="pro-inline" href={home+"#projects"}><FiArrowRight className="rotate-180"/>{en?"All projects":"Semua proyek"}</a>
+        <FocusPicker {...{roles,role,lang}} project={current.project}/>
+      </div>
+      <ProjectFile key={current.project.slug+"-"+focus} professional project={current.project} role={selectedRole} lang={lang} cvHref={roles.length?home+"#cv":undefined}
         email={visible("connect")?profile.email:undefined} next={next && {title:next.title}}
         nextHref={next && professionalUrl(lang,role?.role,next.project)}/>
     </main>:<main id="profile" tabIndex={-1}>

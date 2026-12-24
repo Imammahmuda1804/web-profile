@@ -1,72 +1,82 @@
 "use client";
 
 import { useState } from "react";
-import { FiArrowRight, FiMail } from "react-icons/fi";
+import { FiArrowRight, FiMail, FiLink } from "react-icons/fi";
 import { translations } from "@/data/translations";
 import { professionalUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
-import ProjectMetrics from "../projects/ProjectMetrics";
-import ProjectEvidence from "../projects/ProjectEvidence";
-import { CaseHero, CaseMedia, CaseStory, CaseTools } from "../projects/ProjectCaseBlocks";
-import SystemDiagrams from "../projects/SystemDiagrams";
-import ProjectDemo from "../projects/ProjectDemo";
+import { projectBlocks } from "@/lib/projectBlocks.mjs";
+import { CaseHero,CaseBlock } from "../projects/ProjectCaseBlocks";
 
-export default function ProjectFile({project,role,lang,next,onNext,nextHref,cvHref,professional=false,email,preview=false,focus=role?.focus}) {
-  const t=translations[lang];
+// Keep the leading story in the author's order. Only filter a long run of
+// optional details, and keep the complete document in the HTML for print.
+function ProfessionalBlocks({blocks,render,lang}){
+  const [filter,setFilter]=useState("");
+  const start=blocks.findLastIndex(b=>b.inline || b.open || b.primary)+1;
+  const optional=blocks.slice(start);
+  if(optional.length<6)return blocks.map(render);
   const en=lang==="en";
-  const screens=project.media.filter(m=>m.type==="image" && m.demo);
+  const group=b=>b.custom || b.key==="files"?"evidence":
+    ["design","testing","tools"].includes(b.key)?"technical":"process";
+  const groups=[["process",en?"Process":"Proses"],["evidence",en?"Work samples":"Bukti kerja"],["technical",en?"Technical":"Teknis"]]
+    .filter(([id])=>optional.some(b=>group(b)===id));
+  if(groups.length<2)return blocks.map(render);
+  const active=groups.some(([id])=>filter===id) || filter==="all"?filter:groups[0][0];
+  return <>
+    {blocks.slice(0,start).map(render)}
+    <div className="case-tabs case-filters" role="group" aria-label={en?"Filter details":"Saring rincian"}>
+      {[...groups,["all",en?"All":"Semua"]].map(([id,label])=>
+        <button type="button" key={id} aria-pressed={active===id}
+          onClick={()=>setFilter(id)} aria-controls="case-more">{label}</button>)}
+    </div>
+    <div id="case-more" data-filter={active}>
+      {optional.map(b=><div key={b.key} data-filtered={active!=="all" && group(b)!==active}>{render(b)}</div>)}
+    </div>
+  </>;
+}
+
+function StudioPanels({blocks,render,lang}){
+  const en=lang==="en";
+  const groups=[["summary",en?"Overview":"Ringkasan"],["evidence",en?"Work samples":"Bukti kerja"],["detail",en?"Details":"Rincian"]]
+    .filter(([id])=>blocks.some(b=>b.group===id));
+  const [selected,select]=useState("");
+  const current=groups.find(([id])=>id===selected)?.[0] || groups[0]?.[0];
+  if(groups.length<2)return blocks.map(render);
+  return <>
+    <div className="case-tabs" role="group" aria-label={en?"Case study sections":"Bagian studi kasus"}>
+      {groups.map(([id,label])=><button type="button" key={id} aria-pressed={id===current}
+        aria-controls="case-panel" onClick={()=>select(id)}>{label}</button>)}
+    </div>
+    <div id="case-panel">{blocks.filter(b=>b.group===current).map(render)}</div>
+  </>;
+}
+
+export default function ProjectFile({project,role,lang,next,onNext,nextHref,cvHref,professional=false,email,preview=false,focus=role?.focus,roleId=role?.role,roleTitle=role?.title}) {
+  const en=lang==="en";
+  const blocks=projectBlocks(project,{lang,view:professional?"professional":"studio",role:roleId,focus});
+  const feature=blocks[0]?.key==="media" && blocks[0].inline;
+  const content=feature?blocks.slice(1):blocks;
+  const render=b=><CaseBlock key={b.key} block={b} {...{project,lang,roleTitle}}/>;
   const [copy,setCopy]=useState("");
   async function share(){
-    const url=new URL(professional?professionalUrl(lang,role?.role,project):studyUrl(project,lang,role?.role),location.origin).href;
+    const url=new URL(professional?professionalUrl(lang,roleId,project):studyUrl(project,lang,roleId),location.origin).href;
     try{await navigator.clipboard.writeText(url);setCopy(en?"Link copied":"Tautan disalin");}
     catch{setCopy(url);}
   }
-  const study=project.caseStudy || {};
-  const labels={...t.projects.caseStudyLabels,
-    context:en?"User needs":"Kebutuhan pengguna",process:en?"Approach":"Pendekatan",
-    solution:en?"Implementation":"Implementasi",testing:en?"What I tested":"Pengujian",lessons:en?"What I learned":"Pelajaran yang saya ambil"};
-  const introduction=project.summary || project.description;
-  const contribution=study.role;
-  const diagrams=study.diagrams || [];
-  const evidence=project.sections || [];
-  const story=project.processSteps.length || project.description!==introduction && project.description ||
-    ["context","process","solution","testing","lessons"].some(key=>study[key]);
-  const chapters=[[story,"story",en?"Approach":"Proses"],[diagrams.length,"design",en?"Diagrams":"Diagram"],
-    [screens.length,"demo",en?"Screens":"Layar aplikasi"],[evidence.length,"evidence",en?"Work samples":"Bukti kerja"],
-    [project.attachments?.length,"files",en?"Documents":"Lampiran"]].filter(([show])=>show);
-  const subject=(en?"About ":"Tentang proyek ")+[project.title,role?.title].filter(Boolean).join(" · ");
+  const subject=(en?"About ":"Tentang proyek ")+[project.title,roleTitle].filter(Boolean).join(" · ");
   const nextLabel=next && <><span><small>{en?"Next project":"Proyek berikutnya"}</small>{next.title}</span><FiArrowRight/></>;
-  return <article className="editorial-case case-study">
-    <CaseHero {...{project,introduction,lang,t}} hasDemo={screens.length>0} />
+  return <article className="editorial-case case-study" data-reading={professional}>
+    <CaseHero project={project} lang={lang} t={translations[lang]}>
+      {feature && render(blocks[0])}
+    </CaseHero>
+    <div className="case-blocks">
+      {professional?<ProfessionalBlocks blocks={content} render={render} lang={lang}/>:
+        <StudioPanels blocks={content} render={render} lang={lang}/>}
+    </div>
     {!preview && <div className="study-share">
-      <button onClick={share}>{en?"Copy case study link":"Salin tautan studi kasus"}</button>
+      {!professional && <a href={professionalUrl(lang,roleId,project)}>{en?"Read full case study":"Baca studi kasus lengkap"}<FiArrowRight/></a>}
+      <button onClick={share} type="button"><FiLink aria-hidden="true"/>{en?"Copy link":"Salin tautan"}</button>
       <span role="status">{copy}</span>
-      {!professional && <a href={professionalUrl(lang,role?.role,project)}>{en?"Professional view":"Tampilan profesional"}</a>}
     </div>}
-    {!!project.metrics.length && <ProjectMetrics metrics={project.metrics} lang={lang}/>}
-    {(study.result || contribution) && <div className="study-brief">
-      {study.result && <section><h2>{en?"Outcome":"Hasil proyek"}</h2><p>{study.result}</p></section>}
-      {contribution && <section><h2>{en?"My contribution":"Kontribusi saya"}</h2><p>{contribution}</p></section>}
-    </div>}
-    {chapters.length>1 && <nav className="study-jumps" aria-label={en?"Case study contents":"Isi studi kasus"}>
-      {chapters.map(([,id,title])=><a key={id} href={"#case-"+id}>{title}</a>)}
-    </nav>}
-    {story && <CaseStory {...{project,lang,labels,study}}/>}
-    {diagrams.length>0 && <SystemDiagrams diagrams={diagrams} lang={lang}/>}
-    {screens.length>0 && <ProjectDemo screens={screens} title={project.title} lang={lang}/>}
-    {evidence.length>0 && <section className="study-chapter" id="case-evidence">
-      <h2>{en?"Work samples":"Bukti kerja"}</h2>
-      <ProjectEvidence sections={evidence} focus={focus} lang={lang}/>
-    </section>}
-    <CaseMedia project={project} lang={lang} modal={t.modal}/>
-    {project.attachments?.length>0 && <section id="case-files" className="study-chapter">
-      <h2 className="font-display text-xl font-bold">{en?"Project documents":"Lampiran proyek"}</h2>
-      <div className="world-directory">{project.attachments.map(a=>
-        <a key={a.src} href={a.src} target="_blank" rel="noreferrer">
-          <span>{en && a.name_en || a.name}<small>{a.src.endsWith(".pdf")?(en?"Download PDF":"Unduh PDF"):(en?"Open image":"Lihat gambar")}</small></span>
-          <FiArrowRight/>
-        </a>)}</div>
-    </section>}
-    <CaseTools tags={project.tags} label={labels.tech}/>
     {(email || next || role || cvHref) && <footer className="case-next">
       {!role && cvHref && <a href={cvHref}><FiArrowRight/>{en?"Choose a CV":"Pilih CV"}</a>}
       {role && <a href={role.url} download data-role={role.role}><FiArrowRight/>{en?"Download CV":"Unduh CV"} · {role.title}</a>}

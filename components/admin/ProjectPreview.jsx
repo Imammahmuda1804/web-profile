@@ -4,7 +4,7 @@ import { FiX } from "react-icons/fi";
 import Image from "next/image";
 import { getLocalizedData } from "@/data/translations";
 import { validateProject } from "@/lib/portfolioDocument.mjs";
-import { normalizeProjects, projectFocus, imageOf } from "@/lib/projectModel.mjs";
+import { normalizeProjects, imageOf } from "@/lib/projectModel.mjs";
 import { presentationFrames } from "@/lib/studioTour.mjs";
 import ProjectFile from "../portfolio/studio/ProjectFile";
 
@@ -25,11 +25,11 @@ function Slides({project}){
   </figure>;
 }
 
-export default function ProjectPreview({record,close}){
+export default function ProjectPreview({record,close,positions}){
   const dialog=useRef(null);
   const [lang,setLang]=useState("id");
   const [focus,setFocus]=useState("");
-  const [view,setView]=useState("detail");
+  const [view,setView]=useState("professional");
   useLayoutEffect(()=>{
     const node=dialog.current;
     node.showModal();
@@ -58,18 +58,18 @@ export default function ProjectPreview({record,close}){
         {issue?<p role="alert">{issue.path[0]==="title"?"Isi judul proyek untuk melihat pratinjau.":"Periksa "+issue.path.join(".")+" sebelum melihat pratinjau. "+issue.message}</p>:<>
           <div className="world-filter">
             <label>Tampilan<select value={view} onChange={e=>setView(e.target.value)}>
-              <option value="detail">Studi kasus</option><option value="slides">Proyektor</option>
+              <option value="professional">Profesional</option><option value="studio">Studio 3D</option><option value="slides">Proyektor</option>
             </select></label>
             <label>Bahasa<select value={lang} onChange={e=>setLang(e.target.value)}>
               <option value="id">Indonesia</option><option value="en">English</option>
             </select></label>
-            {view==="detail" && <label>Fokus pekerjaan<select value={focus} onChange={e=>setFocus(e.target.value)}>
+            {view!=="slides" && <label>Fokus pekerjaan<select value={focus} onChange={e=>setFocus(e.target.value)}>
               <option value="">Semua posisi</option>
-              {Object.entries(projectFocus).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+              {Object.entries(positions).map(([id,label])=><option key={id} value={id}>{label}</option>)}
             </select></label>}
           </div>
-          <div lang={lang}>{view==="detail"
-            ? <ProjectFile key={lang+focus} project={project} lang={lang} focus={focus} preview/>
+          <div lang={lang}>{view!=="slides"
+            ? <ProjectFile key={lang+focus+view} project={project} lang={lang} focus={focus} roleId={focus} roleTitle={positions[focus]} professional={view==="professional"} preview/>
             : <Slides key={lang} project={project}/>}</div>
         </>}
       </div>

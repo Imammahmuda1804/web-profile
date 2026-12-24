@@ -9,7 +9,6 @@ function Flow({section,lang}){
   const index=Math.min(selected,section.rows.length-1);
   return <section>
     <div className="study-flow">
-      <h3>{section.title}</h3>
       {section.summary && <p>{section.summary}</p>}
       {section.body && <p>{section.body}</p>}
       {section.rows.length>0 && <>
@@ -36,19 +35,13 @@ function Illustration({section,lang}){
   </>;
 }
 
-export default function ProjectEvidence({sections,focus,lang}){
-  return sections.map((section,i)=>{
-    const {kind,rows,title,body,summary}=section;
-    if(kind==="flow")return <Flow key={i} section={section} lang={lang}/>;
-    const active=!!focus && focus===section.focus;
-    const content=<>
-      {summary && <p>{summary}</p>}
-      {body && <p className="whitespace-pre-line">{body}</p>}
-      {!!rows.length && <dl>{rows.map(([label,value],j)=><div key={j}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-      <Illustration section={section} lang={lang}/>
-    </>;
-    return <details key={i} className="study-proof" open={active || (!focus && i===0)} suppressHydrationWarning>
-      <summary>{title}</summary>{content}
-    </details>;
-  });
+export default function ProjectEvidence({section,lang}){
+  if(section.kind==="flow")return <Flow section={section} lang={lang}/>;
+  const {summary,body,rows}=section;
+  return <div className="study-proof">
+    {summary && <p>{summary}</p>}
+    {body && body!==summary && <p>{body}</p>}
+    {!!rows.length && <dl>{rows.map(([label,value],i)=><div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+    <Illustration section={section} lang={lang}/>
+  </div>;
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { FiChevronDown, FiMenu } from "react-icons/fi";
+import { useReadingMotion,usePreviewMotion } from "./useReadingMotion";
 import { useVisits } from "../studio/useVisits";
 
 // Native links stay functional when scripts are unavailable.
@@ -74,21 +75,26 @@ export function SectionNavigation({items,home,lang,children}){
 export function WithPreview({examples,children}){
   const first=examples.findIndex(example=>example?.image);
   const [index,select]=useState(first);
+  const scope=useRef(null);
+  usePreviewMotion(scope,index);
   const active=examples[index] || examples[first];
   function show(event){
     const item=event.target.closest("[data-example]");
     if(item && examples[item.dataset.example])select(Number(item.dataset.example));
   }
-  return <div className="pro-columns" data-visual={!!active}>
+  return <div className="pro-columns" ref={scope} data-visual={first>=0}>
     <div onPointerOver={show} onFocus={show} onClick={show}>{children}</div>
-    {active && <a className="pro-preview" href={active.href} aria-label={active.title}>
-      <Image src={active.image} alt={active.alt || active.title} width={1100} height={720}
-        sizes="(max-width:720px) 1px, (max-width:1200px) 46vw, 580px"/>
+    {first>=0 && active && <a className="pro-preview" href={active.href} aria-label={active.title}>
+      {active.image?<Image key={active.image} src={active.image} alt={active.alt || active.title} width={1100} height={720}
+        sizes="(max-width:720px) 1px, (max-width:1200px) 46vw, 580px"/>:<strong className="preview-name">{active.title}</strong>}
+      <span className="preview-caption"><span>{active.title}</span><small>{examples.slice(0,index+1).filter(Boolean).length} / {examples.filter(Boolean).length}</small></span>
     </a>}
   </div>;
 }
 
 export function ReadingPage({project,children}){
+  const scope=useRef(null);
+  useReadingMotion(scope,project?.slug);
   const track=useVisits(false,project?"portofolio":"home",project?"detail":"",{project},false);
-  return <div className="folio pro" onClick={event=>track(event,event.target.closest("[data-focus-id]")?.dataset.focusId)}>{children}</div>;
+  return <div ref={scope} className="folio pro" onClick={event=>track(event,event.target.closest("[data-focus-id]")?.dataset.focusId)}>{children}</div>;
 }

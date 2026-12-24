@@ -319,7 +319,7 @@ export default function WorldDialog({panel,stops,stop,deck,item,lang,portfolio,n
   return <dialog ref={dialog} onCancel={e=>{e.preventDefault();close();}} onClick={click}
     className="world-dialog" data-print={photos?"album":news?"paper":undefined} data-case={!styles && !notes && !news && !!item.project && !list && !menu && !atmosphere && !playlist && !photos} aria-labelledby="sheet-title">
     <div className="world-file">
-      <header><h2 id="sheet-title">{styles?(en?"Visual style":"Gaya visual"):notes?"After Hours":news?"Daily Bugle":playlist?"Playlist":photos?(en?"Photo album":"Album foto"):menu?(en?"Portfolio":"Portofolio"):atmosphere?(en?"Studio settings":"Suasana studio"):(list?stop.title:item.title)}</h2>
+      <header><h2 id="sheet-title">{styles?(en?"Visual style":"Gaya visual"):notes?"After Hours":news?"Daily Bugle":playlist?"Playlist":photos?(en?"Photo album":"Album foto"):menu?(en?"Portfolio":"Portofolio"):atmosphere?(en?"Studio settings":"Suasana studio"):(list || item.project?stop.title:item.title)}</h2>
         {(panel==="detail" || panel==="direct") && item.project && !controls.preview &&
           <a className="study-language" href={studyUrl(item.project,en?"id":"en",controls.role?.role)} hrefLang={en?"id":"en"}>{en?"ID":"EN"}</a>}
         {panel==="detail" && controls.cvStop && decks.cv[controls.returnRole] &&

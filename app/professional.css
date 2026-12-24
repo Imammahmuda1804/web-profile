@@ -182,6 +182,7 @@ html:has(.folio) {
 .pro-menu summary {font-size:0;gap:0;width:44px;justify-content:end}
 .pro-menu summary svg:first-child {width:24px;height:24px;color:var(--ink)}
 .pro-menu summary svg:last-child {display:none}
+.reading-progress {position:absolute;inset:auto 0 -1px;height:3px;transform:scaleX(0);transform-origin:left;background:var(--accent);pointer-events:none}
 .pro-hero {padding-top:81px}
 .pro-hero>.wrap {
   display:grid;align-items:center;
@@ -223,7 +224,12 @@ html:has(.folio) {
 .pro-work:first-child,.pro-job:first-child,.pro-columns article:first-child {padding-top:0}
 .pro-work:last-child,.pro-job:last-child,.pro-columns article:last-child {padding-bottom:0}
 .pro-preview,.pro-cover,.pro-job>a,.pro-printer {display:block;position:relative;isolation:isolate;overflow:hidden;background:#dfe7ec;border-radius:14px}
-.pro-preview {position:sticky;top:104px;aspect-ratio:1.22;background:#e1e6e6;display:grid;align-items:center}
+.pro-preview {position:sticky;top:104px;aspect-ratio:1.22;background:#e1e6e6;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;padding-top:16px}
+.preview-caption {display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:15px;font-weight:650;padding:14px 5%}
+.preview-caption span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pro-section .preview-caption small {flex-shrink:0;margin:0;font:500 13px var(--font-plex)}
+.preview-name {padding:10%;overflow-wrap:anywhere}
+.pro-work:focus-visible .pro-work-name {color:var(--accent)}
 .pro-preview img {width:94%;margin-inline:auto;border-radius:8px;height:auto;max-height:100%;object-fit:contain;box-shadow:0 8px 22px #1e29331a}
 .pro-cover {display:none}
 .pro-work-name,.pro-skill summary,.pro-document {display:flex;gap:1em;justify-content:space-between;align-items:center}
@@ -273,6 +279,15 @@ html:has(.folio) {
 .pro-end-nav {border-top:1px solid #ffffff38;padding-block:22px;font-size:14px;margin-top:32px}
 .pro-end-nav>a:last-child {margin-left:auto}
 .pro-end-nav .folio-socials {margin-right:0}
+.case-topline {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center}
+.case-topline .pro-focus {margin:0 0 0 auto;color:var(--ink)}
+.case-topline .pro-focus>div {left:auto;right:0}
+.case-topline .pro-inline {margin:0;min-height:44px}
+@media(max-width:370px){
+  .case-topline .pro-focus {margin:0}
+  .case-topline .pro-focus>div {left:0;right:auto}
+  .case-study .case-actions .portfolio-button {padding-inline:10px;font-size:13px}
+}
 .pro-file.world-file {padding:108px 0 78px;max-width:1080px}
 .pro-file .study-share {display:flex;align-items:center;flex-wrap:wrap;gap:10px 26px;color:var(--accent);font-size:14px}
 .pro-file .study-share span:empty {display:none}
@@ -299,7 +314,8 @@ html:has(.folio) {
   .pro-meta span {font-size:13px}
 }
 @media(max-width:720px) {
-  .pro .folio-header {height:66px;gap:12px}
+  .pro .folio-header {height:66px;gap:9px}
+  .pro .folio-header .folio-brand {font-size:clamp(14px,4vw,17px);gap:6px}
   .pro-hero {padding-top:67px}
   .pro-hero .hero-text {grid-template-columns:minmax(0,1fr);gap:20px}
   .pro-hero>.wrap {padding-block:14px 18px;min-height:calc(100svh - 67px)}
@@ -327,7 +343,7 @@ html:has(.folio) {
   .pro-certificate {height:min(105vw,470px)}
   .pro-end:has(#cv) {min-height:100svh}
   .pro-end>.wrap {padding-block:68px 42px}
-  .pro-end .pro-email {letter-spacing:-.05em;font-size:clamp(17px,5.7vw,32px)}
+  .pro-end .pro-email {letter-spacing:-.04em;font-size:clamp(15px,4.95vw,30px)}
   .pro-document {padding-block:15px}
   .pro-printer img {height:240px;object-position:50% 43%}
   .pro-end-nav {flex-wrap:wrap;gap:6px 15px}
@@ -367,15 +383,15 @@ html:has(.folio) {
 }
 @media(prefers-reduced-motion:no-preference) and (scripting:enabled) {
   @keyframes folio-enter {from {opacity:0;transform:translateY(14px)}}
-  .entry-main[data-enter] h1,.mode-card,.pro-hero[data-enter] .hero-text>div {animation:folio-enter .52s var(--ease-out) backwards}
-  .mode-work,.pro-hero .pro-portrait {animation-delay:65ms}
+  .entry-main[data-enter] h1,.mode-card {animation:folio-enter .52s var(--ease-out) backwards}
+  .mode-work {animation-delay:65ms}
   .mode-room {animation-delay:115ms}
   .folio-button,.folio-socials a,.pro-work strong,.mode-arrow,.mode-card,.pro-work,.pro-head nav a,.pro-skill summary span {transition:color .18s,background-color .18s,transform .25s var(--ease-out)}
-  .mode-model,.mode-browser,.pro-cover img,.pro-job img,.pro-work-name svg,.mode-arrow svg,.folio-button svg {transition:transform .42s var(--ease-out)}
+  .mode-model,.mode-browser,.pro-cover img,.pro-job img,.mode-arrow svg,.folio-button svg {transition:transform .42s var(--ease-out)}
   @media(hover:hover){
     .mode-card:hover,.pro-work:hover,.folio-button:hover {transform:translateY(-2px)}
     .mode-card:hover :is(.mode-model,.mode-browser),.pro-work:hover img,.pro-job a:hover img {transform:scale(1.025)}
-    .mode-card:hover .mode-arrow svg,.pro-work:hover .pro-work-name svg {transform:translate(2px,-2px)}
+    .mode-card:hover .mode-arrow svg {transform:translate(2px,-2px)}
   }
   .folio-button:active,.mode-card:active {transform:scale(.987)}
 }

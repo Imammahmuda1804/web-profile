@@ -80,8 +80,8 @@ export default function CvEditor({ portfolio, onChange, onBusy, initialId }) {
     setError("");
     requestAnimationFrame(() => form.current?.querySelector("input")?.focus());
   }
-  function setRows(next, settings = portfolio.studio) {
-    onChange({ ...portfolio, profile: withCvCategories(profile, next), studio: settings });
+  function setRows(next, settings = portfolio.studio, projects = portfolio.projects) {
+    onChange({ ...portfolio, projects, profile: withCvCategories(profile, next), studio: settings });
   }
   function edit(patch) {
     setRows(rows.map(row => row === selected ? { ...row, ...patch } : row));
@@ -102,7 +102,13 @@ export default function CvEditor({ portfolio, onChange, onBusy, initialId }) {
     const next = rows.filter(row => row !== selected);
     const assignments = Object.fromEntries(Object.entries(studio.assignments).map(([slug, item]) =>
       [slug, { ...item, roles: item.roles.filter(id => id !== selected.id) }]));
-    setRows(next, { ...studio, assignments });
+    const id=String(selected.id);
+    const cleaned=portfolio.projects.map(p=>({
+      ...p,
+      sections:p.sections?.map(s=>s.focus===id?{...s,focus:"",preferred:false}:s),
+      blocks:p.blocks?.map(b=>b.roles?{...b,roles:b.roles.filter(role=>role!==id)}:b),
+    }));
+    setRows(next, { ...studio, assignments },cleaned);
     focus((next[index] || next.at(-1))?.id);
   }
   function linkProject(slug, mapping, checked) {
