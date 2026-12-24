@@ -7,7 +7,7 @@ import { useVisits } from "./useVisits";
 import { roleHash, monitorSample } from "@/lib/studioEvidence.mjs";
 import { FiCamera, FiDownload, FiMail, FiArrowLeft, FiArrowRight, FiGrid, FiHome, FiMoon, FiSun, FiMusic, FiPause, FiX, FiMapPin, FiChevronsDown, FiMaximize, FiPlay } from "react-icons/fi";
 import { getLocalizedData } from "@/data/translations";
-import { localizedPath, projectSlug, studyUrl, summaryUrl } from "@/lib/portfolioRoutes.mjs";
+import { projectSlug, studyUrl, studioUrl, summaryUrl } from "@/lib/portfolioRoutes.mjs";
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { studioSettings, makeDecks, itinerary, moods } from "@/lib/studioTour.mjs";
 import { useRoom, useControls, useSound } from "./useStudio";
@@ -18,7 +18,7 @@ import { MiniPlayer } from "./Player";
 import { notebookPages, savedStyle, savedWeather, studioAtmosphere, visualStyles } from "@/lib/studioStyles.mjs";
 import Leader from "./Leader";
 import { RoleButton, RolePicker } from "./RolePicker";
-import { focusDecks, focusIndexFor, focusQuery, guidedStops, scheduleTour, timeMood } from "@/lib/guidedTour.mjs";
+import { focusDecks, focusIndexFor, guidedStops, scheduleTour, timeMood } from "@/lib/guidedTour.mjs";
 import { GuidedTour } from "./GuidedTour";
 
 const WorldDialog=dynamic(()=>import("./WorldDialog"));
@@ -169,8 +169,7 @@ function InteractiveStudio({data,lang,initialProject,initialFocus="",preview,onE
   const instant=reduced || paused || stop.animation===false;
   const player={...soundPlayer,visualize:!instant && quality!=="low"};
   const layer=sample && ["portofolio","certifications","cv"].includes(id)?"archive":sample?"card":stop.layer || settings.layer;
-  const query=focusQuery(sample,role);
-  const stillQuery=quality==="still"?(query?"&":"?")+"view=still":"";
+  const studioPath=(language,active)=>studioUrl(language,active?.role,{still:quality==="still",hybrid:sample});
   const tour=stops.filter(s=>s.inTour);
   const chapter=tour.findIndex(s=>s.id===(stop.inTour?id:parents[id]));
   const deck=decks[source],index=Math.min(position.index,deck.length-1),item=deck[index];
@@ -295,7 +294,7 @@ function InteractiveStudio({data,lang,initialProject,initialFocus="",preview,onE
       }else history.replaceState({...state,studioStudy:!!history.state?.studioStudy},"",path);
       return;
     }
-    history.replaceState(state,"",localizedPath("/",lang)+focusQuery(sample,active)+(target==="home"?"":locationFor(target,i,action)));
+    history.replaceState(state,"",studioPath(lang,active)+(target==="home"?"":locationFor(target,i,action)));
   }
   function closePanel(){
     setOpenedRoom(true);
@@ -673,7 +672,7 @@ function InteractiveStudio({data,lang,initialProject,initialFocus="",preview,onE
             preferences.current?.focus({preventScroll:true});
           }}><FiPlay aria-hidden="true"/><span>{resumeLabel}</span></button>}
         {preview?<button onClick={onLanguage}>{language}</button>:
-          <a href={localizedPath("/",en?"id":"en")+query+stillQuery+(home?"":locationFor(id,index,panel))} hrefLang={en?"id":"en"}
+          <a href={studioPath(en?"id":"en",role)+(home?"":locationFor(id,index,panel))} hrefLang={en?"id":"en"}
             aria-label={en?"ID · Bahasa Indonesia":"EN · English"}>{language}</a>}
         <button ref={preferences} onClick={()=>openPanel("atmosphere")} aria-label={themeLabel} title={themeLabel}>{dark?<FiMoon/>:<FiSun/>}</button>
         <button className="world-menu" onClick={()=>openPanel("menu")} aria-label={en?"Quick access and object list":"Akses cepat dan daftar objek"}>

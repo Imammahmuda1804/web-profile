@@ -4,11 +4,11 @@ import ProjectActions from "./ProjectActions";
 import ProjectGallery from "./ProjectGallery";
 import { ProjectImage, ProjectVideoPlayer } from "./ProjectMedia";
 
-export function CaseHero({ project, introduction, contribution, lang, t, hasDemo }) {
+export function CaseHero({ project, introduction, lang, t, hasDemo }) {
   const en = lang === "en";
   const status = project.status && projectStatuses[project.status][lang];
-  const shortRole=project.role && project.role!==contribution ? project.role : "";
-  const facts = [[en ? "Role" : "Peran",shortRole],[en ? "Year" : "Tahun", project.year], [en ? "Duration" : "Durasi", project.duration], ["Status", status]].filter(([, value]) => value);
+  const shortRole=project.role;
+  const facts = [[en ? "Role" : "Peran",shortRole],[en ? "Year" : "Tahun", !project.duration?.includes(String(project.year)) && project.year], [en ? "Duration" : "Durasi", project.duration], ["Status", status]].filter(([, value]) => value);
   const hasActions = hasDemo || project.links.demo || project.links.repo || project.links.backend || project.links.figma;
   const cover = projectCover(project);
   const showDemo = hasDemo && (cover?.demo || cover?.gallery===false);
@@ -21,14 +21,12 @@ export function CaseHero({ project, introduction, contribution, lang, t, hasDemo
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>}
       {introduction && <CaseIntro description={introduction} />}
-      {contribution && <div className="case-contribution"><strong>{shortRole?(en?"My contribution":"Kontribusi saya"):(en?"My role":"Peran saya")}</strong>
-        <p>{contribution}</p></div>}
       {hasActions && <div className="case-actions">
-        {hasDemo && <a className="portfolio-button portfolio-primary" href="#ranah-demo">{en ? "View screenshots" : "Lihat tangkapan layar"}</a>}
+        {hasDemo && <a className="portfolio-button portfolio-primary" href="#case-demo">{en ? "View screenshots" : "Lihat tangkapan layar"}</a>}
         <ProjectActions project={project} t={t.projects} />
       </div>}
     </div>
-    {coverImage && <a href={showDemo?"#ranah-demo":cover.gallery===false?coverImage.src:"#case-media-heading"} className="case-hero-image case-project-cover" aria-label={en ? "Explore project media" : "Lihat media proyek"}>
+    {coverImage && <a href={showDemo?"#case-demo":cover.gallery===false?coverImage.src:"#case-media-heading"} className="case-hero-image case-project-cover" aria-label={en ? "Explore project media" : "Lihat media proyek"}>
       <ProjectImage cover item={coverImage} title={project.title} lang={lang} sizes="(max-width: 760px) 92vw, 47vw" className="object-contain" />
     </a>}
   </header>;
@@ -59,24 +57,21 @@ export function CaseMedia({ project, lang, modal }) {
 }
 
 export function CaseStory({ project, study, lang, labels }) {
-  const sections = ["context", "process", "solution", "testing", "lessons"].filter((section) => study[section] ||
-    (section === "process" && project.processSteps.length));
-  if (!sections.length) return null;
-
-  return <div className="case-reading">
-    <nav className="case-chapters" aria-label={lang === "en" ? "Study sections" : "Bagian studi kasus"}>
-      {sections.map((section) => <a key={section} href={`#case-${section}`}>{labels[section]}</a>)}
-    </nav>
-    <div className="editorial-case-story editorial-lined-list">
-      {sections.map((section) => <article id={`case-${section}`} key={section}>
-        <h2 className="font-display text-xl font-bold" data-copy-motion="title">{labels[section]}</h2>
-        {study[section] && <p className="max-w-[65ch] whitespace-pre-line text-muted">{study[section]}</p>}
-        {section === "process" && project.processSteps.length > 0 && <ol className="case-timeline">
-          {project.processSteps.map((step, index) => <li key={index}>{step}</li>)}
-        </ol>}
-      </article>)}
-    </div>
-  </div>;
+  const en=lang==="en";
+  const sections=["context","process","solution","testing","lessons"].filter(k=>study[k]);
+  const description=project.description && ![project.summary,...sections.map(k=>study[k])].includes(project.description);
+  if(!sections.length && !description && !project.processSteps.length)return null;
+  return <section className="study-story study-chapter" id="case-story">
+    <h2>{en?"How I built it":"Cara saya mengerjakannya"}</h2>
+    {description && <p>{project.description}</p>}
+    {sections.map(key=><div className="study-row" id={"case-"+key} key={key}>
+      <h3>{labels[key]}</h3><p>{study[key]}</p>
+    </div>)}
+    {project.processSteps.length>0 && <div className="study-row" id="case-timeline">
+      <h3>{en?"Project timeline":"Linimasa proses"}</h3>
+      <ol>{project.processSteps.map((step,index)=><li key={index}>{step}</li>)}</ol>
+    </div>}
+  </section>;
 }
 
 export function CaseTools({ tags, label }) {

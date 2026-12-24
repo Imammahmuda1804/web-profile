@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { FiChevronDown, FiPlus, FiTrash2 } from "react-icons/fi";
 
-const control = "admin-input w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const control = "admin-input w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2.5 text-foreground focus-visible:ring-2 focus-visible:ring-accent";
 
 export function Field({ label, value, onChange, multiline = false, type = "text", readOnly = false, hint, maxLength }) {
   const props = { value: value ?? "", onChange: (event) => onChange?.(event.target.value), readOnly, maxLength };

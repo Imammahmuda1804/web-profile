@@ -15,16 +15,16 @@ async function resolveProject(params, lang, query) {
   if (projectSlug(project) !== slug && query) {
     const search=new URLSearchParams();
     if(typeof query.focus==="string")search.set("focus",query.focus);
-    if(query.view==="summary")search.set("view","summary");
+    if(["summary","professional","studio","still"].includes(query.view))search.set("view",query.view);
     permanentRedirect(localizedPath(canonical,lang)+(search.size?"?"+search:""));
   }
-  return { project, canonical };
+  return { project, canonical, name: portfolio.profile.name };
 }
 
 export async function projectMetadata(params, lang) {
-  const { project, canonical } = await resolveProject(params, lang);
+  const { project, canonical, name } = await resolveProject(params, lang);
   const cover=projectCover(project);
-  return metadataFor({lang,path:canonical,title:project.title,
+  return metadataFor({lang,path:canonical,title:{absolute:[project.title,name].filter(Boolean).join(" | ")},
     description:project.summary,image:cover?.shareImage || imageOf(cover)});
 }
 

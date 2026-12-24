@@ -2,28 +2,25 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import PipelineArt from "./PipelineArt";
+
 
 function Flow({section,lang}){
   const [selected,setSelected]=useState(0);
   const index=Math.min(selected,section.rows.length-1);
-  return <section className="review-pipeline">
-    <div className="pipeline-intro">
-      <h2>{section.title}</h2>
+  return <section>
+    <div className="study-flow">
+      <h3>{section.title}</h3>
       {section.summary && <p>{section.summary}</p>}
-      {section.body && <p className="editorial-lede">{section.body}</p>}
-    </div>
-    {section.rows.length>0 && <div className="pipeline-board" data-stage={index} data-instant="false">
-      {section.rows.length===3 && <div className="pipeline-visual" data-parallax="diagram"><PipelineArt/></div>}
-      <div className="pipeline-body">
-        <div className="pipeline-controls" role="group" aria-label={section.title}>
+      {section.body && <p>{section.body}</p>}
+      {section.rows.length>0 && <>
+        <div className="flow-options" role="group" aria-label={section.title}>
           {section.rows.map(([label],i)=><button key={i} type="button" aria-pressed={i===index} onClick={()=>setSelected(i)}>
-            {i+1}. {label}
+            <span>{String(i+1).padStart(2,"0")}</span>{label}
           </button>)}
         </div>
         <p aria-live="polite">{section.rows[index][1]}</p>
-      </div>
-    </div>}
+      </>}
+    </div>
     <Illustration section={section} lang={lang}/>
   </section>;
 }
@@ -50,11 +47,8 @@ export default function ProjectEvidence({sections,focus,lang}){
       {!!rows.length && <dl>{rows.map(([label,value],j)=><div key={j}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       <Illustration section={section} lang={lang}/>
     </>;
-    if(kind==="sample" && (active || !section.focus))return <section className="studio-sample" key={i}>
-      <h2>{title}</h2>{content}
-    </section>;
-    return <section className="ranah-proof" key={i}>
-      <details open={active}><summary>{title}</summary>{content}</details>
-    </section>;
+    return <details key={i} className="study-proof" open={active || (!focus && i===0)} suppressHydrationWarning>
+      <summary>{title}</summary>{content}
+    </details>;
   });
 }

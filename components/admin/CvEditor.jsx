@@ -8,7 +8,7 @@ import { projectMapping, skillsByRole, studioSettings } from "@/lib/studioTour.m
 import { normalizeProjects } from "@/lib/projectModel.mjs";
 import { rolePresentation } from "@/lib/roleProof.mjs";
 import ImageUpload from "./ImageUpload";
-import { siteUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
+import { siteUrl,studyUrl,professionalUrl,studioUrl } from "@/lib/portfolioRoutes.mjs";
 import { roleHash } from "@/lib/studioEvidence.mjs";
 import { Field } from "./EditorFields";
 
@@ -21,9 +21,8 @@ function CopyRole({id,projects}){
   }
   return <details className="cms-project-group"><summary>Tautan lamaran</summary>
     {["id","en"].map(lang=>{
-      const root=lang==="en"?"/en":"/";
-      const paths=[["beranda posisi",root+"?focus="+encodeURIComponent(id)],["bukti dan CV",root+"#"+roleHash(id)],
-        ...projects.map(p=>["studi kasus · "+p.title,studyUrl(p,lang,id)])];
+      const paths=[["profil profesional",professionalUrl(lang,id)],["studio 3D",studioUrl(lang,id)],["bukti dan CV",studioUrl(lang,id)+"#"+roleHash(id)],
+        ...projects.flatMap(p=>[["studi kasus · "+p.title,professionalUrl(lang,id,p)],["studio · "+p.title,studyUrl(p,lang,id)]])];
       return <section key={lang} className="cms-project-group-body">
         <strong>{lang==="id"?"Indonesia":"English"}</strong>
         {paths.map(([label,path])=><div className="flex gap-2 items-center" key={path}>

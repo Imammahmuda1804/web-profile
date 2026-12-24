@@ -15,6 +15,8 @@ const experiences = [
   { name: "subtitle", label: "Institusi atau perusahaan" }, { name: "subtitle_en", label: "Institusi (English)" },
   { name: "description", label: "Deskripsi (Indonesia)", multiline: true },
   { name: "description_en", label: "Deskripsi (English)", multiline: true },
+  { name: "contribution", label: "Kontribusi pribadi (opsional)", multiline: true },
+  { name: "contribution_en", label: "Kontribusi pribadi (English)", multiline: true },
 ];
 
 export default function ExperienceEditor({ initialId, portfolio, rows, onChange, onBusy }) {

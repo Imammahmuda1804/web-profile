@@ -176,9 +176,3 @@ html:has(.editorial-nav) .project-showcase-heading h2 {
   .project-card-tags, .project-card-actions { transition: transform 200ms var(--ease-out); }
   .project-card:is(:hover,:focus-within) :is(.project-card-tags,.project-card-actions) { transform: translateY(-2px); }
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .project-card { animation: project-card-arrive linear both; animation-timeline: view(); animation-range: entry 3% entry 65%; }
-    @keyframes project-card-arrive { from { transform: translateY(10px); } }
-  }
-}

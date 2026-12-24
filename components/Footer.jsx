@@ -17,13 +17,13 @@ export default function Footer({ profile, t }) {
         <div className="flex flex-wrap items-center gap-4">
           <a
             href={`mailto:${profile.email}`}
-            className="[overflow-wrap:anywhere] hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+            className="[overflow-wrap:anywhere] hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent rounded"
           >
             {profile.email}
           </a>
           <Link
             href="/admin"
-            className="text-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+            className="text-muted hover:text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-accent rounded"
           >
             {t.adminLink}
           </Link>

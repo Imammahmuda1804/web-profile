@@ -1,7 +1,6 @@
 ﻿import { NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/adminAuth";
-import { defaultPortfolioData } from "@/data/portfolio";
-import { revisionSchema, validatePortfolio, mergePortfolio } from "@/lib/portfolioSchema.mjs";
+import { revisionSchema, validatePortfolio } from "@/lib/portfolioDocument.mjs";
 import { createPortfolioClient, loadPortfolio, persistPortfolio } from "@/lib/server/portfolioRepository";
 import { referencedObjects, removeObsoleteAssets } from "@/lib/server/portfolioAssets";
 import { history, localTraffic, readCounts, restoreVersion } from "@/lib/server/studioRecords";
@@ -26,7 +25,7 @@ export async function GET(request) {
       if(!revisionSchema.safeParse(revision).success) return json({error:"Revisi tidak valid."},400);
       const data=await restoreVersion(client,revision);
       if(!data) return json({error:"Revisi tidak tersedia."},404);
-      const draft=validatePortfolio(mergePortfolio(defaultPortfolioData,data));
+      const draft=validatePortfolio(data);
       return draft.success?json({portfolio:draft.data}):json({error:"Revisi ini tidak cocok dengan format editor."},422);
     }
     if(request.nextUrl.searchParams.has("studio")) {
@@ -40,12 +39,12 @@ export async function GET(request) {
   }
 }
 
-async function write(request, reset = false) {
+export async function PUT(request) {
   const { client, error } = await authorizedClient(request);
   if (error) return error;
   const body = await request.json().catch(() => null);
   const revision = revisionSchema.safeParse(body?.revision);
-  const content = validatePortfolio(reset ? defaultPortfolioData : body?.portfolio);
+  const content = validatePortfolio(body?.portfolio);
   if (!revision.success || !content.success) {
     const issue = content.error?.issues[0];
     return json({ error: issue
@@ -83,6 +82,3 @@ async function write(request, reset = false) {
     return json({ error: "Konten gagal disimpan. Draf masih tersedia di editor." }, 503);
   }
 }
-
-export const PUT = (request) => write(request);
-export const DELETE = (request) => write(request, true);

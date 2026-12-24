@@ -1,31 +1,18 @@
-import { getLocalizedData } from "@/data/translations";
-import { normalizeProjects } from "@/lib/projectModel.mjs";
-import { makeDecks,studioSettings,itinerary } from "@/lib/studioTour.mjs";
-import { focusDecks,focusQuery } from "@/lib/guidedTour.mjs";
-import { roleEvidence } from "@/lib/studioEvidence.mjs";
-import { localizedPath,studyUrl,projectSlug,summaryUrl } from "@/lib/portfolioRoutes.mjs";
+import { readingView } from "@/lib/readingView.mjs";
+import { studioUrl,professionalUrl,studyUrl,summaryUrl } from "@/lib/portfolioRoutes.mjs";
 
 export default function Summary({data,lang,focus,initialProject}){
   const en=lang==="en",other=en?"id":"en";
-  const localized=getLocalizedData(data,lang);
-  const {profile,featuredProjectSlugs}=localized;
-  const projects=normalizeProjects(localized.projects,featuredProjectSlugs,lang);
-  const base=makeDecks({...localized,projects},lang);
-  const stops=itinerary(studioSettings(data.studio),base,lang);
-  const visible=key=>stops.some(s=>s.source===key);
-  const role=visible("cv") && base.cv.find(c=>String(c.role)===focus);
-  const decks=focusDecks(base,role);
-  const links=role?roleEvidence(role,decks).filter(link=>visible(link.source)):[];
+  const {profile,visible,role,decks,links,work,current}=readingView(data,lang,focus,initialProject);
   const experience=links.find(l=>l.source==="experience")?.card || decks.experience[0];
-  const work=visible("portofolio")?decks.portofolio:[];
-  const current=work.find(c=>projectSlug(c.project)===initialProject);
   const evidence=[...links.filter(l=>["certifications","portofolio"].includes(l.source))
     .map(l=>l.source==="portofolio"?work.find(c=>c.key===l.card.key):l.card).filter(Boolean),...work]
     .filter((card,i,all)=>all.findIndex(c=>c.key===card.key)===i);
   const otherUrl=current?.project?studyUrl(current.project,other,role?.role)+(role?"&":"?")+"view=summary":summaryUrl(other,role?.role);
   return <main className="paper-summary" lang={lang}>
-    <nav><a href={current?studyUrl(current.project,lang,role?.role):localizedPath("/",lang)+focusQuery(false,role)}>{en?"Open studio":"Buka studio"}</a>
-      <a href={localizedPath("/",lang)+"?view=still"+(role?"&focus="+encodeURIComponent(role.role):"")}>{en?"Still views":"Gambar studio"}</a><a href={otherUrl} hrefLang={other}>{other.toUpperCase()}</a></nav>
+    <nav><a href={current?studyUrl(current.project,lang,role?.role):studioUrl(lang,role?.role)}>{en?"Open studio":"Buka studio"}</a>
+      <a href={professionalUrl(lang,role?.role,current?.project)}>{en?"Professional view":"Profesional"}</a>
+      <a href={studioUrl(lang,role?.role,{still:true})}>{en?"Still views":"Gambar studio"}</a><a href={otherUrl} hrefLang={other}>{other.toUpperCase()}</a></nav>
     <header><p>{role?.title || decks.home[0].field}</p><h1>{profile.name}</h1>
       <p>{role?.opening || decks.home[0].background || decks.monitor[0].text}</p>
       {visible("connect") && <a href={"mailto:"+profile.email}>{profile.email}</a>}

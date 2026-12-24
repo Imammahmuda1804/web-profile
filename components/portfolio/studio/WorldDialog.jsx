@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { summaryUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
+import { professionalUrl,summaryUrl,studyUrl } from "@/lib/portfolioRoutes.mjs";
 import { roleEvidence, skillEvidence, proofSummary } from "@/lib/studioEvidence.mjs";
 import { visualStyles, weatherOptions } from "@/lib/studioStyles.mjs";
 import Image from "next/image";
@@ -151,6 +151,7 @@ function QuickAccess({stops,stop,en,navigate,decks,controls}) {
     {controls.roleButton}
     {controls.role && controls.cvStop && <button className="role-contact" onClick={()=>navigate(controls.cvStop.id,decks.cv.indexOf(controls.role),"detail")}>{en?"View evidence":"Lihat bukti"} · {controls.role.title}<FiArrowRight/></button>}
     <nav className="world-directory" aria-label={en?"Portfolio":"Portofolio"}>
+      {!controls.preview && <a href={professionalUrl(en?"en":"id",controls.role?.role)}>{en?"Professional view":"Tampilan profesional"}<FiArrowRight/></a>}
       {!controls.preview && <a className="summary-shortcut" href={summaryUrl(en?"en":"id",controls.role?.role)}>{en?"Read summary":"Baca ringkasan"}<FiArrowRight/></a>}
       {["portofolio","experience","skills","education","certifications","cv","connect"].map(shortcut)}
     </nav>
@@ -241,7 +242,7 @@ function Document({role,portfolio,item,stop,lang,navigate,stops,decks}) {
   const projects=stops.find(s=>s.source==="portofolio");
   const next=(decks.portofolio.findIndex(c=>c.key===item.key)+1)%Math.max(1,decks.portofolio.length);
   const contact=stops.find(s=>s.source==="connect");
-  if(item.project) return <ProjectFile role={role} project={item.project} lang={lang} email={contact && profile.email}
+  if(item.project) return <ProjectFile key={item.project.slug} role={role} project={item.project} lang={lang} email={contact && profile.email}
     next={projects && decks.portofolio.length>1 && decks.portofolio[next]} onNext={()=>navigate(projects.id,next,"detail")}/>;
   return <article className="world-document">
     {certificate && certificate.name!==item.title && <h2>{certificate.name}</h2>}
@@ -249,15 +250,11 @@ function Document({role,portfolio,item,stop,lang,navigate,stops,decks}) {
     {stop.source==="experience" && item.image && <ExperiencePhoto item={item} en={en}/>}
     {["about","monitor"].includes(stop.source) && <div className="cover-studio"><PortraitGallery name={profile.name} photo={profile.photo} lang={lang}/></div>}
     {stop.text && <p>{stop.text}</p>}
-    {item.internship && <h3>{en?"Team outcome":"Hasil tim"}</h3>}
+    {item.contribution && <h3>{en?"Team outcome":"Hasil tim"}</h3>}
     {(item.detail || item.text) && <p>{item.detail || item.text}</p>}
     {item.exchangeKey!=null && stops.some(s=>s.source==="experience") && <button className="role-contact" onClick={()=>navigate(stops.find(s=>s.source==="experience").id,decks.experience.findIndex(c=>c.key===item.exchangeKey),"detail")}>{en?"Read about the exchange":"Baca pengalaman pertukaran"}<FiArrowRight/></button>}
-    {item.internship && <><h3>{en?"My contribution":"Kontribusi saya"}</h3>
-      <p>{en?"I led a team of three, designed the database in Lucidchart and integrated Midtrans. I tested the API in Postman and tracked issues in Trello.":"Saya memimpin tim tiga orang, merancang basis data di Lucidchart, dan mengintegrasikan Midtrans. Saya menguji API dengan Postman dan mencatat temuan di Trello."}</p>
-    </>}
-    {item.internship && <section className="studio-sample"><h3>{en?"How I checked access":"Cara saya menguji akses kelas"}</h3>
-      <ol>{(en?["Select a course and start checkout.","Complete payment through Midtrans.","Open the purchased materials using the buyer’s account."]:
-        ["Pilih kelas dan mulai pembelian.","Selesaikan pembayaran melalui Midtrans.","Buka materi kelas yang dibeli dari akun pembeli."]).map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>}
+    {item.contribution && <><h3>{en?"My contribution":"Kontribusi saya"}</h3>
+      <p>{item.contribution}</p></>}
     {item.notes?.length>0 && <ul>{item.notes.map((note,i)=><li key={i}>{note}</li>)}</ul>}
     {!item.skills && item.tags?.length>0 && <p>{item.tags.join(" · ")}</p>}
     {item.skills && <Skills {...{item,stops,decks,navigate,en}}/>}

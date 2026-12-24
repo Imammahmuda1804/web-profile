@@ -1,0 +1,58 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { FiChevronDown } from "react-icons/fi";
+import { useVisits } from "../studio/useVisits";
+
+// Native links stay functional when scripts are unavailable.
+export function Disclosure({label,icon,children,className=""}){
+  const panel=useRef(null);
+  useEffect(()=>{
+    const el=panel.current;
+    function dismiss(event){
+      if(!el.contains(event.target))el.open=false;
+    }
+    function escape(event){
+      if(el.open && event.key==="Escape"){
+        el.open=false;
+        el.querySelector("summary").focus();
+      }
+    }
+    document.addEventListener("pointerdown",dismiss);
+    document.addEventListener("focusin",dismiss);
+    document.addEventListener("keydown",escape);
+    return ()=>{
+      document.removeEventListener("pointerdown",dismiss);
+      document.removeEventListener("focusin",dismiss);
+      document.removeEventListener("keydown",escape);
+    };
+  },[]);
+  // A visitor can open the native menu while the page is still hydrating.
+  return <details suppressHydrationWarning ref={panel} className={"folio-disclosure "+className}>
+    <summary>{icon}{label}<FiChevronDown/></summary>
+    <div onClick={event=>{if(event.target.closest("a"))panel.current.open=false;}}>{children}</div>
+  </details>;
+}
+
+export function WithPreview({examples,children}){
+  const first=examples.findIndex(example=>example?.image);
+  const [index,select]=useState(first);
+  const active=examples[index] || examples[first];
+  function show(event){
+    const item=event.target.closest("[data-example]");
+    if(item && examples[item.dataset.example])select(Number(item.dataset.example));
+  }
+  return <div className="pro-columns" data-visual={!!active}>
+    <div onPointerOver={show} onFocus={show} onClick={show}>{children}</div>
+    {active && <a className="pro-preview" href={active.href} aria-label={active.title}>
+      <Image src={active.image} alt={active.alt || active.title} width={1100} height={720}
+        sizes="(max-width:720px) 1px, (max-width:1200px) 46vw, 580px"/>
+    </a>}
+  </div>;
+}
+
+export function ReadingPage({project,children}){
+  const track=useVisits(false,project?"portofolio":"home",project?"detail":"",{project},false);
+  return <div className="folio pro" onClick={event=>track(event,event.target.closest("[data-focus-id]")?.dataset.focusId)}>{children}</div>;
+}

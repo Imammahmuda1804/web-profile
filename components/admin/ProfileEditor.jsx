@@ -33,15 +33,7 @@ export function EducationEditor({ rows, onChange }) {
 }
 
 export default function ProfileEditor({ profile, onChange, onBusy, settings, change }) {
-  const seo={...settings.seo};
-  for(const language of ["id","en"]){
-    const page=homeSeo(profile,seo,language);
-    const suffix=language==="en"?"_en":"";
-    for(const field of ["title","description"]){
-      const key=field+suffix;
-      if(["Portofolio Imam Mahmuda","Imam Mahmuda Portofolio","Website ini berisi portofolio Imam Mahmuda","This website contain portofolio of imam mahmuda"].includes(seo[key]))seo[key]=page[field];
-    }
-  }
+  const seo=settings.seo || {};
   const [language,setLanguage]=useState("id");
   const page=homeSeo(profile,seo,language);
   const defaults=homeSeo(profile,{},language);

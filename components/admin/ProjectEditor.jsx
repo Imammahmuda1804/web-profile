@@ -7,6 +7,7 @@ import { projectSlug } from "@/lib/portfolioRoutes.mjs";
 import { missingFields } from "@/lib/publication.mjs";
 import ProjectAttachments from "./ProjectAttachments";
 import ProjectSections from "./ProjectSections";
+import { ProcessTimeline, SystemDiagrams } from "./ProjectDesign";
 import ProjectMediaFields from "./ProjectMediaFields";
 import { Field, RecordFields } from "./EditorFields";
 import { newProject, projectCategories, projectStatuses } from "@/lib/projectModel.mjs";
@@ -116,6 +117,7 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
       <ProjectAttachments items={project.attachments} onBusy={onBusy} onChange={attachments=>update({...project,attachments})}/>
     </ProjectGroup>
     <ProjectGroup title="Studi kasus">
+      <p>Jelaskan masalah pengguna, keputusan yang Anda ambil, dan cara memeriksa hasilnya. Untuk proyek tim, pisahkan hasil bersama dari tugas yang Anda kerjakan sendiri.</p>
       <div className="cms-project-form-grid">
         {caseFields.flatMap(([key, label]) => [
           <Field key={key} label={label} multiline value={study[key]} onChange={(value) => update({ ...project, caseStudy: { ...study, [key]: value } })} />,
@@ -123,12 +125,8 @@ function ProjectFields({ project, featured, published, update, toggle, remove, h
         ])}
       </div>
     </ProjectGroup>
-    <ProjectGroup title="Linimasa proses">
-      <RecordFields record={project} onChange={update} fields={[
-        { name: "processSteps", label: "Tahapan proses", hint: "Satu tahap per baris, sesuai urutan.", multiline: true },
-        { name: "processSteps_en", label: "Tahapan proses (English)", multiline: true },
-      ]} />
-    </ProjectGroup>
+    <ProcessTimeline project={project} update={update}/>
+    <SystemDiagrams diagrams={study.diagrams || []} onChange={diagrams=>update({...project,caseStudy:{...study,diagrams}})}/>
     <ProjectSections project={project} update={update} onBusy={onBusy} />
     <button type="button" className="admin-button cms-danger" aria-label={`Hapus ${projectTitle(project)} dari draf`} onClick={remove}>
       <FiTrash2 aria-hidden="true" />Hapus dari draf

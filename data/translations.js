@@ -237,7 +237,7 @@ export function getLocalizedData(data, lang) {
     })),
     certifications: (data.certifications || []).map((cert) => ({
       ...cert,
-      name: pick(cert, "name"),
+      name: pick(cert, "name"), shortName:pick(cert,"shortName"),
       issuedDate: pick(cert, "issuedDate"),
       validity: pick(cert, "validity"),
       field: pick(cert, "field"),
@@ -247,7 +247,7 @@ export function getLocalizedData(data, lang) {
       date: pick(exp, "date"),
       title: pick(exp, "title"),
       subtitle: pick(exp, "subtitle"),
-      description: pick(exp, "description"),
+      description: pick(exp, "description"), contribution:pick(exp,"contribution"),
       bullets: pick(exp, "bullets"),
     })),
     skillCategories: (data.skillCategories || []).map((cat) => ({
@@ -276,7 +276,8 @@ export function getLocalizedData(data, lang) {
             result: pick(p.caseStudy, "result"),
             diagrams: (p.caseStudy.diagrams || []).map((d) => ({
               ...d,
-              label: pick(d, "label"),
+              label: pick(d, "label"), description:pick(d,"description"), source:pick(d,"source"),
+              edges:(d.edges || []).map(edge=>({...edge,message:pick(edge,"message")})),
             })),
           }
         : null,

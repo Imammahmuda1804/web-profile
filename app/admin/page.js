@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiAward, FiBookmark, FiBox, FiBriefcase, FiChevronDown, FiCode, FiExternalLink, FiFolder, FiFileText, FiLogOut, FiSettings, FiUser } from "react-icons/fi";
 import { loadAdminPortfolio, logoutAdmin, writeAdminPortfolio } from "@/lib/adminApi";
-import { migrateProjectContent } from "@/lib/legacyProjects.mjs";
-import { migrateExperiencePhotos } from "@/lib/studioCollection.mjs";
 import { featuredProjects } from "@/lib/featuredProjects.mjs";
 import { MediaLibrary } from "@/components/admin/ImageUpload";
 import { studioSettings } from "@/lib/studioTour.mjs";
@@ -85,7 +83,6 @@ export default function AdminPage() {
   const busy = Boolean(pending || uploading);
   const currentSection = sections.find(({ id }) => id === active);
   const status = pending === "save" ? "Mempublikasikan perubahan…"
-    : pending === "reset" ? "Memulihkan konten…"
       : uploading ? "Memproses berkas…"
         : dirty ? "Perubahan belum dipublikasikan" : editor?.revision ? "Konten sudah tersimpan"
           : data ? "Menampilkan konten bawaan" : "Editor portofolio";
@@ -127,22 +124,21 @@ export default function AdminPage() {
     setMessage({ text: "Draf dibuang." });
   }
 
-  async function save(reset = false) {
-    if (!editor || busy || (!reset && !dirty)) return;
-    if (reset && !window.confirm("Kembalikan konten yang dipublikasikan ke versi bawaan? Draf editor akan ikut diganti.")) return;
-    if (!reset && data.profile.cvRoles?.some(row => !row.label?.trim())) {
+  async function save() {
+    if (!editor || busy || !dirty) return;
+    if (data.profile.cvRoles?.some(row => !row.label?.trim())) {
       openSection("cv");
       setMessage({ error: "Isi nama kategori CV yang kosong atau hapus kategori tersebut dari draf." });
       return;
     }
-    setPending(reset ? "reset" : "save");
+    setPending("save");
     setMessage(null);
     try {
-      const current = await writeAdminPortfolio(editor, reset ? "DELETE" : "PUT");
+      const current = await writeAdminPortfolio(editor, "PUT");
       setEditor(current);
       setSaved(current.portfolio);
       clearDraft();setRecovery(null);
-      setMessage({ text: current.warning || (reset ? "Konten bawaan dipulihkan." : "Perubahan dipublikasikan.") });
+      setMessage({ text: current.warning || "Perubahan dipublikasikan." });
       router.refresh();
     } catch (error) {
       setMessage({ error: error.message });
@@ -211,7 +207,7 @@ export default function AdminPage() {
         {data && recovery && <div className="draft-recovery">
           <p>Draf lokal dari {new Date(recovery.at).toLocaleString("id-ID")}. {recovery.revision!==editor.revision?"Publikasi sudah berubah. Periksa perbedaannya sebelum menyimpan.":""}</p>
           <div className="flex gap-2">
-            <button className="admin-button" onClick={()=>{setEditor({...editor,portfolio:migrateProjectContent(migrateExperiencePhotos(recovery.portfolio))});setRecovery(null);}}>Pulihkan draf</button>
+            <button className="admin-button" onClick={()=>{setEditor({...editor,portfolio:recovery.portfolio});setRecovery(null);}}>Pulihkan draf</button>
             <button className="admin-button" onClick={()=>{clearDraft();setRecovery(null);}}>Abaikan draf</button>
           </div>
         </div>}
@@ -256,7 +252,7 @@ export default function AdminPage() {
                     if(!file)return;
                     try{
                       if(file.size>8*1024*1024)throw Error();
-                      const {validatePortfolio}=await import("@/lib/portfolioSchema.mjs");
+                      const {validatePortfolio}=await import("@/lib/portfolioDocument.mjs");
                       const result=validatePortfolio(JSON.parse(await file.text()));
                       if(!result.success)throw Error();
                       const {projects,experiences,certifications}=result.data;
@@ -264,9 +260,7 @@ export default function AdminPage() {
                         setEditor(current=>({...current,portfolio:result.data}));
                     }catch{setMessage({error:"Cadangan tidak sesuai format portofolio."});}
                   }}/></label>
-                  <h2 id="cms-reset-title">Pulihkan konten bawaan</h2>
-                  <p>Ini mengganti seluruh konten yang sedang terbit dan membuang perubahan draf.</p>
-                  <button type="button" className="admin-button cms-danger" onClick={() => save(true)}>Reset ke bawaan</button>
+                  <p>Gunakan riwayat publikasi atau impor cadangan untuk memulihkan konten dari versi sebelumnya.</p>
             </section>
           </>}
         </fieldset></MediaLibrary>}

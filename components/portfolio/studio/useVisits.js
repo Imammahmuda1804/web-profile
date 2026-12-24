@@ -35,7 +35,7 @@ export function useVisits(preview,id,panel,item,guiding) {
     else if(href && /^https?:\/\/(?:[\w-]+\.)?linkedin\.com\//i.test(href))send(id,"linkedin");
     else if(project && href){
       if(href===item.project.links.repo || href===item.project.links.backend)send(id,"github",project);
-      else if(href==="#ranah-demo")send(id,"simulation",project);
+      else if(href==="#case-demo")send(id,"simulation",project);
       else if(href===item.project.links.demo || control.matches(".editorial-arrow-link"))send(id,"site",project);
     }
   };

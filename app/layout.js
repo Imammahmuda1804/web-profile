@@ -9,6 +9,8 @@ import "./interactions.css";
 import "./portfolio-motion.css";
 import "./projects.css";
 import "./studio.css";
+import "./professional.css";
+import "./case-study.css";
 
 const inter = localFont({ src: "./fonts/inter-latin.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
 const jakarta = localFont({ src: "./fonts/plus-jakarta-sans-latin.woff2", weight: "200 800", variable: "--font-jakarta", display: "swap" });
@@ -19,7 +21,7 @@ const spaceGrotesk = localFont({ src: "./fonts/space-grotesk-latin-700.woff2", w
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Imam Mahmuda", template: "%s | Imam Mahmuda" },
+  title: "Portofolio",
 };
 
 // Remove only the whitespace Netlify adds after the charset tag before React hydrates the head.

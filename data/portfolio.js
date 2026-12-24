@@ -25,7 +25,7 @@ export const profile = {
   cvPath: "/cv/imam-mahmuda-programmer.pdf",
   cvRoles: [
     {
-      id: "programmer",
+      id: "programmer", lead:"experience:2",
       label: "Programmer",
       label_en: "Programmer",
       path: "/cv/imam-mahmuda-programmer.pdf",
@@ -53,7 +53,7 @@ export const profile = {
       available: true,
     },
     {
-      id: "digital-marketing",
+      id: "digital-marketing", lead:"certifications:1",
       label: "Digital Marketing",
       label_en: "Digital Marketing",
       path: "/cv/imam-mahmuda-digital-marketing.pdf",
@@ -147,6 +147,7 @@ export const certifications = [
     field_en: "Digital Marketing",
     image: "/certificates/bnsp-digital-marketing.webp",
     appendixImage: "/certificates/bnsp-digital-marketing-appendix.webp",
+    shortName:"AI-Based Digital Marketing",
     name: "Sertifikat Kompetensi BNSP — AI-Based Digital Marketing (Advertising)",
     name_en: "BNSP Competency Certificate — AI-Based Digital Marketing (Advertising)",
     issuer: "LSP Digital Marketing Indonesia",
@@ -189,8 +190,8 @@ export const experiences = [
     id: 2,
     date: "Agustus 2025 – Desember 2025",
     date_en: "Aug 2025 – Dec 2025",
-    title: "Web Developer Intern (Team Leader)",
-    title_en: "Web Developer Intern (Team Leader)",
+    title: "Web Developer Intern",
+    title_en: "Web Developer Intern",
     subtitle: "PT Inovindo Digital Media · 5 Bulan",
     subtitle_en: "PT Inovindo Digital Media · 5 Months",
     description:

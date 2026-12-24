@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { FiArrowUpRight, FiZoomIn, FiZoomOut } from "react-icons/fi";
-import SectionTitle from "@/components/portfolio/SectionTitle";
+
 
 // Highlights are percentages of the source image. Keep the crop within its edges.
 function zoomTransform(left,top,w,h){
@@ -50,9 +50,9 @@ export default function ProjectDemo({screens,title,lang}){
   const current=screens[active];
   const en=lang==="en";
   if(!current)return null;
-  return <section id="ranah-demo" className="ranah-demo" aria-labelledby="project-demo-title">
+  return <section id="case-demo" className="ranah-demo" aria-labelledby="project-demo-title">
     <div className="ranah-demo-head">
-      <SectionTitle id="project-demo-title" reveal>{en?"Explore ":"Jelajahi "}{title}</SectionTitle>
+      <h2 id="project-demo-title">{en?"Inside ":"Tampilan "}{title}</h2>
       <span className="ranah-screen-count">{active+1} / {screens.length}</span>
     </div>
     <div className="ranah-desk">

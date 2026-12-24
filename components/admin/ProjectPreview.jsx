@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { FiX } from "react-icons/fi";
 import Image from "next/image";
 import { getLocalizedData } from "@/data/translations";
-import { validateProject } from "@/lib/portfolioSchema.mjs";
+import { validateProject } from "@/lib/portfolioDocument.mjs";
 import { normalizeProjects, projectFocus, imageOf } from "@/lib/projectModel.mjs";
 import { presentationFrames } from "@/lib/studioTour.mjs";
 import ProjectFile from "../portfolio/studio/ProjectFile";

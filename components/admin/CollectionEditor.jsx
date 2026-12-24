@@ -5,7 +5,7 @@ import ImageUpload from "./ImageUpload";
 import ExperienceEditor from "./ExperienceEditor";
 
 const name = { name: "name", label: "Nama" };
-const credentials = [name, { name: "name_en", label: "Nama (English)" },
+const credentials = [name, {name:"shortName",label:"Judul ringkas (opsional)"}, {name:"shortName_en",label:"Judul ringkas (English)"}, { name: "name_en", label: "Nama (English)" },
   { name: "field", label: "Bidang" }, { name: "field_en", label: "Bidang (English)" },
   { name: "issuer", label: "Penerbit" }, { name: "certificateUrl", label: "URL dokumen resmi", type: "url" },
   { name: "issuedDate", label: "Tanggal terbit" }, { name: "issuedDate_en", label: "Tanggal terbit (English)" },

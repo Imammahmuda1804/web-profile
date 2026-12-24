@@ -5,5 +5,6 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = () => homeMetadata("id");
 
 export default async function Page({searchParams}) {
-  return <Home lang="id" initialFocus={(await searchParams).focus} view={(await searchParams).view} />;
+  const {focus,view,layer}=await searchParams;
+  return <Home lang="id" initialFocus={focus} view={view} layer={layer} />;
 }
