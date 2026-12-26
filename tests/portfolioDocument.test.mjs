@@ -41,6 +41,38 @@ test("Professional and studio views read identical bilingual steps and diagrams 
   }
 });
 
+test("Original diagrams need no fabricated messages and share a fallback image across languages",()=>{
+  const diagram={type:"image",label:"Arsitektur jaringan",label_en:"Network architecture",
+    image:"/projects/nodes.png",source:"Gambar 2",source_en:"Figure 2"};
+  const data=saved({...record,processSteps_en:"Research\nBuild\nTest",caseStudy:{...record.caseStudy,diagrams:[diagram]}});
+  const project=data.projects[0];
+  assert.ok(!missingFields(project).includes("isi diagram"));
+  assert.ok(!missingFields(project).includes("terjemahan Inggris"));
+  for(const image_en of ["","/projects/nodes-en.png"]){
+    project.caseStudy.diagrams[0].image_en=image_en;
+    const local=getLocalizedData(data,"en");
+    local.projects=normalizeProjects(local.projects,[],"en");
+    const studio=makeDecks(local,"en").portofolio[0].project;
+    const page=readingView(data,"en",null,"custom").current.project;
+    assert.deepEqual(page.caseStudy.diagrams,studio.caseStudy.diagrams);
+    assert.equal(page.caseStudy.diagrams[0].image,image_en || diagram.image);
+    assert.equal(page.caseStudy.diagrams[0].source,"Figure 2");
+    assert.equal(readingView(data,"id").work[0].project.caseStudy.diagrams[0].image,diagram.image);
+  }
+});
+
+test("Missing or invalid diagram files cannot masquerade as complete originals",()=>{
+  const data=saved(record);
+  const diagram=data.projects[0].caseStudy.diagrams[0];
+  diagram.type="image";
+  assert.ok(missingFields(data.projects[0]).includes("isi diagram"));
+  for(const key of ["image","image_en"]){
+    diagram[key]="https://unknown.example/diagram.png";
+    assert.equal(validatePortfolio(data).success,false);
+    delete diagram[key];
+  }
+});
+
 test("An empty record at an old address cannot acquire seed copy, proof or screenshots",()=>{
   for(const slug of ["project-1789027087178","tourism-bi-platform","kpr-housing-platform","lms-pt-inovindo"]){
     const raw={slug,id:1,images:[],title:"Edited",processSteps:"",caseStudy:{diagrams:[]}};

@@ -10,6 +10,7 @@ import { MediaLibrary } from "@/components/admin/ImageUpload";
 import { studioSettings } from "@/lib/studioTour.mjs";
 import LinkReport from "@/components/admin/LinkReport";
 import PublicationReview from "@/components/admin/PublicationReview";
+import ProfessionalPreview from "@/components/admin/ProfessionalPreview";
 import CvEditor from "@/components/admin/CvEditor";
 import { StudioReport } from "@/components/admin/StudioContent";
 import ProfileEditor, { EducationEditor } from "@/components/admin/ProfileEditor";
@@ -195,6 +196,7 @@ export default function AdminPage() {
         <div className="cms-publish-bar">
           <p className="cms-save-state" data-dirty={dirty} aria-live="polite">{status}</p>
           <div className="cms-publish-actions">
+            {data && <ProfessionalPreview portfolio={data}/>}
             {dirty && <button type="button" className="admin-button" disabled={busy} onClick={discard}>Buang draf</button>}
             <button type="button" className="admin-button admin-primary" disabled={!dirty || busy || !!recovery}
               onClick={() => save()}>{pending === "save" ? "Mempublikasikan…" : "Publikasikan perubahan"}</button>
@@ -224,7 +226,7 @@ export default function AdminPage() {
               settings={studioSettings(data.studio)} change={(key,value)=>update("studio",{...studioSettings(data.studio),[key]:value})} />
             <details className="cms-fold"><summary>Tautan sosial</summary>{collection("socialLinks")}</details>
           </>}
-          {active === "projects" && <ProjectEditor cvRoles={data.profile.cvRoles} key={target} initialSlug={target} projects={data.projects} featuredSlugs={data.featuredProjectSlugs}
+          {active === "projects" && <ProjectEditor data={data} cvRoles={data.profile.cvRoles} key={target} initialSlug={target} projects={data.projects} featuredSlugs={data.featuredProjectSlugs}
             publishedProjects={saved.projects} onChange={value=>update("projects",value)} onToggleFeatured={toggleFeatured}
             onOrderFeatured={slugs=>update("featuredProjectSlugs",slugs)} onBusy={setUploading} />}
           {active === "cv" && <CvEditor key={target} initialId={target} portfolio={data} onChange={portfolio=>setEditor(current=>({...current,portfolio}))} onBusy={setUploading} />}

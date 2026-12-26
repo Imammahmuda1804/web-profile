@@ -3,11 +3,10 @@
 import { useRef, useState } from "react";
 import { FiMinus, FiPlus } from "react-icons/fi";
 
-const maxZoom = 3;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const center = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-export default function CertificateZoom({ children, labels }) {
+export default function CertificateZoom({ children, labels, maxZoom = 3 }) {
   const viewport = useRef(null);
   const contacts = useRef(new Map());
   const scale = useRef(1);

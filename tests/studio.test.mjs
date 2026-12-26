@@ -741,7 +741,7 @@ test("A role can pick a lead, order by stable project ID and offer an English PD
   const kpr=data.projects.find(p=>p.slug==="kpr-housing-platform");
   const thesis=data.projects.find(p=>p.slug==="tourism-bi-platform");
   Object.assign(row,{opening:"Bukti khusus",opening_en:"Evidence",path_en:"/cv/version-en.pdf",lead:"portofolio:"+kpr.id,
-    projectOrder:[thesis.id,kpr.id],proofImage:"/images/proof.webp"});
+    projectOrder:[thesis.id,kpr.id],targetBlock:"section:draft",proofImage:"/images/proof.webp"});
   data.profile.cvEdition=1;
   data.studio=studioSettings();
   assert.ok(validatePortfolio(data).success);
@@ -757,6 +757,7 @@ test("A role can pick a lead, order by stable project ID and offer an English PD
   kpr.draft=true;
   const {published,privateData}=separateDrafts(data);
   assert.equal(published.profile.cvRoles[0].lead,undefined);
+  assert.equal(published.profile.cvRoles[0].targetBlock,undefined);
   assert.equal(published.profile.cvRoles[0].proofImage,undefined);
   assert.deepEqual(published.profile.cvRoles[0].projectOrder,[thesis.id]);
   assert.deepEqual(includeDrafts(published,privateData).profile.cvRoles,data.profile.cvRoles);

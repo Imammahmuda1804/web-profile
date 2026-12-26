@@ -1,6 +1,7 @@
 import { timelineRows } from "@/lib/projectModel.mjs";
 import { RecordFields } from "./EditorFields";
 import ProjectListControls from "./ProjectListControls";
+import ImageUpload from "./ImageUpload";
 
 function replace(items,index,value){
   return items.map((item,i)=>i===index?value:item);
@@ -30,21 +31,28 @@ export function ProcessTimeline({project,update}){
 function pair(name,label,multiline=false){
   return [{name,label,multiline},{name:name+"_en",label:label+" (English)",multiline}];
 }
-function Diagram({diagram,update}){
+function Diagram({diagram,update,onBusy}){
   const {edges=[],type="sequence"}=diagram;
   const erd=type==="erd";
   const change=next=>update({...diagram,edges:next});
   return <>
     <label>Jenis diagram
       <select className="admin-input w-full" value={type} onChange={e=>update({...diagram,type:e.target.value})}>
-        <option value="sequence">UML · Diagram urutan</option>
-        <option value="erd">ERD · Relasi tabel</option>
+        <option value="image">Gambar asli</option>
+        <option value="sequence">Ringkasan alur pesan</option>
+        <option value="erd">Ringkasan relasi tabel</option>
       </select>
     </label>
     <div className="cms-project-form-grid">
       <RecordFields record={diagram} onChange={update}
         fields={[...pair("label","Judul diagram"),...pair("description","Cara membaca",true),...pair("source","Sumber")]}/>
     </div>
+    {type==="image"?<div className="cms-project-form-grid">
+      {["image","image_en"].map(key=><ImageUpload key={key}
+        label={key==="image"?"Gambar diagram":"Versi Inggris (opsional)"} value={diagram[key]}
+        onBusy={onBusy} onChange={url=>update({...diagram,[key]:url})}
+        onRemove={diagram[key]?()=>update({...diagram,[key]:""}):undefined}/>)}
+    </div>:<>
     {edges.map((edge,i)=>{
       const edit=value=>change(replace(edges,i,value));
       return <fieldset key={i} className="cms-project-item">
@@ -63,20 +71,21 @@ function Diagram({diagram,update}){
     })}
     <button type="button" className="admin-button" disabled={edges.length>=60}
       onClick={()=>change([...edges,{from:"",to:"",message:""}])}>{erd?"Tambah relasi":"Tambah pesan"}</button>
+    </>}
   </>;
 }
 
-export function SystemDiagrams({diagrams,onChange}){
+export function SystemDiagrams({diagrams,onChange,onBusy}){
   return <>
     <div className="cms-project-group-body">
-      <p>Setiap pesan atau relasi menjadi satu baris diagram di kedua tampilan. Gunakan nama tabel dan komponen yang konsisten. Untuk diagram berbentuk gambar, gunakan blok Catatan dan bukti.</p>
+      <p>Unggah gambar asli agar pengunjung bisa memperbesar diagram. Cantumkan nomor gambar dan halaman di kolom Sumber. Jika hanya ada data teks, pilih bentuk ringkasan.</p>
       {diagrams.map((diagram,index)=><details key={index} className="cms-project-item">
         <summary>{index+1}. {diagram.label || "Diagram baru"}</summary>
-        <Diagram diagram={diagram} update={next=>onChange(replace(diagrams,index,next))}/>
+        <Diagram diagram={diagram} onBusy={onBusy} update={next=>onChange(replace(diagrams,index,next))}/>
         <ProjectListControls items={diagrams} index={index} name="diagram" onChange={onChange}/>
       </details>)}
       <button type="button" className="admin-button" disabled={diagrams.length>=200}
-        onClick={()=>onChange([...diagrams,{type:"sequence",label:"",edges:[]}])}>Tambah diagram</button>
+        onClick={()=>onChange([...diagrams,{type:"image",label:""}])}>Tambah diagram</button>
     </div>
   </>;
 }

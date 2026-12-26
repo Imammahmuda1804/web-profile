@@ -270,13 +270,14 @@ export function getLocalizedData(data, lang) {
             context: pick(p.caseStudy, "context"),
             role: pick(p.caseStudy, "role"),
             process: pick(p.caseStudy, "process"),
+            team:pick(p.caseStudy,"team"), limitations:pick(p.caseStudy,"limitations"),
             solution: pick(p.caseStudy, "solution"),
             testing: pick(p.caseStudy, "testing"),
             lessons: pick(p.caseStudy, "lessons"),
             result: pick(p.caseStudy, "result"),
             diagrams: (p.caseStudy.diagrams || []).map((d) => ({
               ...d,
-              label: pick(d, "label"), description:pick(d,"description"), source:pick(d,"source"),
+              label: pick(d, "label"), description:pick(d,"description"), source:pick(d,"source"), image:pick(d,"image"),
               edges:(d.edges || []).map(edge=>({...edge,message:pick(edge,"message")})),
             })),
           }

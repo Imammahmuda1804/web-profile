@@ -12,7 +12,17 @@ function ScreenSettings({item,change,onBusy}) {
   const image=item.type==="image";
   const box=item.highlight;
   const invalid=box && (!box[2] || !box[3] || box[0]+box[2]>100 || box[1]+box[3]>100);
+  const position=item.position || [50,50];
   return <>
+    {image && <details>
+      <summary className="cursor-pointer">Titik fokus sampul</summary>
+      <p>Gunakan untuk menjaga area penting saat sampul dipotong. Gambar galeri tetap utuh.</p>
+      {["Horizontal","Vertikal"].map((label,i)=><label className="block" key={label}>{label} · {position[i]}%
+        <input type="range" className="w-full" min="0" max="100" value={position[i]}
+          onChange={event=>change({...item,position:position.map((n,j)=>i===j?Number(event.target.value):n)})}/>
+      </label>)}
+      <button type="button" className="admin-button" onClick={()=>change({...item,position:undefined})}>Tampilkan utuh</button>
+    </details>}
     {image && item.demo && <>
       <label><input type="checkbox" checked={!!box} onChange={e=>change({...item,highlight:e.target.checked?[10,10,40,30]:undefined})}/> Sorot area di layar simulasi</label>
       {box && <div className="cms-project-form-grid">
@@ -72,6 +82,17 @@ export default function ProjectMediaFields({ field, project, update, onBusy }) {
               { name: "description_en", label: "Deskripsi atau transkrip (English)", multiline: true },
             ]} />
             </div>
+            {item.type==="image" && <label>Perbandingan gambar di galeri
+              <select className="admin-input w-full" value={item.comparison || ""} onChange={event=>{
+                const comparison=event.target.value || undefined;
+                update({...project,media:media.map((m,i)=>i===index?{...m,comparison,...(comparison?{gallery:true}:{})}:
+                  comparison && m.comparison===comparison?{...m,comparison:undefined}:m)});
+              }}>
+                <option value="">Tanpa perbandingan</option>
+                <option value="before">Sebelum</option>
+                <option value="after">Sesudah</option>
+              </select>
+            </label>}
             <ScreenSettings item={item} change={change} onBusy={onBusy}/>
             <ProjectListControls items={media} index={index} name="media" onChange={media=>update({...project,media})}/>
           </fieldset>;

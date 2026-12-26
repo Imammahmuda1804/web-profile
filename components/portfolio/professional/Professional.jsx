@@ -1,11 +1,10 @@
 import Image from "next/image";
-import Script from "next/script";
 import { FiArrowDown, FiArrowRight, FiArrowUp, FiArrowUpRight, FiBox, FiCheck, FiDownload, FiFileText, FiMapPin, FiPlus, FiSliders } from "react-icons/fi";
 import { professionalUrl, studioUrl, studyUrl, summaryUrl } from "@/lib/portfolioRoutes.mjs";
 import { readingView } from "@/lib/readingView.mjs";
 import { projectCover } from "@/lib/projectModel.mjs";
-import { projectProof } from "@/lib/roleProof.mjs";
-import { Disclosure, ReadingPage, SectionNavigation, WithPreview } from "./ReadingControls";
+import { evidenceTarget, evidenceUrl, nextWork, projectMeta, references, relatedProjects, sameText, sectionOrder, workLine } from "@/lib/professional.mjs";
+import { CopyEmail, Disclosure, ReadingPage, SectionNavigation, WithPreview } from "./ReadingControls";
 import { Wordmark, Language, Mark, Name, SkipLink, Socials } from "./ViewLinks";
 import ProjectFile from "../studio/ProjectFile";
 
@@ -13,7 +12,7 @@ function FocusPicker({roles,role,lang,project}){
   const en=lang==="en";
   if(!roles.length)return null;
   return <Disclosure className="pro-focus" icon={<FiSliders/>}
-    label={role ? (en?"Focus · ":"Fokus · ")+role.title : en?"Choose a role":"Pilih fokus posisi"}>
+    label={role ? (en?"Application focus · ":"Fokus lamaran · ")+role.title : en?"View by role":"Lihat sesuai posisi"}>
     <a href={professionalUrl(lang,null,project)} aria-current={!role?"page":undefined}>{en?"All roles":"Semua posisi"}{!role && <FiCheck/>}</a>
     {roles.map(item=><a key={item.key} href={professionalUrl(lang,item.role,project)} data-focus-id={item.role}
       aria-current={role===item?"page":undefined}>{item.title}{role===item && <FiCheck/>}</a>)}
@@ -23,33 +22,49 @@ function FocusPicker({roles,role,lang,project}){
 function Hero({model,lang,roles}){
   const en=lang==="en";
   const {profile,decks,role,work,localized,links}=model;
+  const opening=role?.opening || decks.home[0].background || decks.monitor[0].text;
+  const field=role?.text && !sameText(role.text,opening)?role.text.trim().replace(/\.$/,""):decks.home[0].field;
   const lead=links[0];
   const primary={
     certifications:["#cert-",en?"Certificate":"Lihat sertifikat"],
     experience:["#job-",en?"Experience":"Pengalaman"],
     skills:["#skill-",en?"Skills":"Keahlian"],
   }[lead?.source];
+  const target=evidenceTarget(lead?.card.project,role,lang);
   const link=primary?primary[0]+encodeURIComponent(lead.card.key):
-    lead?.card.project?professionalUrl(lang,role?.role,lead.card.project):work.length?"#projects":"#contact";
-  const title=primary?.[1] || (lead?(en?"View case":"Studi kasus"):work.length?(en?"View projects":"Lihat proyek"):(en?"Contact me":"Hubungi saya"));
+    lead?.card.project?evidenceUrl(lead.card.project,role,lang,target?.key):work.length?"#projects":"#contact";
+  const action=target && (target.key==="design"?(en?"View diagrams":"Lihat rancangan"):
+    role.focus==="quality-assurance" && target.custom && target.value.kind==="details"?(en?"View test case":"Lihat contoh uji"):(en?"View work sample":"Lihat bukti kerja"));
+  const title=action || primary?.[1] || (lead?(en?"View case":"Studi kasus"):work.length?(en?"View projects":"Lihat proyek"):(en?"Contact me":"Hubungi saya"));
   return <section className="pro-hero" data-enter="">
     <div className="wrap folio-wrap">
       <div className="hero-text">
     <div className="pro-bio">
       <FocusPicker {...{roles,role,lang}}/>
-      <h1><Name name={profile.name}/> <span className="pro-field">{role?.title || decks.home[0].field}</span></h1>
-      <p className="pro-opening">{role?.opening || decks.home[0].background || decks.monitor[0].text}</p>
+      <h1>
+        <span className="pro-signature">
+          <span className="pro-name"><Name name={profile.name}/></span>
+          <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M5 18 C94 4 258 1 387 8 Q402 9 382 11 Q292 13 235 19" />
+          </svg>
+        </span>{" "}
+        <span className="pro-field">{field}</span>
+      </h1>
+      <p className="pro-opening">{opening}</p>
       <div className="pro-actions">
         {(lead || work.length>0 || model.visible("connect")) &&
           <a href={link} className="folio-button">{title}{link.startsWith("#")?<FiArrowDown/>:<FiArrowUpRight/>}</a>}
         {roles.length>0 && <a href={role?.url || "#cv"} download={role?true:undefined} data-role={role?.role} className="folio-button secondary">
-          <FiDownload/>{en?"Download CV":"Unduh CV"}</a>}
+          <FiDownload/>{role?(en?"Download CV":"Unduh CV"):(en?"Choose a CV":"Pilih CV")}</a>}
       </div>
       {role?.proofUrl && <a className="pro-inline" href={role.proofUrl} target="_blank" rel="noreferrer">
         {role.proofLabel || (en?"Supporting document":"Dokumen pendukung")} <FiArrowUpRight/></a>}
     </div>
     <div className="pro-portrait">
-      <div>{profile.photo?<Image src={profile.photo} alt={profile.name} fill sizes="(max-width:720px) 90vw, 608px" loading="eager" fetchPriority="high"/>:<Mark/>}</div>
+      <div className="portrait-frame">
+        {profile.photo?<Image src={profile.photo} alt={profile.name} fill sizes="(max-width:720px) 90vw, 608px" loading="eager" fetchPriority="high"/>:<Mark/>}
+        <span className="portrait-shutter" aria-hidden="true"/>
+      </div>
       <div className="pro-meta">
         {profile.location && <span><FiMapPin/>{profile.location}</span>}
         {localized.studio?.available && <span className="pro-open">{en?"Open to work":"Terbuka untuk peluang kerja"}</span>}
@@ -64,54 +79,65 @@ function Work({work,lang,role}){
   const en=lang==="en";
   const examples=work.map(card=>{
     const {project,image,title}=card;
-    return {title,image,alt:projectCover(project)?.alt,href:professionalUrl(lang,role?.role,project)};
+    const cover=projectCover(project);
+    return {title,image,alt:cover?.alt,position:cover?.position,href:professionalUrl(lang,role?.role,project)};
   });
   return <section className="pro-section" id="projects">
-    <div className="wrap folio-wrap">
+    <div className="pro-stage"><div className="wrap folio-wrap">
       <h2>{en?"Projects":"Proyek"} <sup aria-hidden="true">{String(work.length).padStart(2,"0")}</sup></h2>
-      <WithPreview examples={examples}>
+      <WithPreview examples={examples} projects>
         {work.map(({project,key,title,image},i)=>{
-          const proof=role && projectProof(project,role.focus,en,"professional");
-          return <a key={key} data-example={i} className="pro-work" href={examples[i].href}>
-            {image && <div className="pro-cover"><Image src={image} alt={examples[i].alt || ""} fill sizes="(max-width:720px) 92vw, 1px"/></div>}
+          const meta=projectMeta(project,lang);
+          return <a key={key} data-example={i} id={"work-"+project.slug} className="pro-work" href={examples[i].href}>
+            {image && <div className="pro-cover"><Image src={image} style={imagePosition(examples[i].position)} alt={examples[i].alt || ""} fill sizes="(max-width:720px) 92vw, 1px"/></div>}
             <div className="pro-work-name"><strong>{title}</strong><FiArrowUpRight/></div>
-            <p>{proof || project.summary || project.description}</p>
+            {meta && <small className="pro-context">{meta}</small>}
+            <p>{workLine(project,role,lang)}</p>
           </a>;
         })}
       </WithPreview>
-    </div>
+    </div></div>
   </section>;
 }
 
-function Experience({items,lang}){
-  const firstPhoto=items.find(row=>row.image);
+function imagePosition(position){
+  return position?{objectFit:"cover",objectPosition:position[0]+"% "+position[1]+"%"}:undefined;
+}
+
+function Related({links}){
+  return links.map(({title,href})=><a className="pro-inline" key={href} href={href}>{title}<FiArrowUpRight aria-hidden="true"/></a>);
+}
+
+function Experience({items,lang,role,work}){
   return <section className="pro-section" id="experience">
     <div className="wrap folio-wrap">
       <h2>{lang==="en"?"Experience":"Pengalaman"}</h2>
-      <div>
+      <div className="pro-history">
+        <span className="pro-history-line" aria-hidden="true"/>
         {items.map(item=><article key={item.key} id={"job-"+item.key} className="pro-job" data-photo={!!item.image}>
+          <span className="pro-job-dot" aria-hidden="true"/>
           <div>
             <strong>{item.title}</strong><small>{item.meta}</small>
             {item.text && <p>{item.text}</p>}
             {item.contribution && <p>{item.contribution}</p>}
             {item.notes?.length>0 && <ul>{item.notes.filter(n=>n!==item.text).map((n,i)=><li key={i}>{n}</li>)}</ul>}
+            <Related links={relatedProjects(work,"experience",item.key,role,lang)}/>
           </div>
-          {item.image && <a href={item.image} target="_blank" rel="noreferrer"
-            data-moment={item===firstPhoto?"picture-develops":undefined} data-moment-opts='{"look":"film"}'>
+          {item.image && <a href={item.image} target="_blank" rel="noreferrer">
             <Image fill src={item.image} sizes="(max-width:720px) 92vw, 560px" alt={item.title+" · "+item.meta}/></a>}
         </article>)}
       </div>
-      {firstPhoto && <Script type="module" src="/moments/moments.js" strategy="afterInteractive"/>}
     </div>
   </section>;
 }
 
 function Skills({items,lang,role,work}){
   const related=items.map(item=>item.examples.filter(c=>work.some(w=>w.key===c.key)));
-  const examples=related.map(links=>{
+  const url=(card,i)=>evidenceUrl(card.project,role,lang,references(card.project,"skill",items[i].key)?.block);
+  const examples=related.map((links,i)=>{
     const card=links.find(c=>c.image);
     return card?{title:card.title,image:card.image,alt:projectCover(card.project)?.alt,
-      href:professionalUrl(lang,role?.role,card.project)}:null;
+      position:projectCover(card.project)?.position,href:url(card,i)}:null;
   });
   return <section className="pro-section" id="skills">
     <div className="wrap folio-wrap">
@@ -123,14 +149,14 @@ function Skills({items,lang,role,work}){
           {(item.application || item.text) && <p>{item.application || item.text}</p>}
           {item.tags.length>0 && <p className="pro-tags">{item.tags.join(" · ")}</p>}
           {related[i].map(c=>
-            <a key={c.key} className="pro-inline" href={professionalUrl(lang,role?.role,c.project)}>{c.title}<FiArrowUpRight/></a>)}
+            <a key={c.key} className="pro-inline" href={url(c,i)}>{c.title}<FiArrowUpRight/></a>)}
         </details>)}
       </WithPreview>
     </div>
   </section>;
 }
 
-function Credentials({education,certificates,lang}){
+function Credentials({education,certificates,lang,work,role}){
   const en=lang==="en";
   const pictures=certificates.filter(c=>c.image);
   return <section className="pro-section" id="credentials">
@@ -139,11 +165,13 @@ function Credentials({education,certificates,lang}){
         education.length?(en?"Education":"Pendidikan"):(en?"Certifications":"Sertifikasi")}</h2>
       <div className="pro-columns" data-visual={!!pictures.length}>
         <div>
-          {education.map(({title,text,meta},index)=><article key={index}>
+          {education.map(({title,text,meta,source,key})=><article key={source+key} id={source+"-"+key}>
             <strong>{title}</strong><small>{meta}</small>{text && <p>{text}</p>}
+            <Related links={relatedProjects(work,source,key,role,lang)}/>
           </article>)}
           {certificates.map(({key,certificate,text,image})=><article key={key} id={"cert-"+key}>
             <strong>{certificate.name}</strong><p>{text}</p>
+            <Related links={relatedProjects(work,"certificate",key,role,lang)}/>
             {(certificate.certificateUrl || image) && <a href={certificate.certificateUrl || image} target="_blank" rel="noreferrer" className="pro-inline">
               {en?"View certificate":"Buka sertifikat"} <FiArrowUpRight/></a>}
           </article>)}
@@ -175,7 +203,7 @@ function Documents({roles,role,lang}){
   </div>;
 }
 
-export default function Professional({data,lang,focus,initialProject}){
+export default function Professional({data,lang,focus,initialProject,preview=false}){
   const en=lang==="en",other=en?"id":"en";
   const model=readingView(data,lang,focus,initialProject);
   const {profile,localized,decks,role,work,current,visible}=model;
@@ -187,15 +215,31 @@ export default function Professional({data,lang,focus,initialProject}){
   const education=visible("education")?decks.education.filter(row=>
     !experience.some(job=>job.key===row.exchangeKey || (!row.text && job.meta.includes(row.title)))):[];
   const certificates=visible("certifications")?decks.certifications:[];
-  const next=work.length>1 && current && work[(work.indexOf(current)+1)%work.length];
+  const next=current && nextWork(work,current,role);
+  const order=sectionOrder(role);
+  const groups={
+    projects:work.length>0 && <Work key="projects" {...{work,lang,role}}/>,
+    experience:experience.length>0 && <Experience key="experience" items={experience} {...{lang,role,work}}/>,
+    skills:skills.length>0 && <Skills key="skills" items={skills} {...{lang,role,work}}/>,
+    credentials:!!(education.length || certificates.length) && <Credentials key="credentials" {...{education,certificates,lang,work,role}}/>,
+  };
   const nav=[[work.length,"projects",en?"Projects":"Proyek"],[experience.length,"experience",en?"Experience":"Pengalaman"],
     [skills.length,"skills",en?"Skills":"Keahlian"],
     [education.length || certificates.length,"credentials",education.length?(en?"Education":"Pendidikan"):(en?"Certifications":"Sertifikasi")],
     [roles.length,"cv","CV"],[visible("connect"),"contact",en?"Contact":"Kontak"]]
     .filter(([show])=>show).map(([,id,title])=>({id,title}));
+  const sequence=[...order,"cv","contact"];
+  nav.sort((a,b)=>sequence.indexOf(a.id)-sequence.indexOf(b.id));
+  const related=current && [
+    ...experience.map(item=>["experience",item,"job"]),
+    ...education.map(item=>[item.source,item,item.source]),
+    ...certificates.map(item=>["certificate",item,"cert"]),
+    ...skills.filter(item=>item.examples.some(c=>c.key===current.key)).map(item=>["skill",item,"skill"]),
+  ].flatMap(([source,item,prefix])=>source==="skill" || references(current.project,source,item.key)
+    ?[{href:home+"#"+prefix+"-"+encodeURIComponent(item.key),title:item.title}]:[]);
   const {slug,links}=current?.project || {};
   const selectedRole=role?{role:role.role,title:role.title,focus:role.focus,url:role.url}:null;
-  return <ReadingPage project={current && {slug,links}}>
+  return <ReadingPage preview={preview} focused={!!role} project={current && {slug,links}}>
     <SkipLink lang={lang} id={current?"case-content":"profile"}/>
     <header className="pro-head nav">
       <div className="wrap folio-wrap folio-header">
@@ -209,18 +253,15 @@ export default function Professional({data,lang,focus,initialProject}){
     </header>
     {current?<main id="case-content" tabIndex={-1} className="folio-wrap world-file pro-file">
       <div className="case-topline">
-        <a className="pro-inline" href={home+"#projects"}><FiArrowRight className="rotate-180"/>{en?"All projects":"Semua proyek"}</a>
+        <a className="pro-inline" data-return-work="" href={home+"#work-"+slug}><FiArrowRight className="rotate-180"/>{en?"All projects":"Semua proyek"}</a>
         <FocusPicker {...{roles,role,lang}} project={current.project}/>
       </div>
       <ProjectFile key={current.project.slug+"-"+focus} professional project={current.project} role={selectedRole} lang={lang} cvHref={roles.length?home+"#cv":undefined}
         email={visible("connect")?profile.email:undefined} next={next && {title:next.title}}
-        nextHref={next && professionalUrl(lang,role?.role,next.project)}/>
+        related={related} nextHref={next && professionalUrl(lang,role?.role,next.project)}/>
     </main>:<main id="profile" tabIndex={-1}>
       <Hero {...{model,lang,roles}}/>
-      {!!work.length && <Work {...{work,lang,role}}/>}
-      {!!experience.length && <Experience items={experience} lang={lang}/>}
-      {!!skills.length && <Skills items={skills} {...{lang,role,work}}/>}
-      {!!(education.length || certificates.length) && <Credentials {...{education,certificates,lang}}/>}
+      {order.map(id=>groups[id])}
     </main>}
     <footer className="pro-end closing">
       <div className="wrap folio-wrap">
@@ -228,12 +269,13 @@ export default function Professional({data,lang,focus,initialProject}){
         {!current && !!roles.length && <Documents {...{roles,role,lang}}/>}
         <div id="contact">
         {visible("connect") && <><p>{en?"Get in touch":"Hubungi saya"}</p>
-          <a href={"mailto:"+profile.email} className="pro-email">{profile.email}<FiArrowUpRight/></a></>}
+          <a href={"mailto:"+profile.email+(role?"?subject="+encodeURIComponent((en?"Opportunity · ":"Kesempatan kerja · ")+role.title):"")} className="pro-email"><span>{profile.email}</span><FiArrowUpRight/></a>
+          <CopyEmail email={profile.email} lang={lang}/>
+          <Socials links={localized.socialLinks} lang={lang}/></>}
         </div>
         </div>
         <div className="pro-end-nav">
           <Wordmark name={profile.name} lang={lang}/>
-          {visible("connect") && <Socials links={localized.socialLinks} lang={lang}/>}
           <a href={current?home:"#profile"}>{current?(en?"Profile":"Profil"):(en?"Back to top":"Ke atas")}<FiArrowUp/></a>
         </div>
       </div>

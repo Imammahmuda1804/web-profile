@@ -20,7 +20,7 @@ export function Language({lang,href}){
   const en=lang==="en";
   const other=en?"id":"en";
   return <a className="folio-lang" hrefLang={other} href={href || localizedPath("/",other)}
-    aria-label={en?"Bahasa Indonesia":"English"}><FiGlobe aria-hidden="true"/>{other.toUpperCase()}</a>;
+    aria-label={en?"ID · Bahasa Indonesia":"EN · English"}><FiGlobe aria-hidden="true"/>{other.toUpperCase()}</a>;
 }
 
 const icons={linkedin:FiLinkedin,instagram:FiInstagram,github:FiGithub};

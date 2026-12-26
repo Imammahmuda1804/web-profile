@@ -11,6 +11,7 @@ import ImageUpload from "./ImageUpload";
 import { siteUrl,studyUrl,professionalUrl,studioUrl } from "@/lib/portfolioRoutes.mjs";
 import { roleHash } from "@/lib/studioEvidence.mjs";
 import { Field } from "./EditorFields";
+import { ApplicationFields } from "./ProfessionalFields";
 
 function CopyRole({id,projects}){
   const [message,setMessage]=useState("");
@@ -118,7 +119,7 @@ export default function CvEditor({ portfolio, onChange, onBusy, initialId }) {
     const projectOrder=ordered.filter(p=>p!==project).map(p=>p.id);
     if(checked)projectOrder.push(project.id);
     const lead=!checked && selected.lead==="portofolio:"+project.id?"":selected.lead;
-    setRows(rows.map(r=>r===selected?{...r,lead,projectOrder}:r), { ...studio, assignments });
+    setRows(rows.map(r=>r===selected?{...r,lead,projectOrder,targetBlock:lead===r.lead?r.targetBlock:undefined}:r), { ...studio, assignments });
   }
   async function replaceFile(event,english=false) {
     const file = event.target.files?.[0];
@@ -204,13 +205,14 @@ export default function CvEditor({ portfolio, onChange, onBusy, initialId }) {
       </p>}
       {selected.available && selected.path && <CopyRole key={selected.id} id={selected.id} projects={related.filter(p=>!p.draft)}/>}
       <label>Bukti utama
-        <select value={selected.lead || ""} onChange={e=>edit({lead:e.target.value})}>
+        <select value={selected.lead || ""} onChange={e=>edit({lead:e.target.value,targetBlock:undefined})}>
           <option value="">Otomatis</option>
           {related.map(p=><option key={p.id} value={"portofolio:"+p.id}>Proyek · {p.title}{p.draft?" (draf)":""}</option>)}
           {portfolio.experiences.map(e=><option key={e.id} value={"experience:"+e.id}>Pengalaman · {e.title}</option>)}
           {portfolio.certifications.map(c=><option key={c.id} value={"certifications:"+c.id}>Sertifikat · {c.name}</option>)}
         </select>
       </label>
+      <ApplicationFields row={selected} edit={edit} project={projects.find(p=>"portofolio:"+p.id===(selected.lead || preview?.lead))}/>
       <Field label="Kalimat pembuka" value={selected.opening} onChange={opening=>edit({opening})} multiline maxLength={180}/>
       <Field label="Kalimat pembuka (English)" value={selected.opening_en} onChange={opening_en=>edit({opening_en})} multiline maxLength={180}/>
       <Field label="Tautan lampiran bukti" hint="Opsional. Tautkan dokumen, diagram, atau repositori publik yang aman dibagikan."

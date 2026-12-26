@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useId, useRef, useState } from "react";
+import { ProjectRelations } from "./ProfessionalFields";
 import { FiChevronDown, FiExternalLink, FiPlus, FiSearch, FiStar, FiTrash2 } from "react-icons/fi";
 import { projectSlug } from "@/lib/portfolioRoutes.mjs";
 import { missingFields } from "@/lib/publication.mjs";
@@ -14,11 +15,13 @@ const ProjectPreview = dynamic(() => import("./ProjectPreview"), { ssr:false });
 const Indonesian = [
   { name: "title", label: "Judul proyek" },
   { name: "role", label: "Peran singkat" },
+  { name: "workType", label: "Jenis pekerjaan", hint:"Misalnya tugas akhir, magang atau proyek latihan." },
   { name: "summary", label: "Ringkasan", multiline: true },
 ];
 const English = [
   { name: "title_en", label: "Judul proyek (English)" },
   { name: "role_en", label: "Peran singkat (English)" },
+  { name: "workType_en", label: "Jenis pekerjaan (English)" },
   { name: "summary_en", label: "Ringkasan (English)", multiline: true },
 ];
 const links = [
@@ -36,7 +39,7 @@ function ProjectGroup({ title, children }) {
   </details>;
 }
 
-function ProjectFields({ project, positions, featured, published, update, toggle, remove, headingRef, onBusy }) {
+function ProjectFields({ data, project, positions, featured, published, update, toggle, remove, headingRef, onBusy }) {
   const selected = project.categories?.length ? project.categories : [project.category].filter(Boolean);
   const [preview,setPreview]=useState(false);
   const missing=missingFields(project);
@@ -66,6 +69,11 @@ function ProjectFields({ project, positions, featured, published, update, toggle
       <p>{missing.length?"Saran kelengkapan • "+missing.join(", "):"Isi dan terjemahan siap ditinjau."}</p>
     </div>
     <div className="cms-project-form-grid"><RecordFields record={project} fields={Indonesian} onChange={update} /></div>
+    <label>Jumlah anggota tim termasuk Anda (opsional)
+      <input className="admin-input w-full" type="number" min="1" max="10000" value={project.teamSize ?? ""}
+        onChange={e=>update({...project,teamSize:e.target.value?Number(e.target.value):undefined})}/>
+    </label>
+    <ProjectRelations {...{data,project,update}}/>
     <ProjectGroup title="Terjemahan bahasa Inggris">
       <div className="cms-project-form-grid"><RecordFields record={project} fields={English} onChange={update} /></div>
     </ProjectGroup>
@@ -109,7 +117,7 @@ function ProjectFields({ project, positions, featured, published, update, toggle
   </article>;
 }
 
-export default function ProjectEditor({ cvRoles=[], initialSlug, projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
+export default function ProjectEditor({ data, cvRoles=[], initialSlug, projects, featuredSlugs, publishedProjects, onOrderFeatured, onChange, onToggleFeatured, onBusy }) {
   const positions={...projectFocus,...Object.fromEntries(cvRoles.map(row=>[row.id,row.label]))};
   const searchId = useId();
   const heading = useRef(null);
@@ -189,7 +197,7 @@ export default function ProjectEditor({ cvRoles=[], initialSlug, projects, featu
       {selected && !(selected.summary || selected.description) && <p>Tambahkan ringkasan agar isi kartu proyek lebih jelas.</p>}
       {selected && !selected.media?.some(m=>m.projector!==false && (m.type==="image"?m.src:m.poster)) && <p>Tanpa gambar, proyektor menampilkan judul proyek.</p>}
     </section>
-    {selected && <ProjectFields positions={positions} key={selected.slug} project={selected} featured={chosen.has(selected.slug)} onBusy={onBusy}
+    {selected && <ProjectFields data={data} positions={positions} key={selected.slug} project={selected} featured={chosen.has(selected.slug)} onBusy={onBusy}
       published={publishedProjects.some(({ slug,draft }) => !draft && slug === selected.slug)}
       headingRef={heading} update={update} remove={remove} toggle={() => {
         onToggleFeatured(selected.slug);

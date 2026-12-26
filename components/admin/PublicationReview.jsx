@@ -2,6 +2,9 @@ import { useRef } from "react";
 import { missingFields } from "@/lib/publication.mjs";
 import { projectMapping } from "@/lib/studioTour.mjs";
 import { cvCategories } from "@/lib/cv.mjs";
+import { projectBlocks } from "@/lib/projectBlocks.mjs";
+import { projectProof } from "@/lib/roleProof.mjs";
+import { sameText } from "@/lib/professional.mjs";
 
 function inspect(data,saved){
   const warnings=[];
@@ -9,6 +12,12 @@ function inspect(data,saved){
   const projects=data.projects.filter(p=>!p.draft);
   for(const p of projects){
     const missing=missingFields(p);
+    const blocks=projectBlocks(p);
+    const records={education:data.education,achievement:data.achievements,experience:data.experiences,
+      skill:data.skillCategories.filter(group=>group.projectIds?.some(id=>String(id)===String(p.id))),certificate:data.certifications};
+    if(p.relations?.some(rel=>!records[rel.source]?.some(item=>String(item.id)===String(rel.id)) ||
+      (rel.block && !blocks.some(b=>b.key===rel.block))))missing.push("relasi atau tujuan bukti tidak tersedia");
+    if(sameText(p.summary,p.caseStudy?.result) || sameText(p.summary,p.description))missing.push("ringkasan berulang");
     if((p.media || []).some(m=>!m.alt?.trim() || !m.alt_en?.trim()) ||
       p.images?.some(src=>src && !p.media?.some(m=>m.src===src && m.alt && m.alt_en)))missing.push("keterangan gambar ID/EN");
     const old=saved.projects.find(row=>row.id===p.id);
@@ -26,6 +35,13 @@ function inspect(data,saved){
     const related=projects.filter(p=>row.projectOrder?row.projectOrder.map(String).includes(String(p.id)):projectMapping(p,data.studio?.assignments).roles.includes(row.id));
     const valid=[...related.map(p=>"portofolio:"+p.id),...data.experiences.map(e=>"experience:"+e.id),...data.certifications.map(c=>"certifications:"+c.id)];
     if(row.lead && !valid.includes(row.lead))issues.push("bukti utama tidak tersedia");
+    const lead=related.find(p=>row.lead==="portofolio:"+p.id) ||
+      (!row.lead && (related.find(p=>String(p.id)===String(row.projectOrder?.[0])) || related[0]));
+    if(lead){
+      if(row.targetBlock && row.targetBlock!=="overview" && !projectBlocks(lead).some(b=>b.key===row.targetBlock))issues.push("tujuan bukti sudah tidak tersedia");
+      const proof=projectProof(lead,row.focus || row.id,false,"professional");
+      if(sameText(row.opening || proof,proof || lead.summary) || sameText(row.opening_en,lead.summary_en))issues.push("pembuka berulang dengan proyek pertama");
+    }
     if(row.available && !row.lead && !related.length && !(row.id==="digital-marketing" && data.certifications.some(c=>/digital marketing/i.test(c.name))))issues.push("belum ada bukti");
     if(issues.length)warn("cv",row.id,(row.label || "CV baru")+" · "+issues.join(", "));
   }

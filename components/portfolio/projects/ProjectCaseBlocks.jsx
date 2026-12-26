@@ -47,7 +47,7 @@ function Figures({items,lang}){
   const [all,show]=useState(false);
   const en=lang==="en";
   return <>
-    <div className="case-figures" data-short={!all && items.length>=3}><ProjectMetrics metrics={items} lang={lang}/></div>
+    <div className="case-figures" data-short={!all && items.length>=3}><ProjectMetrics metrics={items} lang={lang} animate/></div>
     {items.length>3 && <button type="button" className="metric-more" aria-expanded={all} onClick={()=>show(!all)}>
       {all?(en?"Show fewer figures":"Ringkas metrik"):(en?"Show all figures":"Lihat semua metrik")+" ("+items.length+")"}
     </button>}
@@ -61,7 +61,7 @@ function BlockBody({block,project,lang}){
     case "media":return <CaseMedia {...{project,block,lang}}/>;
     case "metrics":return <Figures items={value} lang={lang}/>;
     case "timeline":return <div className="study-story"><ol>{value.map((step,i)=><li key={i}>{step}</li>)}</ol></div>;
-    case "design":return <SystemDiagrams diagrams={value}/>;
+    case "design":return <SystemDiagrams diagrams={value} lang={lang}/>;
     case "files":return <div className="study-files">{value.map((a,i)=>
       <a key={i} href={a.src} target="_blank" rel="noreferrer">
         {lang==="en" && a.name_en || a.name}<FiArrowUpRight aria-hidden="true"/>
@@ -79,7 +79,7 @@ export function CaseBlock({block,project,lang,roleTitle}){
   if(!inline)return <details {...props} className="case-fold" open={open} suppressHydrationWarning>
     <summary><span>{heading}</span></summary>{content}
   </details>;
-  return <section {...props} className="case-highlight">
+  return <section {...props} tabIndex={-1} className="case-highlight">
     {key!=="media" && <h2 className={key==="metrics" && !primary && !block.named?"sr-only":undefined}>{heading}</h2>}
     {content}
   </section>;

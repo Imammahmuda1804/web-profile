@@ -23,7 +23,7 @@ function Content({block,project,update,onBusy,positions}){
   if(key==="media" || key==="metrics")return <ProjectMediaFields field={key} {...{project,update,onBusy}}/>;
   if(key==="files")return <ProjectAttachments items={project.attachments} onBusy={onBusy} onChange={attachments=>update({...project,attachments})}/>;
   if(key==="timeline")return <ProcessTimeline {...{project,update}}/>;
-  if(key==="design")return <SystemDiagrams diagrams={study.diagrams || []} onChange={diagrams=>updateStudy({diagrams})}/>;
+  if(key==="design")return <SystemDiagrams diagrams={study.diagrams || []} onBusy={onBusy} onChange={diagrams=>updateStudy({diagrams})}/>;
   if(key==="tools")return <Field label="Teknologi, satu per baris" multiline
     value={(project.tags || project.techBadges || project.techIcons || []).join("\n")}
     onChange={value=>update({...project,tags:value.split("\n")})}/>;
